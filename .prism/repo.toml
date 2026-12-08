@@ -2,6 +2,7 @@ v = 1
 repo_docs = []
 sandbox_hints = [
   "Do not run `node scripts/size.mjs` or `npm run size` inside the worker sandbox (npm pack fails with EPERM); the host runs size-check and the authoritative packed oracle after you submit.",
+  "Run `npm run build` and the local measurement proxy as two separate Bash commands (do not chain with `&&`).",
   "Run `npm run build` before `npm run typecheck` on clean snapshots because `tsc -p tests/dist` reads `packages/axylo/dist/*.d.ts`.",
 ]
 allowed_bash_prefixes = ["npm run", "npx vitest", "npx tsc", "node scripts/", "node -e"]
@@ -46,7 +47,7 @@ host_cmd = [
   "node", "-e",
   "const {execSync}=require('child_process');const fs=require('fs');execSync('npm run build',{stdio:'ignore'});execSync('node scripts/size.mjs',{stdio:'ignore'});const d=JSON.parse(fs.readFileSync('bench/size-latest.json','utf8'));console.log(d.rows.find(r=>r.entry.startsWith('everything')).totalGzipBytes);"
 ]
-local_proxy_cmd = "npm run build && node -e \"import('esbuild').then(async ({build})=>{const {gzipSync}=await import('node:zlib');const r=await build({stdin:{contents:\\\"export * from './packages/axylo/dist/prod/index.js';\\\",resolveDir:process.cwd(),loader:'ts'},bundle:true,minify:true,format:'esm',target:'es2022',write:false,logLevel:'silent'});console.log(gzipSync(r.outputFiles[0].contents,{level:9}).length);})\""
+local_proxy_cmd = "node -e \"import('esbuild').then(async ({build})=>{const {gzipSync}=await import('node:zlib');const r=await build({stdin:{contents:\\\"export * from './packages/axylo/dist/prod/index.js';\\\",resolveDir:process.cwd(),loader:'ts'},bundle:true,minify:true,format:'esm',target:'es2022',write:false,logLevel:'silent'});console.log(gzipSync(r.outputFiles[0].contents,{level:9}).length);})\""
 verify_cmd = ["npm", "run", "size", "--", "--check"]
 direction = "lower"
 min_delta = 15
