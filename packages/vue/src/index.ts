@@ -6,10 +6,16 @@ export type { AxyloChartHandle, AxyloControllerConfig } from "@axylo/framework-c
 export { AxyloChart } from "./component.js";
 export { useAxyloChart } from "./composable.js";
 export {
+  AxyloArea,
   AxyloBar,
   AxyloDonut,
+  AxyloGauge,
+  AxyloHistogram,
   AxyloLine,
+  AxyloPie,
+  AxyloRadar,
   AxyloScatter,
+  AxyloWaterfall,
   createVueChart,
   type AxyloVueChartProps,
 } from "./charts.js";

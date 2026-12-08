@@ -1,8 +1,28 @@
+import {
+  AxyloArea,
+  AxyloBar,
+  AxyloDonut,
+  AxyloGauge,
+  AxyloHistogram,
+  AxyloLine,
+  AxyloPie,
+  AxyloRadar,
+  AxyloScatter,
+  AxyloWaterfall,
+  createVueChart,
+} from "@axylo/vue";
+import * as vueBarrel from "@axylo/vue";
+import { pieDriver } from "axylo/charts/pie";
+import { waterfallDriver } from "axylo/charts/waterfall";
+import * as vueCharts from "../src/charts.js";
+import { areaDriver } from "axylo/charts/area";
 import { barDriver } from "axylo/charts/bar";
 import { donutDriver } from "axylo/charts/donut";
+import { gaugeDriver } from "axylo/charts/gauge";
+import { histogramDriver } from "axylo/charts/histogram";
 import { lineDriver } from "axylo/charts/line";
+import { radarDriver } from "axylo/charts/radar";
 import { scatterDriver } from "axylo/charts/scatter";
-import { AxyloBar, AxyloDonut, AxyloLine, AxyloScatter, createVueChart } from "@axylo/vue";
 import { beforeEach, expect, test, vi } from "vitest";
 
 const { mountChart, update, onMounted, watch } = vi.hoisted(() => ({
@@ -21,7 +41,7 @@ vi.mock("vue", () => ({
   watch,
 }));
 
-vi.mock("../../framework-core/src/controller.js", () => ({
+vi.mock("@axylo/framework-core", () => ({
   createAxyloController: mountChart,
 }));
 
@@ -65,7 +85,33 @@ test.each([
   [barDriver, () => AxyloBar.setup({ options: { categories: ["A", "B"], series } }, context)],
   [scatterDriver, () => AxyloScatter.setup({ options: { series: [{ x: [1, 2], y: [4, 7] }] } }, context)],
   [donutDriver, () => AxyloDonut.setup({ options: { data: [{ label: "A", value: 4 }] } }, context)],
+  [areaDriver, () => AxyloArea.setup({ options: { ...lineOptions, stacked: true } }, context)],
+  [histogramDriver, () => AxyloHistogram.setup({ options: { values: [1, 2, 2, 3], bins: 3 } }, context)],
+  [pieDriver, () => AxyloPie.setup({ options: { data: [{ label: "A", value: 4 }] } }, context)],
+  [
+    waterfallDriver,
+    () => AxyloWaterfall.setup({ options: { categories: ["A", "B"], values: [4, -2] } }, context),
+  ],
+  [gaugeDriver, () => AxyloGauge.setup({ options: { value: 42, max: 100 } }, context)],
+  [
+    radarDriver,
+    () => AxyloRadar.setup({ options: { axes: ["A", "B", "C"], series: [{ values: [4, 7, 2] }] } }, context),
+  ],
 ] as const)("$kind wrapper mounts its chart driver", (driver, setup) => {
   mount(setup());
   expect(mountChart.mock.calls[0]![1].driver).toBe(driver);
+});
+
+test("pie and waterfall wrappers are named and re-exported from the barrel", () => {
+  expect(AxyloPie.name).toBe("AxyloPie");
+  expect(AxyloWaterfall.name).toBe("AxyloWaterfall");
+  expect(vueBarrel.AxyloPie).toBe(vueCharts.AxyloPie);
+  expect(vueBarrel.AxyloWaterfall).toBe(vueCharts.AxyloWaterfall);
+});
+
+test("gauge and radar wrappers are named and re-exported from the barrel", () => {
+  expect(AxyloGauge.name).toBe("AxyloGauge");
+  expect(AxyloRadar.name).toBe("AxyloRadar");
+  expect(vueBarrel.AxyloGauge).toBe(vueCharts.AxyloGauge);
+  expect(vueBarrel.AxyloRadar).toBe(vueCharts.AxyloRadar);
 });

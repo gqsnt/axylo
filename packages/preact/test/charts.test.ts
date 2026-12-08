@@ -1,9 +1,24 @@
+import { AxyloArea, AxyloHistogram, AxyloPie, AxyloWaterfall } from "@axylo/preact";
+import { areaDriver } from "axylo/charts/area";
 import { barDriver } from "axylo/charts/bar";
 import { donutDriver } from "axylo/charts/donut";
+import { histogramDriver } from "axylo/charts/histogram";
 import { lineDriver } from "axylo/charts/line";
+import { pieDriver } from "axylo/charts/pie";
 import { scatterDriver } from "axylo/charts/scatter";
+import { waterfallDriver } from "axylo/charts/waterfall";
 import { expect, test, vi } from "vitest";
-import { AxyloBar, AxyloDonut, AxyloLine, AxyloScatter, createPreactChart } from "../src/charts.js";
+import {
+  AxyloArea as AreaChartExport,
+  AxyloBar,
+  AxyloDonut,
+  AxyloHistogram as HistogramChartExport,
+  AxyloLine,
+  AxyloPie as PieChartExport,
+  AxyloScatter,
+  AxyloWaterfall as WaterfallChartExport,
+  createPreactChart,
+} from "../src/charts.js";
 import { AxyloChart } from "../src/component.js";
 
 vi.mock("../src/component.js", () => ({
@@ -42,4 +57,34 @@ test("scatter and donut wrappers bind their corresponding drivers", () => {
 
   AxyloDonut({ ...props, options: { data: [] } });
   expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(donutDriver);
+});
+
+test("re-exports area and histogram components from the package barrel", () => {
+  expect(AxyloArea).toBe(AreaChartExport);
+  expect(AxyloHistogram).toBe(HistogramChartExport);
+});
+
+test("area and histogram wrappers bind their corresponding drivers", () => {
+  AxyloArea({ ...props, options: { data: props.options.data, stacked: true } });
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(areaDriver);
+
+  AxyloHistogram({ ...props, options: { values: [1, 2, 2, 3], bins: 2 } });
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(histogramDriver);
+});
+
+test("re-exports pie and waterfall components from the package barrel", () => {
+  expect(AxyloPie).toBe(PieChartExport);
+  expect(AxyloWaterfall).toBe(WaterfallChartExport);
+});
+
+test("pie and waterfall wrappers bind their corresponding drivers", () => {
+  const pieOptions = { data: [{ label: "A", value: 3 }] };
+  AxyloPie({ ...props, options: pieOptions, driver: barDriver } as never);
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(pieDriver);
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].options).toBe(pieOptions);
+
+  const waterfallOptions = { categories: ["A", "B"], values: [4, -2] };
+  AxyloWaterfall({ ...props, options: waterfallOptions });
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(waterfallDriver);
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].options).toBe(waterfallOptions);
 });

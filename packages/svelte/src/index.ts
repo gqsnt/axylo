@@ -1,9 +1,13 @@
 export { axylo, type AxyloActionParams } from "./action.js";
 export {
+  axyloArea,
   axyloBar,
   axyloDonut,
+  axyloHistogram,
   axyloLine,
+  axyloPie,
   axyloScatter,
+  axyloWaterfall,
   createSvelteChartAction,
 } from "./charts.js";
 export { createAxyloState, type AxyloControllerConfig, type AxyloState } from "./controller.js";

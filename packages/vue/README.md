@@ -6,14 +6,12 @@ Vue bindings for Axylo. The peer dependencies are Vue 3.3 or later, `axylo`, and
 npm install @axylo/vue 'vue@>=3.3' axylo @axylo/framework-core @axylo/ssr
 ```
 
-The package entry currently exports only the `AxyloVueProps` type. The runtime examples below use workspace source imports and assume the example file is alongside this README. The package export map exposes only the root entry.
-
 ## Component
 
 ```vue
 <script setup lang="ts">
 import { lineDriver } from "axylo/charts/line";
-import { AxyloChart } from "./src/component.js";
+import { AxyloChart } from "@axylo/vue";
 
 const options = {
   label: "Orders",
@@ -36,7 +34,7 @@ Use the composable when you own the host. This setup uses `lineDriver`, `options
 ```vue
 <script setup lang="ts">
 import { onBeforeUnmount, shallowRef, watch } from "vue";
-import { useAxyloChart } from "./src/composable.js";
+import { useAxyloChart } from "@axylo/vue";
 
 // Use the lineDriver import and the options and size definitions above.
 const host = shallowRef<HTMLDivElement | null>(null);
@@ -59,7 +57,23 @@ onBeforeUnmount(chart.destroy);
 
 ## Tree-shakable chart wrappers
 
-`createVueChart`, `AxyloLine`, `AxyloBar`, `AxyloScatter`, and `AxyloDonut` are possible app-local names. This version ships no factory or prebound wrappers. To define one, bind a driver to `AxyloChart` in a Vue component and import that driver from its individual entry so bundlers can omit unused charts.
+Import the chart wrappers you use from `@axylo/vue`. Each wrapper binds its driver and accepts the corresponding chart options along with the other `AxyloChart` props and events. Bundlers can omit unused wrappers and their drivers.
+
+```vue
+<script setup lang="ts">
+import { AxyloArea, AxyloHistogram } from "@axylo/vue";
+
+const areaOptions = {
+  data: { x: [1, 2, 3], series: [{ name: "Orders", values: [4, 7, 5] }] },
+};
+const histogramOptions = { values: [4, 7, 5, 5, 8], bins: 3 };
+</script>
+
+<template>
+  <AxyloArea :options="areaOptions" />
+  <AxyloHistogram :options="histogramOptions" />
+</template>
+```
 
 | Wrapper | Driver import |
 | --- | --- |
@@ -67,6 +81,10 @@ onBeforeUnmount(chart.destroy);
 | `AxyloBar` | `barDriver` from `axylo/charts/bar` |
 | `AxyloScatter` | `scatterDriver` from `axylo/charts/scatter` |
 | `AxyloDonut` | `donutDriver` from `axylo/charts/donut` |
+| `AxyloArea` | `areaDriver` from `axylo/charts/area` |
+| `AxyloHistogram` | `histogramDriver` from `axylo/charts/histogram` |
+
+Use `createVueChart(driver)` from `@axylo/vue` to create a wrapper for another driver. The package also exports the types `AxyloChartHandle`, `AxyloChartProps`, `AxyloControllerConfig`, `AxyloVueChartProps`, `AxyloVueProps`, and `UseAxyloChartReturn`.
 
 ## SSR adoption and CSP
 
