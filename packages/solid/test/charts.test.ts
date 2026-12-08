@@ -6,7 +6,9 @@ import {
   AxyloDonut,
   AxyloHistogram,
   AxyloLine,
+  AxyloPie,
   AxyloScatter,
+  AxyloWaterfall,
   createSolidChart,
   type SolidChartProps,
 } from "@axylo/solid";
@@ -16,7 +18,9 @@ import { donutDriver, type DonutOptions } from "axylo/charts/donut";
 import { histogramDriver, type HistogramOptions } from "axylo/charts/histogram";
 import * as chartsModule from "../src/charts.js";
 import { lineDriver, type LineOptions, type LinePoint, type LineStreamDelta } from "axylo/charts/line";
+import { pieDriver, type PieOptions, type PieSlice } from "axylo/charts/pie";
 import { scatterDriver, type ScatterOptions } from "axylo/charts/scatter";
+import { waterfallDriver, type WaterfallOptions, type WaterfallPoint } from "axylo/charts/waterfall";
 import { build } from "esbuild";
 import { fileURLToPath } from "node:url";
 import { expect, expectTypeOf, test, vi } from "vitest";
@@ -96,6 +100,27 @@ test("the barrel re-exports AxyloArea and AxyloHistogram from the charts module"
   expect(typeof solidBarrel.AxyloHistogram).toBe("function");
 });
 
+test("AxyloPie and AxyloWaterfall bind their drivers and infer their props", () => {
+  const pieOptions = { data: [{ label: "A", value: 3 }] };
+  AxyloPie({ options: pieOptions });
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(pieDriver);
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].options).toBe(pieOptions);
+
+  const waterfallOptions = { categories: ["A", "B"], values: [4, -2] };
+  AxyloWaterfall({ options: waterfallOptions });
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(waterfallDriver);
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].options).toBe(waterfallOptions);
+
+  expectTypeOf(AxyloPie).parameter(0).toEqualTypeOf<SolidChartProps<PieOptions, PieSlice>>();
+  expectTypeOf(AxyloWaterfall).parameter(0)
+    .toEqualTypeOf<SolidChartProps<WaterfallOptions, WaterfallPoint>>();
+});
+
+test("the barrel re-exports AxyloPie and AxyloWaterfall from the charts module", () => {
+  expect(AxyloPie).toBe(chartsModule.AxyloPie);
+  expect(AxyloWaterfall).toBe(chartsModule.AxyloWaterfall);
+});
+
 function bundleSolid(contents: string, condition: string) {
   const root = fileURLToPath(new URL("../../../", import.meta.url));
   return build({
@@ -128,7 +153,7 @@ test("importing only AxyloLine drops the other chart drivers", async () => {
   const { inputs } = Object.values(metafile.outputs)[0]!;
 
   expect(inputs["packages/axylo/src/charts/line.ts"]?.bytesInOutput).toBeGreaterThan(0);
-  for (const chart of ["bar", "scatter", "donut", "area", "histogram"]) {
+  for (const chart of ["bar", "scatter", "donut", "area", "histogram", "pie", "waterfall"]) {
     expect(inputs[`packages/axylo/src/charts/${chart}.ts`]?.bytesInOutput ?? 0).toBe(0);
   }
 });

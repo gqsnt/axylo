@@ -2,9 +2,11 @@ import {
   AxyloArea,
   AxyloBar,
   AxyloChart,
+  AxyloGauge,
   AxyloHistogram,
   AxyloLine,
   AxyloPie,
+  AxyloRadar,
   AxyloWaterfall,
   createReactChart,
   type AxyloChartRef,
@@ -14,10 +16,13 @@ import { pieDriver, type PieOptions, type PieSlice } from "axylo/charts/pie";
 import { waterfallDriver, type WaterfallOptions, type WaterfallPoint } from "axylo/charts/waterfall";
 import { areaDriver, type AreaOptions } from "axylo/charts/area";
 import { barDriver, type BarOptions } from "axylo/charts/bar";
+import { gaugeDriver, type GaugeOptions, type GaugePoint } from "axylo/charts/gauge";
 import { histogramDriver, type HistogramOptions } from "axylo/charts/histogram";
 import { lineDriver, type LineOptions, type LinePoint } from "axylo/charts/line";
+import { radarDriver, type RadarOptions, type RadarPoint } from "axylo/charts/radar";
 import type { Ref } from "react";
 import { expect, expectTypeOf, test, vi } from "vitest";
+import { AxyloGauge as GaugeWrapper, AxyloRadar as RadarWrapper } from "../src/charts.js";
 
 vi.mock("react", () => ({
   forwardRef: (render: (props: object, ref: unknown) => unknown) =>
@@ -90,4 +95,26 @@ test("the barrel re-exports AxyloPie and AxyloWaterfall from the charts module",
   expect(reactBarrel.AxyloWaterfall).toBe(AxyloWaterfall);
   expect(typeof reactBarrel.AxyloPie).toBe("function");
   expect(typeof reactBarrel.AxyloWaterfall).toBe("function");
+});
+
+test("the public AxyloGauge and AxyloRadar wrappers bind their respective drivers", () => {
+  const gaugeOptions: GaugeOptions = { value: 42, min: 0, max: 100 };
+  const radarOptions: RadarOptions = {
+    axes: ["A", "B", "C"],
+    series: [{ name: "Values", values: [4, 7, 5] }],
+  };
+
+  expect(AxyloGauge({ options: gaugeOptions })).toHaveProperty("props.driver", gaugeDriver);
+  expect(AxyloRadar({ options: radarOptions })).toHaveProperty("props.driver", radarDriver);
+  expectTypeOf<Parameters<typeof AxyloGauge>[0]["options"]>().toEqualTypeOf<GaugeOptions>();
+  expectTypeOf<Parameters<typeof AxyloRadar>[0]["options"]>().toEqualTypeOf<RadarOptions>();
+  expectTypeOf<Parameters<typeof AxyloGauge>[0]["ref"]>()
+    .toEqualTypeOf<Ref<AxyloChartRef<GaugeOptions, GaugePoint>> | undefined>();
+  expectTypeOf<Parameters<typeof AxyloRadar>[0]["ref"]>()
+    .toEqualTypeOf<Ref<AxyloChartRef<RadarOptions, RadarPoint>> | undefined>();
+});
+
+test("the barrel re-exports AxyloGauge and AxyloRadar from the charts module", () => {
+  expect(reactBarrel.AxyloGauge).toBe(GaugeWrapper);
+  expect(reactBarrel.AxyloRadar).toBe(RadarWrapper);
 });

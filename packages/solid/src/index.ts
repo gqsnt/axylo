@@ -5,7 +5,9 @@ export {
   AxyloDonut,
   AxyloHistogram,
   AxyloLine,
+  AxyloPie,
   AxyloScatter,
+  AxyloWaterfall,
   createSolidChart,
   type SolidChartProps,
 } from "./charts.js";
