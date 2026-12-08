@@ -3,8 +3,10 @@ export { AxyloChart, type AxyloChartProps, type AxyloChartRef } from "./componen
 export { useAxyloChart } from "./hook.js";
 export type { AxyloControllerConfig } from "@axylo/framework-core";
 export {
+  AxyloArea,
   AxyloBar,
   AxyloDonut,
+  AxyloHistogram,
   AxyloLine,
   AxyloScatter,
   createReactChart,

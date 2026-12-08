@@ -1,8 +1,15 @@
+import { axyloArea, axyloHistogram } from "@axylo/svelte";
 import { describe, expect, it, vi } from "vitest";
 import { barDriver } from "axylo/charts/bar";
 import { lineDriver } from "axylo/charts/line";
 import { DocumentFixture } from "../../ssr/test/hydration-dom.js";
-import { axyloBar, axyloLine, createSvelteChartAction } from "../src/charts.js";
+import {
+  axyloArea as areaActionExport,
+  axyloBar,
+  axyloHistogram as histogramActionExport,
+  axyloLine,
+  createSvelteChartAction,
+} from "../src/charts.js";
 
 const size = { width: 640, height: 360 };
 const series = [{ name: "A", values: [1, 3, 2] }];
@@ -57,5 +64,30 @@ describe("Svelte chart actions", () => {
     barAction.destroy();
     expect(line.host.children).toHaveLength(0);
     expect(bar.host.children).toHaveLength(0);
+  });
+
+  it("re-exports area and histogram actions from the package barrel", () => {
+    expect(axyloArea).toBe(areaActionExport);
+    expect(axyloHistogram).toBe(histogramActionExport);
+  });
+
+  it("renders area and histogram marks with their respective options", async () => {
+    const area = fixture();
+    const histogram = fixture();
+    const areaAction = axyloArea(area.node, {
+      options: { data: lineOptions.data, stacked: true },
+      size,
+    });
+    const histogramAction = axyloHistogram(histogram.node, {
+      options: { values: [1, 2, 2, 3], bins: 2 },
+      size,
+    });
+    await Promise.resolve();
+
+    expect(area.host.toHTML()).toContain('class="axylo-area"');
+    expect(histogram.host.toHTML()).toContain('class="axylo-bin"');
+
+    areaAction.destroy();
+    histogramAction.destroy();
   });
 });

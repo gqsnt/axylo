@@ -8,6 +8,7 @@ export {
 } from "./controller.js";
 export { bindFrameworkEvents, SHELL_EVENTS } from "./events.js";
 export { bindDriverConfig, type DriverBoundProps } from "./presets.js";
+export { observeContainerSize, type ContainerSize } from "./resize.js";
 export { hasSsrFrame, mountOrHydrate } from "./ssr.js";
 
 export interface AxyloFrameworkProps<

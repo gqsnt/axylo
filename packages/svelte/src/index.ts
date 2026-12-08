@@ -1,7 +1,9 @@
 export { axylo, type AxyloActionParams } from "./action.js";
 export {
+  axyloArea,
   axyloBar,
   axyloDonut,
+  axyloHistogram,
   axyloLine,
   axyloScatter,
   createSvelteChartAction,

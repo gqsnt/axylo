@@ -1,9 +1,20 @@
+import { AxyloArea, AxyloHistogram } from "@axylo/preact";
+import { areaDriver } from "axylo/charts/area";
 import { barDriver } from "axylo/charts/bar";
 import { donutDriver } from "axylo/charts/donut";
+import { histogramDriver } from "axylo/charts/histogram";
 import { lineDriver } from "axylo/charts/line";
 import { scatterDriver } from "axylo/charts/scatter";
 import { expect, test, vi } from "vitest";
-import { AxyloBar, AxyloDonut, AxyloLine, AxyloScatter, createPreactChart } from "../src/charts.js";
+import {
+  AxyloArea as AreaChartExport,
+  AxyloBar,
+  AxyloDonut,
+  AxyloHistogram as HistogramChartExport,
+  AxyloLine,
+  AxyloScatter,
+  createPreactChart,
+} from "../src/charts.js";
 import { AxyloChart } from "../src/component.js";
 
 vi.mock("../src/component.js", () => ({
@@ -42,4 +53,17 @@ test("scatter and donut wrappers bind their corresponding drivers", () => {
 
   AxyloDonut({ ...props, options: { data: [] } });
   expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(donutDriver);
+});
+
+test("re-exports area and histogram components from the package barrel", () => {
+  expect(AxyloArea).toBe(AreaChartExport);
+  expect(AxyloHistogram).toBe(HistogramChartExport);
+});
+
+test("area and histogram wrappers bind their corresponding drivers", () => {
+  AxyloArea({ ...props, options: { data: props.options.data, stacked: true } });
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(areaDriver);
+
+  AxyloHistogram({ ...props, options: { values: [1, 2, 2, 3], bins: 2 } });
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(histogramDriver);
 });

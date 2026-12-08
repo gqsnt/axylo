@@ -1,5 +1,7 @@
+import { areaDriver } from "axylo/charts/area";
 import { barDriver } from "axylo/charts/bar";
 import { donutDriver } from "axylo/charts/donut";
+import { histogramDriver } from "axylo/charts/histogram";
 import { lineDriver } from "axylo/charts/line";
 import { scatterDriver } from "axylo/charts/scatter";
 import type { ChartDriver } from "axylo/shell";
@@ -45,7 +47,9 @@ export function createVueChart<Options, State, Point, Delta = never>(
   });
 }
 
-export const AxyloLine = createVueChart(lineDriver);
-export const AxyloBar = createVueChart(barDriver);
-export const AxyloScatter = createVueChart(scatterDriver);
-export const AxyloDonut = createVueChart(donutDriver);
+export const AxyloLine = /* @__PURE__ */ createVueChart(lineDriver);
+export const AxyloBar = /* @__PURE__ */ createVueChart(barDriver);
+export const AxyloScatter = /* @__PURE__ */ createVueChart(scatterDriver);
+export const AxyloDonut = /* @__PURE__ */ createVueChart(donutDriver);
+export const AxyloArea = /* @__PURE__ */ createVueChart(areaDriver);
+export const AxyloHistogram = /* @__PURE__ */ createVueChart(histogramDriver);

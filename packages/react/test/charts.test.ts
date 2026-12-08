@@ -1,5 +1,15 @@
-import { AxyloBar, AxyloChart, AxyloLine, createReactChart, type AxyloChartRef } from "@axylo/react";
+import {
+  AxyloArea,
+  AxyloBar,
+  AxyloChart,
+  AxyloHistogram,
+  AxyloLine,
+  createReactChart,
+  type AxyloChartRef,
+} from "@axylo/react";
+import { areaDriver, type AreaOptions } from "axylo/charts/area";
 import { barDriver, type BarOptions } from "axylo/charts/bar";
+import { histogramDriver, type HistogramOptions } from "axylo/charts/histogram";
 import { lineDriver, type LineOptions, type LinePoint } from "axylo/charts/line";
 import type { Ref } from "react";
 import { expect, expectTypeOf, test, vi } from "vitest";
@@ -37,4 +47,16 @@ test("AxyloLine and AxyloBar bind their respective drivers", () => {
   expect(AxyloBar({ options: barOptions })).toHaveProperty("props.driver", barDriver);
   expectTypeOf<Parameters<typeof AxyloLine>[0]["options"]>().toEqualTypeOf<LineOptions>();
   expectTypeOf<Parameters<typeof AxyloBar>[0]["options"]>().toEqualTypeOf<BarOptions>();
+});
+
+test("the public AxyloArea and AxyloHistogram wrappers bind their respective drivers", () => {
+  const areaOptions: AreaOptions = {
+    data: { x: [1, 2], series: [{ name: "Values", values: [4, 7] }] },
+  };
+  const histogramOptions: HistogramOptions = { values: [1, 2, 2, 3], bins: 2 };
+
+  expect(AxyloArea({ options: areaOptions })).toHaveProperty("props.driver", areaDriver);
+  expect(AxyloHistogram({ options: histogramOptions })).toHaveProperty("props.driver", histogramDriver);
+  expectTypeOf<Parameters<typeof AxyloArea>[0]["options"]>().toEqualTypeOf<AreaOptions>();
+  expectTypeOf<Parameters<typeof AxyloHistogram>[0]["options"]>().toEqualTypeOf<HistogramOptions>();
 });

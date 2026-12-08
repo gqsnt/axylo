@@ -1,5 +1,7 @@
+import { areaDriver } from "axylo/charts/area";
 import { barDriver } from "axylo/charts/bar";
 import { donutDriver } from "axylo/charts/donut";
+import { histogramDriver } from "axylo/charts/histogram";
 import { lineDriver } from "axylo/charts/line";
 import { scatterDriver } from "axylo/charts/scatter";
 import type { ChartDriver } from "axylo/shell";
@@ -29,3 +31,5 @@ export const axyloLine = /* @__PURE__ */ createSvelteChartAction(lineDriver);
 export const axyloBar = /* @__PURE__ */ createSvelteChartAction(barDriver);
 export const axyloScatter = /* @__PURE__ */ createSvelteChartAction(scatterDriver);
 export const axyloDonut = /* @__PURE__ */ createSvelteChartAction(donutDriver);
+export const axyloArea = /* @__PURE__ */ createSvelteChartAction(areaDriver);
+export const axyloHistogram = /* @__PURE__ */ createSvelteChartAction(histogramDriver);

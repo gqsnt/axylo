@@ -1,8 +1,18 @@
+import {
+  AxyloArea,
+  AxyloBar,
+  AxyloDonut,
+  AxyloHistogram,
+  AxyloLine,
+  AxyloScatter,
+  createVueChart,
+} from "@axylo/vue";
+import { areaDriver } from "axylo/charts/area";
 import { barDriver } from "axylo/charts/bar";
 import { donutDriver } from "axylo/charts/donut";
+import { histogramDriver } from "axylo/charts/histogram";
 import { lineDriver } from "axylo/charts/line";
 import { scatterDriver } from "axylo/charts/scatter";
-import { AxyloBar, AxyloDonut, AxyloLine, AxyloScatter, createVueChart } from "@axylo/vue";
 import { beforeEach, expect, test, vi } from "vitest";
 
 const { mountChart, update, onMounted, watch } = vi.hoisted(() => ({
@@ -65,6 +75,8 @@ test.each([
   [barDriver, () => AxyloBar.setup({ options: { categories: ["A", "B"], series } }, context)],
   [scatterDriver, () => AxyloScatter.setup({ options: { series: [{ x: [1, 2], y: [4, 7] }] } }, context)],
   [donutDriver, () => AxyloDonut.setup({ options: { data: [{ label: "A", value: 4 }] } }, context)],
+  [areaDriver, () => AxyloArea.setup({ options: { ...lineOptions, stacked: true } }, context)],
+  [histogramDriver, () => AxyloHistogram.setup({ options: { values: [1, 2, 2, 3], bins: 3 } }, context)],
 ] as const)("$kind wrapper mounts its chart driver", (driver, setup) => {
   mount(setup());
   expect(mountChart.mock.calls[0]![1].driver).toBe(driver);
