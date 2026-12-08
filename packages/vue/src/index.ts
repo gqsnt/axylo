@@ -11,7 +11,9 @@ export {
   AxyloDonut,
   AxyloHistogram,
   AxyloLine,
+  AxyloPie,
   AxyloScatter,
+  AxyloWaterfall,
   createVueChart,
   type AxyloVueChartProps,
 } from "./charts.js";

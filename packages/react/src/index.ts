@@ -8,7 +8,9 @@ export {
   AxyloDonut,
   AxyloHistogram,
   AxyloLine,
+  AxyloPie,
   AxyloScatter,
+  AxyloWaterfall,
   createReactChart,
   type ReactChartProps,
 } from "./charts.js";

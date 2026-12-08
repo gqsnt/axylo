@@ -5,7 +5,9 @@ export {
   AxyloDonut,
   AxyloHistogram,
   AxyloLine,
+  AxyloPie,
   AxyloScatter,
+  AxyloWaterfall,
   createPreactChart,
 } from "./charts.js";
 export { AxyloChart, useAxyloChart } from "./component.js";

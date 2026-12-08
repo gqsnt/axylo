@@ -1,4 +1,4 @@
-import { axyloArea, axyloHistogram } from "@axylo/svelte";
+import { axyloArea, axyloHistogram, axyloPie, axyloWaterfall } from "@axylo/svelte";
 import { describe, expect, it, vi } from "vitest";
 import { barDriver } from "axylo/charts/bar";
 import { lineDriver } from "axylo/charts/line";
@@ -8,6 +8,8 @@ import {
   axyloBar,
   axyloHistogram as histogramActionExport,
   axyloLine,
+  axyloPie as pieActionExport,
+  axyloWaterfall as waterfallActionExport,
   createSvelteChartAction,
 } from "../src/charts.js";
 
@@ -89,5 +91,36 @@ describe("Svelte chart actions", () => {
 
     areaAction.destroy();
     histogramAction.destroy();
+  });
+
+  it("re-exports pie and waterfall actions from the package barrel", () => {
+    expect(axyloPie).toBe(pieActionExport);
+    expect(axyloWaterfall).toBe(waterfallActionExport);
+  });
+
+  it("binds the pie and waterfall drivers to their actions", async () => {
+    const pie = fixture();
+    const waterfall = fixture();
+    const pieOptions = {
+      label: "Share",
+      data: [
+        { label: "A", value: 3 },
+        { label: "B", value: 1 },
+      ],
+    };
+    const waterfallOptions = { label: "Bridge", categories: ["A", "B", "C"], values: [4, -2, 3] };
+    const pieAction = axyloPie(pie.node, { options: pieOptions, size });
+    const waterfallAction = axyloWaterfall(waterfall.node, { options: waterfallOptions, size });
+    await Promise.resolve();
+
+    expect(pie.host.firstElementChild!.getAttribute("aria-label")).toBe("Share");
+    expect(waterfall.host.firstElementChild!.getAttribute("aria-label")).toBe("Bridge");
+    expect(waterfall.host.toHTML()).toContain('class="axylo-connector"');
+    expect(pie.host.toHTML()).not.toContain('class="axylo-connector"');
+
+    pieAction.destroy();
+    waterfallAction.destroy();
+    expect(pie.host.children).toHaveLength(0);
+    expect(waterfall.host.children).toHaveLength(0);
   });
 });

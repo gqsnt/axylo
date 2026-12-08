@@ -4,9 +4,14 @@ import {
   AxyloChart,
   AxyloHistogram,
   AxyloLine,
+  AxyloPie,
+  AxyloWaterfall,
   createReactChart,
   type AxyloChartRef,
 } from "@axylo/react";
+import * as reactBarrel from "@axylo/react";
+import { pieDriver, type PieOptions, type PieSlice } from "axylo/charts/pie";
+import { waterfallDriver, type WaterfallOptions, type WaterfallPoint } from "axylo/charts/waterfall";
 import { areaDriver, type AreaOptions } from "axylo/charts/area";
 import { barDriver, type BarOptions } from "axylo/charts/bar";
 import { histogramDriver, type HistogramOptions } from "axylo/charts/histogram";
@@ -59,4 +64,30 @@ test("the public AxyloArea and AxyloHistogram wrappers bind their respective dri
   expect(AxyloHistogram({ options: histogramOptions })).toHaveProperty("props.driver", histogramDriver);
   expectTypeOf<Parameters<typeof AxyloArea>[0]["options"]>().toEqualTypeOf<AreaOptions>();
   expectTypeOf<Parameters<typeof AxyloHistogram>[0]["options"]>().toEqualTypeOf<HistogramOptions>();
+});
+
+test("the public AxyloPie and AxyloWaterfall wrappers bind their respective drivers", () => {
+  const pieOptions: PieOptions = {
+    data: [{ label: "A", value: 4 }, { label: "B", value: 7 }],
+  };
+  const waterfallOptions: WaterfallOptions = {
+    data: { categories: ["Start", "Change", "End"], values: [10, -3, 7], kinds: ["delta", "delta", "total"] },
+  };
+
+  expect(AxyloPie({ options: pieOptions })).toHaveProperty("props.driver", pieDriver);
+  expect(AxyloWaterfall({ options: waterfallOptions })).toHaveProperty("props.driver", waterfallDriver);
+  expectTypeOf<Parameters<typeof AxyloPie>[0]["options"]>().toEqualTypeOf<PieOptions>();
+  expectTypeOf<Parameters<typeof AxyloWaterfall>[0]["options"]>().toEqualTypeOf<WaterfallOptions>();
+  expectTypeOf<Parameters<typeof AxyloPie>[0]["ref"]>()
+    .toEqualTypeOf<Ref<AxyloChartRef<PieOptions, PieSlice>> | undefined>();
+  expectTypeOf<Parameters<typeof AxyloWaterfall>[0]["ref"]>()
+    .toEqualTypeOf<Ref<AxyloChartRef<WaterfallOptions, WaterfallPoint>> | undefined>();
+});
+
+test("the barrel re-exports AxyloPie and AxyloWaterfall from the charts module", () => {
+  expect(Object.keys(reactBarrel)).toEqual(expect.arrayContaining(["AxyloPie", "AxyloWaterfall"]));
+  expect(reactBarrel.AxyloPie).toBe(AxyloPie);
+  expect(reactBarrel.AxyloWaterfall).toBe(AxyloWaterfall);
+  expect(typeof reactBarrel.AxyloPie).toBe("function");
+  expect(typeof reactBarrel.AxyloWaterfall).toBe("function");
 });

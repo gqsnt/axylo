@@ -4,9 +4,15 @@ import {
   AxyloDonut,
   AxyloHistogram,
   AxyloLine,
+  AxyloPie,
   AxyloScatter,
+  AxyloWaterfall,
   createVueChart,
 } from "@axylo/vue";
+import * as vueBarrel from "@axylo/vue";
+import { pieDriver } from "axylo/charts/pie";
+import { waterfallDriver } from "axylo/charts/waterfall";
+import * as vueCharts from "../src/charts.js";
 import { areaDriver } from "axylo/charts/area";
 import { barDriver } from "axylo/charts/bar";
 import { donutDriver } from "axylo/charts/donut";
@@ -77,7 +83,19 @@ test.each([
   [donutDriver, () => AxyloDonut.setup({ options: { data: [{ label: "A", value: 4 }] } }, context)],
   [areaDriver, () => AxyloArea.setup({ options: { ...lineOptions, stacked: true } }, context)],
   [histogramDriver, () => AxyloHistogram.setup({ options: { values: [1, 2, 2, 3], bins: 3 } }, context)],
+  [pieDriver, () => AxyloPie.setup({ options: { data: [{ label: "A", value: 4 }] } }, context)],
+  [
+    waterfallDriver,
+    () => AxyloWaterfall.setup({ options: { categories: ["A", "B"], values: [4, -2] } }, context),
+  ],
 ] as const)("$kind wrapper mounts its chart driver", (driver, setup) => {
   mount(setup());
   expect(mountChart.mock.calls[0]![1].driver).toBe(driver);
+});
+
+test("pie and waterfall wrappers are named and re-exported from the barrel", () => {
+  expect(AxyloPie.name).toBe("AxyloPie");
+  expect(AxyloWaterfall.name).toBe("AxyloWaterfall");
+  expect(vueBarrel.AxyloPie).toBe(vueCharts.AxyloPie);
+  expect(vueBarrel.AxyloWaterfall).toBe(vueCharts.AxyloWaterfall);
 });

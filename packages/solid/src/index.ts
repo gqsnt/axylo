@@ -1,7 +1,9 @@
 export { AxyloChart, createAxyloChart } from "./component.js";
 export {
+  AxyloArea,
   AxyloBar,
   AxyloDonut,
+  AxyloHistogram,
   AxyloLine,
   AxyloScatter,
   createSolidChart,

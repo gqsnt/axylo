@@ -1,5 +1,7 @@
+import { areaDriver } from "axylo/charts/area";
 import { barDriver } from "axylo/charts/bar";
 import { donutDriver } from "axylo/charts/donut";
+import { histogramDriver } from "axylo/charts/histogram";
 import { lineDriver } from "axylo/charts/line";
 import { scatterDriver } from "axylo/charts/scatter";
 import type { ChartDriver } from "axylo/shell";
@@ -20,3 +22,5 @@ export const AxyloLine = /* @__PURE__ */ createSolidChart(lineDriver);
 export const AxyloBar = /* @__PURE__ */ createSolidChart(barDriver);
 export const AxyloScatter = /* @__PURE__ */ createSolidChart(scatterDriver);
 export const AxyloDonut = /* @__PURE__ */ createSolidChart(donutDriver);
+export const AxyloArea = /* @__PURE__ */ createSolidChart(areaDriver);
+export const AxyloHistogram = /* @__PURE__ */ createSolidChart(histogramDriver);

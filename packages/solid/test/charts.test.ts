@@ -1,14 +1,20 @@
+import * as solidBarrel from "@axylo/solid";
 import {
+  AxyloArea,
   AxyloBar,
   AxyloChart,
   AxyloDonut,
+  AxyloHistogram,
   AxyloLine,
   AxyloScatter,
   createSolidChart,
   type SolidChartProps,
 } from "@axylo/solid";
+import { areaDriver, type AreaOptions } from "axylo/charts/area";
 import { barDriver, type BarOptions } from "axylo/charts/bar";
 import { donutDriver, type DonutOptions } from "axylo/charts/donut";
+import { histogramDriver, type HistogramOptions } from "axylo/charts/histogram";
+import * as chartsModule from "../src/charts.js";
 import { lineDriver, type LineOptions, type LinePoint, type LineStreamDelta } from "axylo/charts/line";
 import { scatterDriver, type ScatterOptions } from "axylo/charts/scatter";
 import { build } from "esbuild";
@@ -64,6 +70,32 @@ test("the public wrappers bind their corresponding drivers and option types", ()
   expectTypeOf(AxyloDonut).parameter(0).toHaveProperty("options").toEqualTypeOf<DonutOptions>();
 });
 
+test("AxyloArea and AxyloHistogram bind their drivers and option types", () => {
+  const areaProps = { options: { data: { x: [1, 2], series: [{ name: "A", values: [4, 7] }] } } };
+  const areaRendered = AxyloArea(areaProps);
+  expect(AxyloChart).toHaveBeenLastCalledWith({ ...areaProps, driver: areaDriver });
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(areaDriver);
+  expect(areaRendered).toBe(vi.mocked(AxyloChart).mock.results.at(-1)?.value);
+
+  const histogramProps = { options: { values: [1, 2, 2, 3] } };
+  const histogramRendered = AxyloHistogram(histogramProps);
+  expect(AxyloChart).toHaveBeenLastCalledWith({ ...histogramProps, driver: histogramDriver });
+  expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(histogramDriver);
+  expect(histogramRendered).toBe(vi.mocked(AxyloChart).mock.results.at(-1)?.value);
+
+  expectTypeOf(AxyloArea).parameter(0).toHaveProperty("options").toEqualTypeOf<AreaOptions>();
+  expectTypeOf(AxyloHistogram).parameter(0).toHaveProperty("options").toEqualTypeOf<HistogramOptions>();
+  expectTypeOf(AxyloArea).parameter(0).not.toHaveProperty("driver");
+  expectTypeOf(AxyloHistogram).parameter(0).not.toHaveProperty("driver");
+});
+
+test("the barrel re-exports AxyloArea and AxyloHistogram from the charts module", () => {
+  expect(solidBarrel.AxyloArea).toBe(chartsModule.AxyloArea);
+  expect(solidBarrel.AxyloHistogram).toBe(chartsModule.AxyloHistogram);
+  expect(typeof solidBarrel.AxyloArea).toBe("function");
+  expect(typeof solidBarrel.AxyloHistogram).toBe("function");
+});
+
 function bundleSolid(contents: string, condition: string) {
   const root = fileURLToPath(new URL("../../../", import.meta.url));
   return build({
@@ -96,7 +128,20 @@ test("importing only AxyloLine drops the other chart drivers", async () => {
   const { inputs } = Object.values(metafile.outputs)[0]!;
 
   expect(inputs["packages/axylo/src/charts/line.ts"]?.bytesInOutput).toBeGreaterThan(0);
-  for (const chart of ["bar", "scatter", "donut"]) {
+  for (const chart of ["bar", "scatter", "donut", "area", "histogram"]) {
+    expect(inputs[`packages/axylo/src/charts/${chart}.ts`]?.bytesInOutput ?? 0).toBe(0);
+  }
+});
+
+test.each([
+  ["AxyloArea", "area"],
+  ["AxyloHistogram", "histogram"],
+])("importing only %s drops the other chart drivers", async (name, own) => {
+  const { metafile } = await bundleSolid(`export { ${name} } from "@axylo/solid";`, "production");
+  const { inputs } = Object.values(metafile.outputs)[0]!;
+
+  expect(inputs[`packages/axylo/src/charts/${own}.ts`]?.bytesInOutput).toBeGreaterThan(0);
+  for (const chart of ["line", "bar", "scatter", "donut", "area", "histogram"].filter((c) => c !== own)) {
     expect(inputs[`packages/axylo/src/charts/${chart}.ts`]?.bytesInOutput ?? 0).toBe(0);
   }
 });
