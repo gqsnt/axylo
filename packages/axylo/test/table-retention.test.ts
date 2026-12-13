@@ -1,8 +1,17 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import fc from "fast-check";
 import type { TablePage } from "../src/shell/contracts";
 import { openTable } from "../src/shell/table";
 import { fakeTarget, type FakeElement } from "./hierarchy/fake-dom";
+
+it("limits the docs table minimum width to article table wrappers", () => {
+  const css = readFileSync(new URL("../../../apps/docs/site/site.css", import.meta.url), "utf8");
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{[^{}]*min-width:[^{}]*\b34rem\b[^{}]*\}/g);
+  expect(Array.from(rules, (rule) => rule[1]?.trim())).toEqual([
+    "article .table-scroll > table:has(thead th:nth-child(3))",
+  ]);
+});
 
 function mount(columns: string[], rows: string[][]) {
   const { host, target, doc } = fakeTarget();

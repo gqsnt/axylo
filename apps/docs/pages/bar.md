@@ -4,7 +4,7 @@ Compare categories with grouped or stacked bars.
 
 ## Options
 
-Supply categories and one values column per series. Use a y annotation for a benchmark. Here the percentage axis includes the whole range from 0 to 100.
+Supply categories and one values column per series. With horizontal bars, `yDomain` and `yAxis` configure the value scale, which runs from 0% to 100% here. Annotations use the plotted axes, so an `axis: "x"` line marks the 90% target. Select **View data table** for the full team names and values.
 
 [example: bar-target](../examples/bar-target.ts)
 

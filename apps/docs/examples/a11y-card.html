@@ -2,6 +2,14 @@
   .card { padding: 16px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 8px; }
   .card h3 { margin: 0 0 4px; }
   .card p { margin: 0 0 12px; }
+  .card .axylo-table tr > th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--site-background);
+    z-index: 1;
+  }
+  .card .axylo-table thead th { z-index: 2; }
+  .card .axylo-table thead th:first-child { z-index: 3; }
 </style>
 
 <section class="card" aria-labelledby="latency-heading">
@@ -13,7 +21,7 @@
 </section>
 
 <script type="module">
-  import { line, timeAxis } from "axylo";
+  import { line } from "axylo";
   const host = document.getElementById("chart");
   if (!host) throw new Error("Missing #chart");
   const x = Array.from({length: 21}, (_, i) => Date.UTC(2026, 2, i + 1));
@@ -21,6 +29,6 @@
     name, values: x.map((_, i) => Math.round((r ? 380 : 310) + 30 * Math.sin(i / 2 + r) + (i === 11 ? 520 : 0))),
   }));
   const chart = line(host, {label: "Checkout latency by region", data: {x, series},
-    xAxis: timeAxis({timeZone: "UTC"}), yFormat: v => v + " ms"});
+    time: {timeZone: "UTC", locale: "en-US"}, yFormat: v => v + " ms"});
   document.getElementById("table")?.addEventListener("click", () => chart.openTable());
 </script>

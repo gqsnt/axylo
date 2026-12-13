@@ -1,5 +1,5 @@
 import { bar } from "axylo";
-import { annotations, interactive, legend } from "axylo/features/external-css";
+import { annotations, interactive } from "axylo/features/external-css";
 
 const rows = [
   { team: "Billing", satisfied: 94 },
@@ -11,20 +11,45 @@ const rows = [
   { team: "Sales Eng.", satisfied: 90 },
 ];
 
-bar(
-  document.getElementById("chart")!,
+const percent = (value: number) => value + "%";
+const target = 90;
+const host = document.getElementById("chart")!;
+host.classList.add("bar-target");
+
+const controls = document.createElement("div");
+controls.className = "bar-target-controls";
+const key = document.createElement("span");
+key.className = "bar-target-key";
+key.textContent = `Target ${percent(target)}`;
+const tableButton = document.createElement("button");
+tableButton.type = "button";
+tableButton.textContent = "View data table";
+controls.append(key, tableButton);
+host.before(controls);
+
+const chart = bar(
+  host,
   {
     label: "Customer satisfaction by team",
     categories: rows.map((row) => row.team),
-    series: [{ name: "Satisfied", values: rows.map((row) => row.satisfied) }],
+    series: [{ name: "Satisfied (%)", values: rows.map((row) => row.satisfied) }],
+    orientation: "horizontal",
     yDomain: [0, 100],
-    yAxis: { format: (value) => value + "%" },
+    yAxis: { format: percent },
   },
   {
     features: [
-      ...interactive(),
-      legend(),
-      annotations({ items: [{ kind: "line", axis: "y", value: 90, label: "Target" }] }),
+      ...interactive({
+        tooltip: {
+          text: (index) => {
+            const row = rows[index];
+            return row ? `${row.team}: ${percent(row.satisfied)}` : null;
+          },
+        },
+      }),
+      annotations({ items: [{ kind: "line", axis: "x", value: target }] }),
     ],
   },
 );
+
+tableButton.addEventListener("click", () => chart.openTable());

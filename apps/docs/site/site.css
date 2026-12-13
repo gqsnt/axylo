@@ -85,7 +85,7 @@ blockquote > :last-child { margin-bottom: 0; }
 .table-scroll { overflow-x: auto; margin: 0 0 1.25em; }
 table { border-collapse: collapse; font-size: 0.9375rem; line-height: 1.45; min-width: 100%; }
 /* A table of three or more columns keeps readable columns on a phone and scrolls inside its region instead. */
-table:has(thead th:nth-child(3)) { min-width: max(100%, 34rem); }
+article .table-scroll > table:has(thead th:nth-child(3)) { min-width: max(100%, 34rem); }
 th, td { text-align: left; vertical-align: top; padding: 0.4em 0.75em 0.4em 0; border-bottom: 1px solid var(--site-rule); }
 thead th { border-bottom-width: 2px; font-weight: 600; }
 tbody th { font-weight: 400; }
@@ -122,6 +122,12 @@ body.example-page button {
   font: inherit; font-size: 0.875rem; min-height: 28px; padding: 2px 10px; border-radius: 4px; cursor: pointer;
   border: 1px solid var(--site-axis); background: var(--site-background); color: inherit;
 }
+.bar-target-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.5rem; }
+.bar-target-key { display: inline-flex; align-items: center; gap: 0.4em; }
+.bar-target-key::before { content: ""; width: 1.5em; border-top: 1px dashed var(--site-reference); }
+.bar-target .axylo-stage::before { min-height: 19rem; }
+.bar-target .axylo-table table { width: 100%; }
+.bar-target .axylo-table tbody th:first-child { white-space: normal; }
 /* Console output and messages wrap, so a long diagnostic can be read without scrolling. */
 pre code.language-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* What a reader must supply around an example: the host page, mounting code, the shared fixture. */
