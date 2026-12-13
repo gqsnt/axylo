@@ -204,26 +204,31 @@ const SATELLITES = [
   },
   {
     dir: 'packages/react',
+    adapter: true,
     entries: { index: 'packages/react/src/index.ts' },
     external: ['axylo', 'axylo/*', '@axylo/*', 'react'],
   },
   {
     dir: 'packages/vue',
+    adapter: true,
     entries: { index: 'packages/vue/src/index.ts' },
     external: ['axylo', 'axylo/*', '@axylo/*', 'vue'],
   },
   {
     dir: 'packages/svelte',
+    adapter: true,
     entries: { index: 'packages/svelte/src/index.ts' },
     external: ['axylo', 'axylo/*', '@axylo/*', 'svelte'],
   },
   {
     dir: 'packages/solid',
+    adapter: true,
     entries: { index: 'packages/solid/src/index.ts' },
     external: ['axylo', 'axylo/*', '@axylo/*', 'solid-js'],
   },
   {
     dir: 'packages/preact',
+    adapter: true,
     entries: { index: 'packages/preact/src/index.ts' },
     external: ['axylo', 'axylo/*', '@axylo/*', 'preact', 'preact/hooks'],
   },
@@ -280,8 +285,10 @@ async function main() {
     if (!fs.existsSync(satPkg)) continue;
     const satDist = path.join(satPkg, 'dist');
     fs.rmSync(satDist, { recursive: true, force: true });
+    // esbuild's whitespace minifier drops PURE comments needed by downstream bundlers.
+    const prodMinify = sat.adapter ? { minifyIdentifiers: true, minifySyntax: true } : { minify: true };
     await Promise.all([
-      { outdir: path.join(satDist, 'prod'), minify: true, define: PRODUCTION },
+      { outdir: path.join(satDist, 'prod'), ...prodMinify, define: PRODUCTION },
       { outdir: path.join(satDist, 'dev'), define: DEVELOPMENT },
     ].map(flavour => build({
       ...common,
@@ -293,6 +300,16 @@ async function main() {
       ...flavour,
     })));
     execFileSync('npx', ['tsc', '-p', path.join(satPkg, 'tsconfig.build.json')], { stdio: 'inherit', cwd: root });
+    if (sat.adapter) {
+      // Inference expands AreaPoint to its private alias, which is outside the package exports.
+      const charts = path.join(satDist, 'charts.d.ts');
+      const declarations = fs.readFileSync(charts, 'utf8');
+      const publicDeclarations = declarations.replaceAll(
+        'import("axylo/charts/aligned-core").AlignedPoint',
+        'import("axylo/charts/area").AreaPoint',
+      );
+      if (declarations !== publicDeclarations) fs.writeFileSync(charts, publicDeclarations);
+    }
   }
   console.log('built', fs.readdirSync(dist).filter(f => !fs.statSync(path.join(dist, f)).isDirectory()).join(', '));
 }
