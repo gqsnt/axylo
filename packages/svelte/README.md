@@ -17,8 +17,11 @@ Mount an Axylo chart in Svelte 4 or later with the `use:axylo` action.
 <div use:axylo={{ driver: lineDriver, options }}></div>
 ```
 
-Use the same action with `barDriver` from `axylo/charts/bar` and bar options for
-a bar chart. The package has no `axyloLine` or `axyloBar` exports.
+The named actions come with their drivers bound: `axyloArea`, `axyloBar`,
+`axyloDonut`, `axyloHistogram`, `axyloLine`, `axyloPie`, `axyloScatter`, and
+`axyloWaterfall`. Import `axyloLine` and use `<div use:axyloLine={{ options }}></div>`
+to mount the same line chart. Use `createSvelteChartAction(driver)` to bind a
+driver to your own action.
 
 The action updates the chart when you replace `options`, resizes it when
 `size.width` or `size.height` changes, and destroys it when Svelte removes the

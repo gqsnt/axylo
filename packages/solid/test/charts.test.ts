@@ -55,6 +55,23 @@ test("createSolidChart forwards props and fixes the driver for the component", (
   expectTypeOf(Chart).returns.toEqualTypeOf<HTMLDivElement>();
 });
 
+test("AxyloLine forwards getter-backed options for each config snapshot", () => {
+  let options = lineOptions;
+  const getOptions = vi.fn(() => options);
+  AxyloLine({
+    get options() {
+      return getOptions();
+    },
+  });
+  const forwarded = vi.mocked(AxyloChart).mock.lastCall?.[0];
+
+  expect(getOptions).not.toHaveBeenCalled();
+  expect({ ...forwarded }.options).toBe(lineOptions);
+
+  options = { data: { x: [3], series: [{ name: "A", values: [9] }] } };
+  expect({ ...forwarded }.options).toBe(options);
+});
+
 test("the public wrappers bind their corresponding drivers and option types", () => {
   AxyloLine({ options: lineOptions });
   expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(lineDriver);

@@ -1,12 +1,17 @@
 # `@axylo/solid`
 
-The current package exports the TypeScript type `AxyloSolidProps`, an alias of
-`AxyloFrameworkProps` from `@axylo/framework-core`. It has no runtime
-`createAxyloChart` or `<AxyloChart>` export.
+The package exports `AxyloChart` and `createAxyloChart` for use with a chart
+driver, plus `createSolidChart` to bind a driver to a component. The named
+components come with their drivers bound: `AxyloArea`, `AxyloBar`, `AxyloDonut`,
+`AxyloHistogram`, `AxyloLine`, `AxyloPie`, `AxyloScatter`, and `AxyloWaterfall`.
+Pass reactive options as `<AxyloLine options={options()} />`.
 
-In Solid, you can mount a chart through the shared controller and track its
-options in a Solid effect. Only changes to the signal or other reactive values
-read by the options accessor rerun that effect.
+The package also exports the types `SolidChartProps` and `AxyloSolidProps`.
+`AxyloSolidProps` is an alias of `AxyloFrameworkProps` from
+`@axylo/framework-core`.
+
+For manual lifecycle control, mount a chart through the shared controller and
+track its options in a Solid effect.
 
 ```tsx
 import { createEffect, onCleanup, onMount } from 'solid-js';

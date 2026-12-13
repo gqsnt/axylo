@@ -17,7 +17,20 @@ export type SolidChartProps<Options, Point, Delta = never> = Omit<
 export function createSolidChart<Options, State, Point, Delta = never>(
   driver: ChartDriver<Options, State, Point, Delta>,
 ) {
-  return (props: SolidChartProps<Options, Point, Delta>) => AxyloChart({ ...props, driver });
+  return (props: SolidChartProps<Options, Point, Delta>) => {
+    const config = { driver } as SolidChartProps<Options, Point, Delta> & { driver: typeof driver };
+
+    // Let the component's effect read the current prop values.
+    for (const key of Reflect.ownKeys(props)) {
+      if (key === "driver" || !Object.prototype.propertyIsEnumerable.call(props, key)) continue;
+      Object.defineProperty(config, key, {
+        enumerable: true,
+        get: () => Reflect.get(props, key),
+      });
+    }
+
+    return AxyloChart(config);
+  };
 }
 
 export const AxyloLine = /* @__PURE__ */ createSolidChart(lineDriver);
