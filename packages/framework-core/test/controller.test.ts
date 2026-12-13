@@ -1,5 +1,5 @@
 import { lineDriver } from "axylo";
-import type { ShellChartBase } from "axylo/shell";
+import type { DiagnosticSink, ShellChartBase } from "axylo/shell";
 import { expect, test, vi } from "vitest";
 import { DocumentFixture } from "../../ssr/test/hydration-dom.js";
 import { createAxyloController } from "../src/controller.js";
@@ -74,6 +74,72 @@ test("resizes in place through config and the imperative method", async () => {
   expect(svg.getAttribute("viewBox")).toBe("0 0 450 270");
   expect(controller.chart).toBe(chart);
   controller.destroy();
+});
+
+test("routes invalid updates to the replacement sink exactly once per report", async () => {
+  const { doc, host, container } = fixture();
+  const oldSink = { report: vi.fn() };
+  const newSink = { report: vi.fn() };
+  const controller = createAxyloController(container, { ...initialConfig, sink: oldSink });
+  const chart = controller.chart!;
+  doc.flush();
+  await chart.ready;
+  oldSink.report.mockClear();
+  const figure = host.firstElementChild!;
+  const invalidOptions = (values: number[]) => ({
+    ...initialConfig.options,
+    data: { x: initialConfig.options.data.x, series: [{ name: "A", values }] },
+  });
+  const next = { ...initialConfig, sink: newSink };
+
+  controller.update({ ...next, options: invalidOptions([4]) });
+  doc.flush();
+  expect(newSink.report).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ code: "AX100", count: 1 }),
+  );
+  expect(controller.chart).toBe(chart);
+  expect(figure.getAttribute("aria-label")).toBe("Initial");
+
+  controller.update({ ...next, options: invalidOptions([4, 7]) });
+  expect(newSink.report).toHaveBeenCalledTimes(2);
+  expect(newSink.report).toHaveBeenLastCalledWith(
+    expect.objectContaining({ code: "AX100", count: 2 }),
+  );
+  expect(oldSink.report).not.toHaveBeenCalled();
+
+  controller.update({ ...next, options: { ...next.options, label: "Recovered" } });
+  doc.flush();
+  expect(figure.getAttribute("aria-label")).toBe("Recovered");
+  controller.destroy();
+});
+
+test("cleans up each mount with its own sink when a replacement remounts the chart", async () => {
+  const { doc, container } = fixture();
+  const oldSink = { report: vi.fn() };
+  const newSink = { report: vi.fn() };
+  const diagnostic = { code: "AX100", severity: "error", field: "cleanup" } as const;
+  const config = {
+    ...initialConfig,
+    features: [{
+      id: "report-on-cleanup",
+      setup({ sink }: { sink: DiagnosticSink }) {
+        return () => sink.report(diagnostic);
+      },
+    }],
+  };
+  const controller = createAxyloController(container, { ...config, sink: oldSink });
+  doc.flush();
+  await controller.chart!.ready;
+
+  controller.update({ ...config, sink: newSink, focusable: false });
+  doc.flush();
+  await controller.chart!.ready;
+  expect(oldSink.report).toHaveBeenCalledExactlyOnceWith(diagnostic);
+  expect(newSink.report).not.toHaveBeenCalled();
+
+  controller.destroy();
+  expect(oldSink.report).toHaveBeenCalledTimes(1);
+  expect(newSink.report).toHaveBeenCalledExactlyOnceWith(diagnostic);
 });
 
 test("disposes each old mount when driver, features, theme, or focusable changes", async () => {

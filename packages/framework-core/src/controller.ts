@@ -3,6 +3,7 @@ import {
   mount,
   type AnyFeature,
   type ChartDriver,
+  type DiagnosticSink,
   type MountOptions,
   type ShellEvent,
   type ShellHost,
@@ -40,11 +41,13 @@ export function createAxyloController<Options, State, Point, Delta = never>(
 ): AxyloController<Options, Point> {
   let config: MountedConfig<Options, Point> | null = initialConfig;
   let chart: AxyloChartHandle<Options, Point> | null = null;
+  let updateSink: ((sink: DiagnosticSink | undefined) => void) | undefined;
   let unsubscribe: (() => void)[] = [];
 
   function clearChart() {
     const previous = chart;
     chart = null;
+    updateSink = undefined;
     for (const stop of unsubscribe) stop();
     unsubscribe = [];
     return previous;
@@ -54,12 +57,18 @@ export function createAxyloController<Options, State, Point, Delta = never>(
     next: AxyloControllerConfig<Options, NextState, Point, NextDelta>,
   ) {
     const mountOrHydrate = next.hydrate === false ? mount : hydrate;
-    const mounted = mountOrHydrate(container, next.driver, next);
+    // Keep diagnostics scoped to this mount, including reports made during teardown.
+    let sink = next.sink;
+    const mounted = mountOrHydrate(container, next.driver, {
+      ...next,
+      sink: { report: (diagnostic) => sink?.report(diagnostic) },
+    });
     if (config !== next) {
       mounted.destroy();
       return;
     }
     chart = mounted;
+    updateSink = (nextSink) => { sink = nextSink; };
     // Subscribe once per chart, including events that may only get a callback in a later update.
     unsubscribe = shellEvents.map((event) =>
       mounted.on(event, (detail) => {
@@ -98,6 +107,7 @@ export function createAxyloController<Options, State, Point, Delta = never>(
       }
 
       const current = chart;
+      updateSink?.(next.sink);
       if (previous.options !== next.options) current.update(next.options);
       if (
         chart === current && config === next &&
