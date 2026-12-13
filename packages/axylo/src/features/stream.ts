@@ -442,9 +442,9 @@ export function stream(
         submit(length);
       };
 
-      // A bigint y from an untyped caller is a gap like any other non-number, but neither unary plus nor a
-      // Float64Array store accepts one: both throw out of the caller's tick handler. Read it as NaN first.
-      const gapBig = (value: number): number => (typeof value === "bigint" ? NaN : value);
+      // Normalize missing values before typed storage coerces null to 0 or throws on a bigint.
+      const gap = (value: number | undefined): number =>
+        value == null || typeof value === "bigint" ? NaN : value;
 
       const finiteX = (value: number, index: number): boolean => {
         if (Number.isFinite(value)) return true;
@@ -573,7 +573,7 @@ export function stream(
             const strict = !!options.strict;
             let bad = 0;
             for (let s = 0; s < width; s++) {
-              const value = (values[s] = gapBig(values[s] ?? NaN));
+              const value = (values[s] = gap(values[s]));
               if (!Number.isFinite(strict ? value : +value)) bad++;
             }
             if (!gone) commit(xv, values, 0, strict, bad);
@@ -619,7 +619,7 @@ export function stream(
               if (at >= 0) batchX[at] = xv;
               if (at >= 0 || strict)
                 for (let s = 0; s < width; s++) {
-                  const y = gapBig(columns[s]![i]!);
+                  const y = gap(columns[s]![i]);
                   if (at >= 0) batchYs[s]![at] = y;
                   if (!Number.isFinite(strict ? y : batchYs[s]![at])) badY++;
                 }

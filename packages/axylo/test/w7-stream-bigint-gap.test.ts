@@ -26,8 +26,9 @@ const { DocumentFixture } = (await import(/* @vite-ignore */ fixturePath)) as {
 };
 
 const size = { width: 640, height: 360 };
-// What an untyped caller hands over: the signature says number, the runtime value is a bigint.
+// The methods take numbers in TypeScript. JavaScript callers can supply other values.
 const big = (value: bigint): number => value as unknown as number;
+const missing = null as unknown as number;
 
 async function live(strict: boolean) {
   const doc = new DocumentFixture();
@@ -158,6 +159,65 @@ describe("stream(): a bigint y is a gap, not a TypeError", () => {
       ["AX103", "error", "x"],
     ]);
     expect(chart.stream.length()).toBe(0);
+    chart.destroy();
+  });
+});
+
+describe("stream(): a null y is a gap", () => {
+  it("appendBatch() draws a gap and reports the same AX103 as append()", async () => {
+    const single = await live(false);
+    single.chart.stream.append(1, missing, 5);
+    await single.settle();
+    expect(single.rejected()).toHaveLength(1);
+    expect(single.rejected()[0]).toMatchObject({
+      severity: "warning",
+      field: "series",
+      count: 1,
+    });
+
+    const batch = await live(false);
+    batch.chart.stream.appendBatch(
+      [0, 1, 2],
+      [
+        [1, missing, 3],
+        [4, 5, 6],
+      ],
+    );
+    await batch.settle();
+    expect(batch.drawn()).toEqual([
+      [0, 1, 2],
+      [1, NaN, 3],
+      [4, 5, 6],
+    ]);
+    expect(batch.rejected()).toEqual(single.rejected());
+    single.chart.destroy();
+    batch.chart.destroy();
+  });
+
+  it("strict appendBatch() rejects all rows and preserves a full window", async () => {
+    const { chart, settle, drawn, rejected } = await live(true);
+    const rows = [0, 1, 2, 3, 4, 5, 6, 7];
+    chart.stream.appendBatch(rows, [rows, rows]);
+    await settle();
+    expect(drawn()).toEqual([rows, rows, rows]);
+
+    chart.stream.appendBatch(
+      [8, 9, 10],
+      [
+        [8, 9, 10],
+        [8, missing, 10],
+      ],
+    );
+    await settle();
+    expect(rejected()).toHaveLength(1);
+    expect(rejected()[0]).toMatchObject({ severity: "warning", field: "series", count: 1 });
+    expect(chart.stream.length()).toBe(8);
+    expect(drawn()).toEqual([rows, rows, rows]);
+
+    chart.stream.append(8, 8, 8);
+    await settle();
+    const next = [...rows.slice(1), 8];
+    expect(drawn()).toEqual([next, next, next]);
     chart.destroy();
   });
 });
