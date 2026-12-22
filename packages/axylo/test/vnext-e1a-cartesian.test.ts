@@ -313,22 +313,22 @@ describe("source bundles", () => {
   for (const name of ["waterfall", "lollipop", "dumbbell", "slope", "calendar"] as const)
     it(`charts/${name}: bare import 0 B, within its gzip-9 cap, and line stays free of it`, async () => {
       const entry = resolve(`packages/axylo/src/charts/${name}.ts`);
-      for (const prod of [true, false]) expect((await bundle(`import '${entry}';`, prod)).outputFiles[0]!.contents.byteLength).toBe(0);
-      const used = await bundle(`export * from '${entry}';`, true);
+      for (const prod of [true, false]) expect((await bundle(`import ${JSON.stringify(entry)};`, prod)).outputFiles[0]!.contents.byteLength).toBe(0);
+      const used = await bundle(`export * from ${JSON.stringify(entry)};`, true);
       const bytes = gzipSync(used.outputFiles[0]!.contents, { level: 9 }).byteLength;
       console.log(`${name} source production ${bytes} B gz9`);
       expect(bytes).toBeLessThanOrEqual(sourceGzip9Bytes[`axylo/charts/${name}`]);
     });
   it("charts/line does not reach the extension modules and stays within the gzip-9 cap", async () => {
-    const used = await bundle(`export * from '${resolve("packages/axylo/src/charts/line.ts")}';`, true);
+    const used = await bundle(`export * from ${JSON.stringify(resolve("packages/axylo/src/charts/line.ts"))};`, true);
     expect(Object.keys(used.metafile.inputs).filter((f) => /waterfall|lollipop|dumbbell|slope|calendar|extension-core/.test(f))).toEqual([]);
     const bytes = gzipSync(used.outputFiles[0]!.contents, { level: 9 }).byteLength;
     console.log(`line source production ${bytes} B gz9`);
     expect(bytes).toBeLessThanOrEqual(gzip9Bytes["axylo/charts/line"]);
   });
   it("strips diagnostic prose in production bundles for waterfall and calendar", async () => {
-    const wf = await bundle(`export * from '${resolve("packages/axylo/src/charts/waterfall.ts")}';`, true);
-    const cal = await bundle(`export * from '${resolve("packages/axylo/src/charts/calendar.ts")}';`, true);
+    const wf = await bundle(`export * from ${JSON.stringify(resolve("packages/axylo/src/charts/waterfall.ts"))};`, true);
+    const cal = await bundle(`export * from ${JSON.stringify(resolve("packages/axylo/src/charts/calendar.ts"))};`, true);
     const wfCode = wf.outputFiles[0]!.text;
     const calCode = cal.outputFiles[0]!.text;
     expect(wfCode).not.toContain("differs from the running total");

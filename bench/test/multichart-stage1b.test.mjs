@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import fc from 'fast-check';
 import { workloadParams, tagOf } from '../run.mjs';
@@ -160,7 +161,7 @@ test('all four loaded adapters expose the native chart-kind and compact matrix',
   globalThis.Axylo = Object.fromEntries(kinds.map(kind => [kind, () => ({})]));
   t.after(() => { delete globalThis.Axylo; delete globalThis.__VERSIONS__; });
   // Use the same CSS text loader as the browser adapter build. Nothing is written to disk.
-  const { outputFiles } = await build({ entryPoints: [new URL('../src/adapters/uplot.js', import.meta.url).pathname],
+  const { outputFiles } = await build({ entryPoints: [fileURLToPath(new URL('../src/adapters/uplot.js', import.meta.url))],
     bundle: true, format: 'esm', write: false, loader: { '.css': 'text' } });
   const uplot = (await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'))).default;
   const adapters = [uplot];
@@ -281,7 +282,7 @@ test('ECharts and tuned Chart.js native marks pass admission before and after zo
 // Not run: its recording host (packages/axylo/test/core/host.ts) and src/render/svg.ts were deleted at M3-A and vNext
 // has no equivalent recorder yet; the expectations are kept unchanged for the port.
 test('Axylo options produce the expected native chart and admitted rectangle geometry on the recording host', { skip: 'legacy recording host deleted at M3-A; awaiting a vNext recorder fixture' }, async t => {
-  const repo = new URL('../../', import.meta.url).pathname;
+  const repo = fileURLToPath(new URL('../../', import.meta.url));
   const { outputFiles } = await build({ stdin: { contents: "export {record} from './packages/axylo/test/core/host.ts'; export {pathData} from './packages/axylo/src/render/svg.ts'", resolveDir: repo },
     bundle: true, format: 'esm', write: false, define: { __DEV__: 'true', __BENCH__: 'true' } });
   const { record, pathData } = await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'));

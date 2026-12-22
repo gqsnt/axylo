@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 import { buildSite } from '../lib/site.mjs';
 import { repoRoot } from '../lib/examples.mjs';
 import { consumerDir, installed } from '../lib/consumer.mjs';
@@ -33,7 +34,7 @@ describe('Node examples, against the packed package', () => {
     fs.writeFileSync(path.join(consumerDir, 'vitest.config.mjs'), "export default { test: { include: ['src/node/*.test.ts'] } };\n");
     const vitest = path.join(repoRoot, 'node_modules/vitest/vitest.mjs');
     const out = execFileSync(process.execPath, [vitest, 'run', '--root', consumerDir, '--config', path.join(consumerDir, 'vitest.config.mjs')], { cwd: consumerDir, encoding: 'utf8', env: { ...process.env, AXYLO_BROWSER: '' } });
-    expect(out).toMatch(/Tests\s+1 passed \(1\)/);
+    expect(stripVTControlCharacters(out)).toMatch(/Tests\s+1 passed \(1\)/);
   });
 
   it.each([

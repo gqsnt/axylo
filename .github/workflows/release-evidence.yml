@@ -1,0 +1,30 @@
+name: Release evidence audit (legacy matrix)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Keep the stable-release evidence obligation visible and strict. Its obsolete
+# citations are not the same test as the current implementation's preview CI.
+jobs:
+  legacy-release-evidence:
+    name: Legacy release evidence (requires vNext migration)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node --test acceptance/test/*.test.mjs
+        shell: bash
+      - run: node acceptance/check.mjs
+        if: always()

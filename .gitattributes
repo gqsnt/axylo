@@ -1,0 +1,2 @@
+# Use LF on every checkout; binary files remain binary via Git auto detection.
+* text=auto eol=lf

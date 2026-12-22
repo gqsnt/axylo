@@ -5,7 +5,7 @@
  * - all vNext root exports are present;
  * - calling a chart without a DOM element throws cleanly.
  */
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { fixture, inside, nodeJson } from './paths';
 
@@ -68,7 +68,7 @@ describe.each([[[]], [['--conditions=development']]] as const)('axylo in plain N
   it('ran without DOM globals, from the packed file', () => {
     // Node itself has had a `navigator` global since v21; the DOM ones must be absent.
     expect(probe.domGlobals.filter(g => g !== 'navigator')).toEqual([]);
-    expect(inside(fixture('npm', 'node_modules/axylo'), new URL(probe.resolved).pathname)).toBe(true);
+    expect(inside(fixture('npm', 'node_modules/axylo'), fileURLToPath(probe.resolved))).toBe(true);
   });
 
   it('exports the vNext chart functions, drivers, shell and features, and adds no globals on import', () => {

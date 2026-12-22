@@ -1215,7 +1215,7 @@ describe('@axylo/web-components bundle hygiene & gzip-9 budget', () => {
   it('bare import of @axylo/web-components tree-shakes to 0 B', async () => {
     const resExternal = await build({
       stdin: {
-        contents: `import '${path.join(pkgRoot, 'src/index.ts')}';`,
+        contents: `import ${JSON.stringify(path.join(pkgRoot, 'src/index.ts'))};`,
         resolveDir: pkgRoot,
       },
       bundle: true,
@@ -1229,7 +1229,7 @@ describe('@axylo/web-components bundle hygiene & gzip-9 budget', () => {
 
     const resBundled = await build({
       stdin: {
-        contents: `import '${path.join(pkgRoot, 'src/index.ts')}';`,
+        contents: `import ${JSON.stringify(path.join(pkgRoot, 'src/index.ts'))};`,
         resolveDir: pkgRoot,
       },
       bundle: true,

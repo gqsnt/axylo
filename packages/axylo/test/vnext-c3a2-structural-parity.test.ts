@@ -738,7 +738,7 @@ describe("C3-A2 shell focus rings, keyed cross-chart sync, tooltip & bare import
     for (const name of names) {
       const file = resolve("packages/axylo/src/charts", `${name}.ts`);
       const r = await build({
-        stdin: { contents: `import '${file}';`, resolveDir: process.cwd() },
+        stdin: { contents: `import ${JSON.stringify(file)};`, resolveDir: process.cwd() },
         bundle: true,
         write: false,
         format: "esm",

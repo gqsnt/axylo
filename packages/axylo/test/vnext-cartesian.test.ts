@@ -450,9 +450,9 @@ it("tree-shakes bare imports, uses only vNext modules and meets the production b
       logLevel: "silent",
     });
   for (const prod of [true, false])
-    expect((await bundle(`import '${entry}';`, prod)).outputFiles[0]!.contents.byteLength).toBe(0);
-  const used = await bundle(`export * from '${entry}';`, true);
-  const files = Object.keys(used.metafile.inputs);
+    expect((await bundle(`import ${JSON.stringify(entry)};`, prod)).outputFiles[0]!.contents.byteLength).toBe(0);
+  const used = await bundle(`export * from ${JSON.stringify(entry)};`, true);
+  const files = Object.keys(used.metafile.inputs).map(p => p.replace(/\\/g, "/"));
   expect(files).toContain("packages/axylo/src/shell/runtime.ts");
   expect(
     files.filter((name) => /src\/(?:core|dom|data|kinds|hierarchy|theme)\//.test(name)),

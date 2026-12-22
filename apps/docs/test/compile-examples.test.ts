@@ -25,8 +25,9 @@ it("type-checks the docs examples against public source entries", () => {
 });
 
 it("keeps the README quickstarts identical to their compiled examples", () => {
-  const readme = read(resolve(examples, "../../../README.md"));
+  const lf = (text: string) => text.replace(/\r\n/g, "\n");
+  const readme = lf(read(resolve(examples, "../../../README.md")));
   for (const name of ["line-defaults", "line-features"]) {
-    expect(readme).toContain("```ts\n" + read(resolve(examples, name + ".ts")) + "```");
+    expect(readme).toContain("```ts\n" + lf(read(resolve(examples, name + ".ts"))) + "```");
   }
 });

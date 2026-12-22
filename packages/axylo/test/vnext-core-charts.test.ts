@@ -875,10 +875,10 @@ for (const chart of ["area", "bar", "histogram", "scatter", "donut", "pie"] as c
         define: { __DEV__: String(!prod), __BENCH__: "false" },
       });
     for (const prod of [true, false]) {
-      expect((await bundle(`import '${file}';`, prod)).outputFiles[0]!.contents.byteLength).toBe(0);
+      expect((await bundle(`import ${JSON.stringify(file)};`, prod)).outputFiles[0]!.contents.byteLength).toBe(0);
     }
-    const result = await bundle(`export * from '${file}';`, true);
-    const paths = Object.keys(result.metafile.inputs);
+    const result = await bundle(`export * from ${JSON.stringify(file)};`, true);
+    const paths = Object.keys(result.metafile.inputs).map(p => p.replace(/\\/g, "/"));
     expect(paths.some((p) => p.endsWith("/shell/runtime.ts"))).toBe(true);
     expect(paths.filter((p) => /src\/(?:core|dom|data|kinds|hierarchy|theme)\//.test(p))).toEqual(
       [],

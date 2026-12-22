@@ -284,7 +284,7 @@ describe("P1-C: compact() / sparkline() hot-path performance & DOM reuse", () =>
     const pkgRoot = path.resolve(import.meta.dirname, "..");
 
     const bare = await build({
-      stdin: { contents: `import '${path.join(pkgRoot, "src/charts/compact.ts")}';`, resolveDir: pkgRoot },
+      stdin: { contents: `import ${JSON.stringify(path.join(pkgRoot, "src/charts/compact.ts"))};`, resolveDir: pkgRoot },
       bundle: true,
       minify: true,
       format: "esm",
@@ -294,7 +294,7 @@ describe("P1-C: compact() / sparkline() hot-path performance & DOM reuse", () =>
     expect(bare.outputFiles[0]!.contents.length).toBe(0);
 
     const exported = await build({
-      stdin: { contents: `export * from '${path.join(pkgRoot, "src/charts/compact.ts")}';`, resolveDir: pkgRoot },
+      stdin: { contents: `export * from ${JSON.stringify(path.join(pkgRoot, "src/charts/compact.ts"))};`, resolveDir: pkgRoot },
       bundle: true,
       minify: true,
       format: "esm",

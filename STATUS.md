@@ -4,7 +4,7 @@
 
 [Live site](https://gqsnt.github.io/axylo/) · [Current clean bundle receipt](https://gqsnt.github.io/axylo/benchmarks/) · [Pages build](https://github.com/gqsnt/axylo/actions/workflows/pages.yml)
 
-The public preview runs current Axylo, with interactive experiences, documentation, chart lab and a fresh packed-consumer size record. It is not a stable 1.0 or npm registry release. The legacy acceptance matrix and journeys index refer to the pre-vNext layout and tests; they need a deliberate evidence migration before a stable release can claim acceptance. Do not mix the historical certification below with the current source preview.
+The public preview runs current Axylo, with interactive experiences, documentation, chart lab and a fresh packed-consumer size record. It is not a stable 1.0 or npm registry release. The legacy acceptance matrix and journeys index refer to the pre-vNext layout and tests; they need a deliberate evidence migration before a stable release can claim acceptance. Do not mix the historical certification below with the current source preview. The current release evidence audit remains independent and strict. Fresh Bench v3 comparative timing is not published: its pinned Chrome 158 protocol refused the installed Chrome 159. The bundle-size receipt is current.
 
 ## Historical 1.0 campaign checkpoints
 

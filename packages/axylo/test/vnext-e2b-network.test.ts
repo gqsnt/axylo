@@ -481,15 +481,15 @@ describe("E2-B source bundles", () => {
   for (const name of ["charts/tree", "charts/graph", "network"] as const)
     it(`${name}: bare import 0 B in both flavours, within its gzip-9 cap, no diagnostic prose in production`, async () => {
       const entry = resolve(`packages/axylo/src/${name}.ts`);
-      for (const prod of [true, false]) expect((await bundle(`import '${entry}';`, prod)).outputFiles[0]!.contents.byteLength).toBe(0);
-      const used = await bundle(`export * from '${entry}';`, true);
+      for (const prod of [true, false]) expect((await bundle(`import ${JSON.stringify(entry)};`, prod)).outputFiles[0]!.contents.byteLength).toBe(0);
+      const used = await bundle(`export * from ${JSON.stringify(entry)};`, true);
       const bytes = gzipSync(used.outputFiles[0]!.contents, { level: 9 }).byteLength;
       console.log(`${name} source production ${bytes} B gz9`);
       expect(bytes).toBeLessThanOrEqual(name === "network" ? gzip9Bytes["axylo/network"] : sourceGzip9Bytes[`axylo/${name}`]);
       expect(used.outputFiles[0]!.text).not.toMatch(/too small to draw|must be unique|does not exist|finite number|than maxElements|The hierarchy has|was skipped/);
     });
   it("charts/line reaches none of the E2-B modules and stays within the gzip-9 cap", async () => {
-    const used = await bundle(`export * from '${resolve("packages/axylo/src/charts/line.ts")}';`, true);
+    const used = await bundle(`export * from ${JSON.stringify(resolve("packages/axylo/src/charts/line.ts"))};`, true);
     expect(Object.keys(used.metafile.inputs).filter((f) => /charts[\\/](tree|graph)\.ts|network\.ts/.test(f))).toEqual([]);
     expect(gzipSync(used.outputFiles[0]!.contents, { level: 9 }).byteLength).toBeLessThanOrEqual(gzip9Bytes["axylo/charts/line"]);
   });

@@ -14,6 +14,7 @@ import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { check, fixture, fixtureGuard, inside, manifest, nodeJson, outsideFixture, repo } from './paths';
 
 type Fixture = 'npm' | 'script';
@@ -49,8 +50,8 @@ describe.each(FIXTURES)('%s fixture', name => {
   it('the undeclared package is reachable from here without a guard, so the guards below have something to stop', () => {
     const code = `console.log(JSON.stringify(import.meta.resolve(${JSON.stringify(UNDECLARED[name])})))`;
     const url = execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd: dir, encoding: 'utf8' }).trim();
-    expect(inside(repo, new URL(JSON.parse(url) as string).pathname)).toBe(true);
-    expect(inside(dir, new URL(JSON.parse(url) as string).pathname)).toBe(false);
+    expect(inside(repo, fileURLToPath(JSON.parse(url) as string))).toBe(true);
+    expect(inside(dir, fileURLToPath(JSON.parse(url) as string))).toBe(false);
   });
 
   for (const conditions of [[], ['--conditions=development']]) {
@@ -62,7 +63,7 @@ console.log(JSON.stringify(out));`;
       const r = nodeJson<Record<string, string>>(dir, [...conditions, '--input-type=module', '-e', code]);
       for (const [spec, url] of Object.entries(r)) {
         if (spec === 'undeclared') continue;
-        expect(inside(fixture(name, 'node_modules'), new URL(url).pathname), `${spec} → ${url}`).toBe(true);
+        expect(inside(fixture(name, 'node_modules'), fileURLToPath(url)), `${spec} → ${url}`).toBe(true);
       }
       expect(r.undeclared).toMatch(/^stopped: \[fixture guard\]/);
     });

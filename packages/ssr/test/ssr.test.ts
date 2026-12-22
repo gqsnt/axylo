@@ -822,7 +822,7 @@ describe('@axylo/ssr bundle hygiene & gzip-9 budgets', () => {
     for (const entry of ['src/index.ts', 'src/client.ts']) {
       const res = await build({
         stdin: {
-          contents: `import '${path.join(pkgRoot, entry)}';`,
+          contents: `import ${JSON.stringify(path.join(pkgRoot, entry))};`,
           resolveDir: pkgRoot,
         },
         bundle: true,
@@ -840,7 +840,7 @@ describe('@axylo/ssr bundle hygiene & gzip-9 budgets', () => {
   it('standalone @axylo/ssr stays <= 3.5 KiB gz9 and @axylo/ssr/client stays <= 0.8 KiB gz9', async () => {
     const serverRes = await build({
       stdin: {
-        contents: `export * from '${path.join(pkgRoot, 'src/index.ts')}';`,
+        contents: `export * from ${JSON.stringify(path.join(pkgRoot, 'src/index.ts'))};`,
         resolveDir: pkgRoot,
       },
       bundle: true,
@@ -855,7 +855,7 @@ describe('@axylo/ssr bundle hygiene & gzip-9 budgets', () => {
 
     const clientRes = await build({
       stdin: {
-        contents: `export * from '${path.join(pkgRoot, 'src/client.ts')}';`,
+        contents: `export * from ${JSON.stringify(path.join(pkgRoot, 'src/client.ts'))};`,
         resolveDir: pkgRoot,
       },
       bundle: true,
