@@ -7,3 +7,23 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 button:disabled{cursor:wait;opacity:.62}
+
+/* A compact historical performance comparison, with a precise metric and revision. */
+.header nav{flex-wrap:wrap}
+.perf-panel{margin:0;padding:24px;min-width:0}
+.perf-panel h3{margin:18px 0 0;font-size:1.32rem;letter-spacing:-.03em}
+.perf-panel .muted{margin:4px 0 24px;font-size:.86rem}
+.perf-rows{display:grid;gap:14px}
+.perf-row{display:grid;grid-template-columns:73px minmax(0,1fr) 50px;align-items:center;gap:9px;font-size:.83rem}
+.perf-track{background:var(--shade);border-radius:4px;height:18px;overflow:hidden}
+.perf-fill{background:var(--muted);height:100%;border-radius:4px}
+.perf-fill.own{background:var(--accent)}
+.perf-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.perf-panel figcaption{margin-top:24px}
+.perf-copy{padding:10px 0;display:grid;align-content:center;gap:14px}
+.perf-stat{padding:24px}
+.perf-stat .big-number{font-variant-numeric:tabular-nums}
+.perf-stat p,.perf-copy>p{margin:4px 0;color:var(--muted)}
+@media(max-width:750px){.perf-panel,.perf-stat{padding:16px}.perf-copy{padding:0}.header nav{row-gap:5px}}
+
+.perf-fill.axylo{width:5.70%}.perf-fill.uplot{width:10.21%}.perf-fill.chartjs{width:42.15%}.perf-fill.echarts{width:100%}

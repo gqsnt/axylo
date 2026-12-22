@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reproducible Axylo benchmark evidence: main-thread CPU, memory, dense data, dashboards, interactive operations and the bare SVG floor.">
+  <title>Performance — Axylo</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./base.css">
+  <link rel="stylesheet" href="./performance.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header wrap">
+    <a class="brand" href="../"><img src="../icon.svg" width="32" height="32" alt="">axylo<span> / performance</span></a>
+    <nav aria-label="Main navigation"><a href="../#experiences">Experiences</a><a href="#explorer">Explorer</a><a href="../benchmarks/">Bundle sizes</a><a href="https://github.com/gqsnt/axylo">GitHub ↗</a></nav>
+    <button id="theme" class="theme" type="button" aria-label="Switch to dark theme" aria-pressed="false">◐</button>
+  </header>
+  <main id="main">
+    <section class="wrap perf-hero" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow"><span class="dot"></span> Evidence / December 2026</p>
+        <h1 id="headline">Performance<br><em>that holds up.</em></h1>
+        <p class="lede">A small chart, a dashboard of 24, a million points, a live stream. Axylo was designed to have good defaults without the overhead of a large charting platform.</p>
+        <p class="muted">Explore the measured trade-offs, including where Axylo loses. These are historical measurements from one named checkpoint, not a claim about every application.</p>
+        <div class="actions"><a class="primary" href="#results">Explore the results ↓</a><a class="secondary" href="https://github.com/gqsnt/axylo/releases/tag/evidence/c100-bench-v3">Original evidence ↗</a></div>
+      </div>
+      <aside class="panel test-context" aria-label="Benchmark provenance">
+        <p class="source">BENCH V3 · C100 CHECKPOINT</p>
+        <div class="context-grid"><div><strong>30</strong><span>workloads per GPU profile</span></div><div><strong>5</strong><span>comparison lenses</span></div><div><strong>7 / 3</strong><span>runs / traces</span></div><div><strong>1 &amp; 2</strong><span>device pixel ratio (DPR)</span></div></div>
+        <dl><div><dt>Revision</dt><dd><a href="https://github.com/gqsnt/axylo/commit/cd1532469e4e08adddb9d4db259ac517e77be40c"><code>cd15324</code> ↗</a></dd></div><div><dt>Run</dt><dd>6 Dec 2026</dd></div><div><dt>Browser</dt><dd>Chrome 158.0.8127.107</dd></div><div><dt>CPU</dt><dd>Intel Core i5-13600K · Linux</dd></div></dl>
+        <p class="footnote">Peer versions: uPlot 1.6.32 · Chart.js 4.6.1 · ECharts 6.1.0</p>
+      </aside>
+    </section>
+    <section class="wrap evidence-notice" aria-label="Important interpretation">
+      <span class="chip">READ THIS FIRST</span><p><strong>CPU time is not time-to-paint.</strong> The speed cases are marked <em>partial</em> because linked critical-path timing was unavailable. Main-thread CPU, wall checkpoints and other recorded metrics are shown separately; they are not interchangeable. Motion is disabled for every library, and all figures below come from C100, not the current release commit.</p>
+    </section>
+    <section id="results" class="section wrap">
+      <div class="section-intro perf-intro"><div><p class="eyebrow">01 / WHAT THE NUMBERS MEAN</p><h2>Everyday scale.</h2><p>Four libraries. Real workload fixtures. Median observations, with lower values preferred for the shown costs.</p></div><div class="profile-toggle controls"><div id="hero-profiles" role="group" aria-label="GPU profile"><button type="button" data-profile="desktop-gpu" aria-pressed="true">Desktop · DPR 1</button><button type="button" data-profile="retina-gpu" aria-pressed="false">Retina · DPR 2</button></div><span class="footnote">Default lens · entry and update motion disabled</span></div></div>
+      <div id="highlights" class="highlights" aria-live="polite"></div>
+      <p class="footnote">Each bar uses a linear scale local to its card. Peers use their configured default recipe without animation. Costs are medians, not paired ratios; the explorer preserves both.</p>
+    </section>
+    <section class="section shaded" aria-labelledby="explorer-heading" id="explorer">
+      <div class="wrap">
+        <div class="section-intro"><p class="eyebrow">02 / WORKLOAD EXPLORER</p><h2 id="explorer-heading">Look beyond one chart.</h2><p>Explore every workload on both GPU profiles or the bare SVG control. Choose a comparison recipe, then inspect individual metrics and the paired-block ratios.</p></div>
+        <div class="panel explorer">
+          <div class="filter-grid">
+            <label>Profile<select id="profile"><option value="desktop-gpu">Desktop GPU · DPR 1</option><option value="retina-gpu">Retina GPU · DPR 2</option><option value="svg-floor">Bare SVG floor · DPR 1</option></select></label>
+            <label>Comparison lens<select id="lens"><option value="default">Default</option><option value="match-uplot">Match uPlot</option><option value="match-chartjs">Match Chart.js</option><option value="match-echarts">Match ECharts</option><option value="crafted">Crafted UI/UX</option></select></label>
+            <label>Workload family<select id="category"><option value="all">All workloads</option><option value="single">Single charts</option><option value="multi">Dashboards</option><option value="interactive">Interaction / streaming / resize</option><option value="memory">Memory / lifecycle</option></select></label>
+          </div>
+          <p id="lens-note" class="status"></p>
+          <div id="selection" class="detail">
+            <div class="detail-title"><div><span class="source">SELECTED WORKLOAD</span><h3 id="detail-title">24 line charts</h3></div><div class="detail-filters"><label>Workload<select id="workload"></select></label><label>Metric<select id="metric"></select></label></div></div>
+            <p id="detail-description" class="muted"></p><div id="detail-bars" class="detail-bars" aria-live="polite"></div>
+            <p id="detail-note" class="footnote"></p>
+          </div>
+          <div class="table-title"><h3>Workloads at a glance</h3><span id="table-count" class="footnote"></span></div>
+          <p class="status">Primary metric: main-thread CPU for speed cases, retained JS heap for memory, heap growth slope for lifecycle. Select a workload for other metrics.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark workload comparisons"><table id="workload-table"><caption class="sr-only">Primary measurements and paired Axylo-to-peer cost ratios</caption></table></div>
+          <p class="footnote" id="ratio-explanation">Ratio = median of paired Axylo / peer block costs, not a quotient of the displayed arm medians. A ratio below 1 means lower measured cost for Axylo; above 1 means higher. A confidence interval including 1 does not establish a clear difference.</p>
+          <div class="legend"><span><i class="legend-dot good"></i>Lower paired cost*</span><span><i class="legend-dot warn"></i>Higher paired cost*</span><span><i class="legend-dot neutral"></i>Unclear / no comparison</span><span>*Direction only, not a confidence verdict.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="section wrap" id="floor">
+      <div class="section-intro"><p class="eyebrow">03 / A PHYSICAL REFERENCE</p><h2>How close to bare SVG?</h2><p>A hand-built SVG control approximates the cost of drawing marks directly, without a general-purpose chart library's full responsibilities. It is not a competing chart library or a feature-equivalent test.</p></div>
+      <div id="floor-cards" class="floor-cards"></div>
+      <p class="footnote">13 fixture cases · desktop DPR 1 · one heatmap control failed the screenshot oracle and is reported as an error rather than ranked. <button id="show-floor" type="button" class="text-btn">Explore all SVG-floor cases ↗</button></p>
+    </section>
+    <section class="section shaded" id="history"><div class="wrap">
+      <div class="section-intro"><p class="eyebrow">04 / A DIFFERENT CHECKPOINT</p><h2>Earlier certification: K7.</h2><p>29 November 2026 · <code>vnext-k7-certified</code> / <code>2895e28</code>. This earlier suite used a different protocol and Chrome 158.0.8127.88; the figures below are from its certification ledger, not the C100 reference benchmark.</p></div>
+      <div class="history-grid">
+        <article class="panel history-card"><span class="source">24-CHART DASHBOARD · SOFTWARE DPR 2</span><strong>12.97 <small>ms</small></strong><p>uPlot 41.28 ms under the same certified workload.</p></article>
+        <article class="panel history-card"><span class="source">24-CHART DASHBOARD · PROCESS PSS</span><strong>9.11 <small>MiB</small></strong><p>uPlot 47.53 MiB, software DPR 2. PSS is not JavaScript heap.</p></article>
+        <article class="panel history-card"><span class="source">LIFECYCLE AUDIT</span><strong>2,550 <small>cycles</small></strong><p>CDP forced-GC audit across 30 charts; zero retained DOM nodes, listeners, observers or leaked chart objects reported at this checkpoint.</p></article>
+      </div>
+      <p class="footnote">The certification ledger records additional conditions, comparative endpoints, and separate lifecycle evidence. <a href="./reports/k7-certification-ledger.md">Read the complete K7 ledger ↗</a></p>
+    </div></section>
+    <section class="section wrap" id="methodology">
+      <div class="section-intro"><p class="eyebrow">05 / REPRODUCIBILITY</p><h2>Understand the measurement.</h2><p>Evidence is versioned independently from the library so a future release can be compared honestly.</p></div>
+      <div class="method-grid">
+        <article class="panel"><h3>Profiles &amp; workload parity</h3><p>Desktop DPR 1 and retina DPR 2 use GPU rendering via NVIDIA ANGLE OpenGL. Every library runs prescribed fixtures. The crafted recipe uses common design goals; match recipes align Axylo to a peer's supported scope. Defaults may differ in capabilities, rendering strategy and output.</p><p>All entry and series-update animation was disabled. Speed comparisons use independent Chrome traces; memory and wall statistics use the relevant measured run counts.</p></article>
+        <article class="panel"><h3>Which costs count?</h3><p>CPU is exclusive renderer thread-clock time. Interactive costs sum activity over the workload’s operation sequence, not a single frame. Wall first-visible and settled checkpoints use render witnesses and quiet frame opportunities; they are not physical presentation latency.</p><p>Memory is mounted minus fixture-only, after two GCs per checkpoint. The primary JS-heap figure excludes other memory classes; renderer and GPU PSS are separate metrics.</p></article>
+        <article class="panel"><h3>Limits &amp; uncertainty</h3><p>Each GPU report has 241 partial cases, two timeouts and 24 complete memory/lifecycle cases. Missing critical-path and dropped-frame evidence is never treated as zero. Chart.js dense hover and ECharts dense zoom time out in their default configurations (30 s limit).</p><p>ECharts reports 0% hover activity in both default hover workloads; CPU alone does not establish equivalently functioning hover. Huge dense-line ratios also depend on the exact recipes and are not blanket speed claims.</p></article>
+      </div>
+      <div class="panel artifacts"><h3>Original evidence</h3><p>Complete Markdown reports, compact machine-readable summaries (with original JSON SHA-256 values), and the original full artifacts.</p>
+        <div class="artifact-links"><a href="./reports/desktop-gpu.md">Desktop report ↗</a><a href="./reports/retina-gpu.md">Retina report ↗</a><a href="./reports/svg-floor.md">SVG-floor report ↗</a><a href="./evidence.json">Compact evidence JSON ↗</a><a href="https://github.com/gqsnt/axylo/releases/tag/evidence/c100-bench-v3">Original full artifacts ↗</a></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="../">axylo<span> / charts</span></a><p>Historical C100 benchmark evidence · 6 December 2026.</p><a href="../benchmarks/">Bundle sizes ↗</a><a href="../">Home ↗</a></footer>
+</body>
+</html>

@@ -14,7 +14,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="header wrap">
     <a class="brand" href="./"><img src="./icon.svg" width="32" height="32" alt="">axylo<span> / charts</span></a>
-    <nav aria-label="Main navigation"><a href="#experiences">Experiences</a><a href="./docs/">Docs</a><a href="./gallery/">Gallery</a><a href="https://github.com/gqsnt/axylo">GitHub ↗</a></nav>
+    <nav aria-label="Main navigation"><a href="#experiences">Experiences</a><a href="./performance/">Performance</a><a href="./docs/">Docs</a><a href="./gallery/">Gallery</a><a href="https://github.com/gqsnt/axylo">GitHub ↗</a></nav>
     <button id="theme" class="theme" type="button" aria-label="Switch to dark theme" aria-pressed="false">◐</button>
   </header>
   <main id="main">
@@ -59,7 +59,28 @@
       <div class="section-intro"><p class="eyebrow">04 / EVOLUTION</p><h2 id="evolution-heading">Pay for what you use.</h2><p>Start with just the chart. Add interactive defaults and purpose-built features as your needs grow. The size of each example is measured from an independent production-mode bundle built from the same source revision as this site.</p></div>
       <div class="panel evolution"><div id="stage-buttons" class="stage-buttons" aria-label="Evolution stages" role="group"><button disabled data-stage="0" aria-pressed="true"><span>01</span>Lean</button><button disabled data-stage="1" aria-pressed="false"><span>02</span>Interactive</button><button disabled data-stage="2" aria-pressed="false"><span>03</span>Explore</button><button disabled data-stage="3" aria-pressed="false"><span>04</span>Live</button></div><div class="evolution-body"><div><div id="stage-size" class="big-number" aria-live="polite">—</div><h3 id="stage-title">A minimal line</h3><p id="stage-description" class="muted"></p><div id="stage-chart" class="chart medium"></div></div><div><div id="stage-bars" class="size-bars" aria-label="Standalone example bundle sizes"></div><div class="code-panel compact"><div class="code-header">Consumer import</div><pre tabindex="0" aria-label="Evolution example source code"><code id="stage-code"></code></pre></div><p class="footnote">Gzip level 9, minified standalone JS, including example code; common external stylesheet excluded. These are independent builds, not incremental network downloads or the site’s own transfer size.</p></div></div></div>
     </div></section>
-    <section class="wrap section end"><p class="eyebrow">GO FURTHER</p><h2>See the whole library.</h2><div class="link-grid"><a class="panel" href="./docs/"><span>01 / LEARN</span><h3>Documentation ↗</h3><p>Get started, explore charts, understand theming and accessibility.</p></a><a class="panel" href="./gallery/#/31"><span>02 / EXPLORE</span><h3>Chart lab ↗</h3><p>Browse chart families and motion in one place.</p></a><a class="panel" href="./gallery/"><span>03 / GALLERY</span><h3>Application gallery ↗</h3><p>More dashboard and editorial examples.</p></a><a class="panel" href="./benchmarks/"><span>04 / VERIFY</span><h3>Benchmarks ↗</h3><p>Inspect measurements, caveats, and the reproducible test methodology.</p></a></div></section>
+    <section id="performance" class="wrap section" aria-labelledby="performance-heading">
+      <div class="section-intro"><p class="eyebrow">05 / PERFORMANCE</p><h2 id="performance-heading">Fast as a single chart.<br>Striking as a dashboard.</h2><p>Axylo has been measured across everyday charts, dense data, dashboards, interaction, memory and lifecycle. The C100 benchmark is a full comparison, not just a bundle-size exercise.</p></div>
+      <div class="split perf-split">
+        <figure class="panel perf-panel" aria-labelledby="perf-chart-title" aria-describedby="perf-chart-note">
+          <div class="panel-top"><span class="chip">BENCH V3 · C100</span><span class="source">DESKTOP GPU · DPR 1</span></div>
+          <h3 id="perf-chart-title">24 independent line charts</h3><p class="muted">Main-thread CPU (ms, median of 3 traces) · lower is better</p>
+          <div class="perf-rows">
+            <div class="perf-row"><span>Axylo</span><div class="perf-track" aria-hidden="true"><div class="perf-fill axylo own"></div></div><strong>4.29</strong></div>
+            <div class="perf-row"><span>uPlot</span><div class="perf-track" aria-hidden="true"><div class="perf-fill uplot"></div></div><strong>7.68</strong></div>
+            <div class="perf-row"><span>Chart.js</span><div class="perf-track" aria-hidden="true"><div class="perf-fill chartjs"></div></div><strong>31.7</strong></div>
+            <div class="perf-row"><span>ECharts</span><div class="perf-track" aria-hidden="true"><div class="perf-fill echarts"></div></div><strong>75.2</strong></div>
+          </div>
+          <figcaption class="footnote" id="perf-chart-note">C100 · 6 December 2026 · default configurations; entry animation disabled for all. CPU time is measured; critical-path latency was unavailable. These are historical results from <a href="https://github.com/gqsnt/axylo/commit/cd1532469e4e08adddb9d4db259ac517e77be40c"><code>cd15324</code></a>, not measurements of this preview commit.</figcaption>
+        </figure>
+        <div class="perf-copy">
+          <div class="panel perf-stat"><span class="source">24-CHART RETAINED JS HEAP · 7 RUNS</span><div class="big-number">870 KiB</div><p>Axylo compared to uPlot 1.08 MiB, Chart.js 4.36 MiB, ECharts 18.0 MiB. Same C100 desktop workload.</p></div>
+          <p>See 30 workloads, five comparison lenses, two pixel densities and the bare-SVG reference. The data includes where Axylo loses: uPlot's streaming advantage is part of the picture.</p>
+          <div class="actions"><a class="primary" href="./performance/">Explore performance ↗</a><a class="secondary" href="./benchmarks/">Current bundle evidence ↗</a></div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section end"><p class="eyebrow">GO FURTHER</p><h2>See the whole library.</h2><div class="link-grid"><a class="panel" href="./docs/"><span>01 / LEARN</span><h3>Documentation ↗</h3><p>Get started, explore charts, understand theming and accessibility.</p></a><a class="panel" href="./gallery/#/31"><span>02 / EXPLORE</span><h3>Chart lab ↗</h3><p>Browse chart families and motion in one place.</p></a><a class="panel" href="./gallery/"><span>03 / GALLERY</span><h3>Application gallery ↗</h3><p>More dashboard and editorial examples.</p></a><a class="panel" href="./performance/"><span>04 / VERIFY</span><h3>Performance ↗</h3><p>Compare the C100 benchmarks across workloads, lenses and peers.</p></a></div></section>
   </main>
   <footer class="wrap footer"><a class="brand" href="./">axylo<span> / charts</span></a><p>Open-source charting. Built from the current Axylo checkout. <span id="revision"></span></p><a href="https://github.com/gqsnt/axylo">Source ↗</a></footer>
 </body></html>

@@ -4,7 +4,7 @@
 
 Axylo is an SVG-first, zero-runtime-dependency TypeScript charting library. Start with thoughtful interactive defaults, then compose only the charts and features your application needs.
 
-[**Explore the live experiences**](https://gqsnt.github.io/axylo/) · [Documentation](https://gqsnt.github.io/axylo/docs/) · [Chart gallery](https://gqsnt.github.io/axylo/gallery/) · [Bundle evidence](https://gqsnt.github.io/axylo/benchmarks/)
+[**Explore the live experiences**](https://gqsnt.github.io/axylo/) · [Documentation](https://gqsnt.github.io/axylo/docs/) · [Chart gallery](https://gqsnt.github.io/axylo/gallery/) · [Performance comparisons](https://gqsnt.github.io/axylo/performance/) · [Bundle evidence](https://gqsnt.github.io/axylo/benchmarks/)
 
 | Experience | What it shows |
 |---|---|
@@ -20,7 +20,7 @@ The examples run Axylo itself, using synthetic data. They are interactive demons
 - **Thoughtful defaults.** Responsive SVG charts, named figures, tooltips, keyboard interaction, and on-demand tables. [Accessibility and evidence](apps/docs/pages/accessibility.md).
 - **Pay for what you use.** Convenient root imports, lean chart entries, explicit feature composition, and tree-shakable production bundles.
 - **Designed to grow.** Streaming, synchronization, export, server rendering and framework adapters live alongside everyday chart types.
-- **Evidence over slogans.** Bundle receipts and comparative benchmark methodology are reproducible; historical measurements are not claims about the current revision.
+- **Evidence over slogans.** [Explore the complete C100 Bench v3 comparisons](https://gqsnt.github.io/axylo/performance/) across 30 workloads, five comparison lenses, desktop and Retina profiles, plus the SVG-floor reference. Historical CPU and memory measurements are labeled with their exact revision; the packed bundle receipt measures the current preview.
 
 > **Source preview:** the workspace currently uses version `0.0.0`. The public site is a preview, not a published stable npm release. [Try the current packed core](https://gqsnt.github.io/axylo/packages/axylo-0.0.0.tgz) in a test application.
 
@@ -137,6 +137,7 @@ npm run size
 npm run docs:build
 node apps/gallery/build.mjs
 node apps/showcase/build.mjs
+node apps/showcase/performance/build.mjs
 node scripts/assemble-pages.mjs
 ```
 

@@ -12,6 +12,7 @@ const entries = [
   ['apps/showcase/dist', ''],
   ['apps/docs/dist', 'docs'],
   ['apps/gallery/dist', 'gallery'],
+  ['apps/showcase/performance/dist', 'performance'],
 ];
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 for (const [source] of entries) {
@@ -58,14 +59,14 @@ const rows = fresh ? receipt.rows.map(r => {
 }).join('\n') : '';
 const benchmark = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Axylo · Bundle evidence</title><link rel="icon" href="../icon.svg"><link rel="stylesheet" href="./evidence.css"></head>
-<body><main><nav><a href="../">← Axylo</a><a href="../docs/">Docs</a><a href="../gallery/">Gallery</a></nav>
-<p class="eyebrow">EVIDENCE / SOURCE PREVIEW</p><h1>Pay for what you use.</h1><p>These are minified production consumer bundles, compressed with gzip level 9. JavaScript and stylesheet costs are separated instead of conflated with a full application.</p>
+<body><main><nav><a href="../">← Axylo</a><a href="../performance/">Performance benchmarks</a><a href="../docs/">Docs</a><a href="../gallery/">Gallery</a></nav>
+<p class="eyebrow">EVIDENCE / SOURCE PREVIEW</p><h1>Pay for what you use.</h1><p>Looking for speed, interaction or memory results? <a href="../performance/">Explore the full C100 performance benchmark</a>, including desktop and Retina profiles and the SVG-floor reference.</p><p>These are minified production consumer bundles, compressed with gzip level 9. JavaScript and stylesheet costs are separated instead of conflated with a full application.</p>
 ${fresh ? `<p class="receipt">Measured from clean commit <a href="https://github.com/gqsnt/axylo/commit/${escape(head)}"><code>${escape(head.slice(0,12))}</code></a> on <time>${escape(receipt.measuredAt)}</time>. <a href="./size.json">Raw receipt</a>.</p><div class="scroll"><table><caption>Production bundle sizes</caption><thead><tr><th scope="col">Consumer entry</th><th scope="col">JS gzip</th><th scope="col">CSS gzip</th><th scope="col">Total</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="receipt">No clean size measurement matches this revision yet. Historical numbers are intentionally not presented as current evidence.</p>`}
 ${preview}
 <h2>How to reproduce</h2><pre><code>npm ci
 npm run build
 npm run size</code></pre>
-<p>Bundle sizes are only one metric. Axylo's comparison harness distinguishes default, matched and crafted UX; it verifies chart correctness before timing. Current comparative performance is not claimed on this page.</p>
+<p>Bundle sizes are only one metric. Axylo's comparison harness distinguishes default, matched and crafted UX; it verifies chart correctness before timing. See the <a href="../performance/">historical C100 results</a> for measured comparisons and limitations.</p>
 <ul><li><a href="https://github.com/gqsnt/axylo/blob/main/bench/README.md">Benchmark methodology</a></li><li><a href="https://github.com/gqsnt/axylo/blob/main/bench/ref/spec/v3/manifest.mjs">Bench v3 workload manifest</a></li><li><a href="https://github.com/gqsnt/axylo/tree/archive/pre-public-cleanup-2026-12-22">Historical evidence archive</a></li></ul></main></body></html>`;
 const bench = path.join(out, 'benchmarks');
 fs.mkdirSync(bench, { recursive: true });

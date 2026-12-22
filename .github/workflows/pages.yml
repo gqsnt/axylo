@@ -29,6 +29,8 @@ jobs:
       - run: npm run size -- --check
       - run: npm run docs:build
       - run: node apps/gallery/build.mjs
+      - run: node apps/showcase/performance/build.mjs
+      - run: node apps/showcase/performance/test.mjs
       - run: node scripts/assemble-pages.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

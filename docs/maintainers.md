@@ -8,7 +8,7 @@ Merged local branch tips are recorded in [the archived refs list](archived-local
 
 GitHub Pages builds from `main` via `.github/workflows/pages.yml`.
 
-- `apps/showcase` is the project presentation and interactive experiences.
+- `apps/showcase` is the project presentation and interactive experiences; `apps/showcase/performance` publishes a compact explorer of the original C100 measurements.
 - `apps/docs` builds the existing consumer-tested documentation from packed packages.
 - `apps/gallery` builds the extended showcase and chart lab.
 - `scripts/assemble-pages.mjs` combines these outputs and a measured bundle evidence page.
@@ -24,4 +24,4 @@ The tag [archive/pre-public-cleanup-2026-12-22](https://github.com/gqsnt/axylo/t
 
 Require a fresh lockfile install and type, unit, packed consumer, browser, size, benchmark and accessibility checks. Re-run comparisons and report the revision, environment, lens, sample count and correctness admission. Avoid publishing comparative performance results from a partial preview or a dirty historical checkout. All satellite tarball dry runs include their MIT license. Complete framework real-peer consumer tests and coordinated versioning before registry publication. The legacy acceptance matrix and journeys index still cite the pre-vNext files and removed entrypoints; the separate strict Release evidence audit workflow is intentionally not an assertion that the current preview passes acceptance.
 
-Bench v3 pins Chrome 158. A fresh matched-feature run of the public revision was refused on the local Chrome 159 installation, as intended by the protocol. Requalify the browser profile and measure both arms on the same supported version before publishing new comparative timing. The current packed-size evidence is independent of that timing protocol.
+Bench v3 pins Chrome 158. A fresh matched-feature run of the public revision was refused on the local Chrome 159 installation, as intended by the protocol. Requalify the browser profile and measure both arms on the same supported version before publishing new comparative timing. The current packed-size evidence is independent of that timing protocol. All original C100 raw JSONs (compressed), Markdown and HTML reports are stored as checksum-verified [evidence-only release assets](https://github.com/gqsnt/axylo/releases/tag/evidence/c100-bench-v3), not in the Git checkout.
