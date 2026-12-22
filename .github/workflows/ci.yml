@@ -43,12 +43,25 @@ jobs:
       - run: npx vitest run --config tests/dist/vitest.config.ts
         env:
           AXYLO_BROWSER: 1
-      # Reports sizes of the packed files. Add "-- --check" once the size targets gate CI.
-      - run: npm run size
+      # Enforce the existing gzip-9 ceilings on packed consumer bundles.
+      - run: npm run size -- --check
       - run: node --test bench/test/*.test.mjs
         shell: bash
       - run: node --test --test-concurrency=1 bench/test/browser/*.test.mjs
         shell: bash
+  legacy-release-evidence:
+    name: Legacy release evidence (requires vNext migration)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
       - run: node --test acceptance/test/*.test.mjs
         shell: bash
       - run: node acceptance/check.mjs
+        if: always()

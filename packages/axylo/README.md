@@ -8,10 +8,12 @@ Keyboard navigation, a frame-1 accessible summary, a live readout, an on-demand 
 and forced-colors theming, and automatic resizing are built in. Data that cannot be drawn as given is reported
 with a coded diagnostic, never silently guessed.
 
-## Install
+## Install the source preview
+
+This is an unpublished source preview at version 0.0.0, not a stable registry release. Install the current packed core from GitHub Pages in a test application, or build and pack this checkout locally.
 
 ```sh
-npm install axylo
+npm install https://gqsnt.github.io/axylo/packages/axylo-0.0.0.tgz
 ```
 
 ## First chart
@@ -33,11 +35,12 @@ With a script tag, no build step:
 ```html
 <!doctype html>
 <html lang="en">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/axylo/dist/style.css">
-<script src="https://cdn.jsdelivr.net/npm/axylo/dist/axylo.iife.min.js"></script>
+<link rel="stylesheet" href="https://gqsnt.github.io/axylo/packages/dist/style.css">
+<script src="https://gqsnt.github.io/axylo/packages/dist/axylo.iife.min.js"></script>
 <div id="chart" style="height: 240px"></div>
 <script>
-  Axylo.line(document.getElementById('chart'), { label: 'Monthly visitors',
+  const host = document.getElementById('chart'); if (!host) throw new Error('Missing #chart');
+  Axylo.line(host, { label: 'Monthly visitors',
     data: { x: [1, 2, 3, 4], series: [{ name: 'Visitors', values: [4210, 4685, 5302, 5127] }] } });
 </script>
 ```

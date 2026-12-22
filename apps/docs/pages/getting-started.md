@@ -1,5 +1,13 @@
 # Getting started
 
+**Source preview.** Axylo is not yet a stable npm release. Try the packed core built from the public revision in a test application:
+
+```sh
+npm install https://gqsnt.github.io/axylo/packages/axylo-0.0.0.tgz
+```
+
+The URL follows the current Pages preview; it is not an immutable versioned registry release. For the matching commit and package integrity, see [bundle evidence](https://gqsnt.github.io/axylo/benchmarks/).
+
 A chart needs an HTML element, its data and a label. In this workspace, run `npm run build` to build the packages. In an application using the packed `axylo` package, run the following modules through your bundler after the host element exists.
 
 ## The first chart

@@ -1,5 +1,7 @@
 # `@axylo/svelte`
 
+> Source preview: this adapter is developed in the Axylo workspace and is not published to npm. Build it from this checkout; its separate peer-package release is still pending.
+
 Mount an Axylo chart in Svelte 4 or later with the `use:axylo` action.
 
 ```svelte

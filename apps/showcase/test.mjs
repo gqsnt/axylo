@@ -32,6 +32,7 @@ try {
   page.on("response", response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
   await page.goto(`http://127.0.0.1:${server.address().port}/axylo/`);
   await page.locator("#hero-chart figure").waitFor();
+  assert.equal(await page.locator("#pulse-count [data-count='24']").isDisabled(), true, "Offscreen lazy controls cannot swallow clicks");
   if (process.env.AXYLO_SHOWCASE_SCREENSHOT) await page.screenshot({path: path.join(root, "desktop.png")});
   await page.locator("#theme").click();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");

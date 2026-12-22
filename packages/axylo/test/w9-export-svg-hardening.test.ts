@@ -30,6 +30,7 @@ class Node {
   parentNode: Node | null = null;
   attrs = new Map<string, string>();
   css: Css = {};
+  readonly style = { backgroundColor: "", removeProperty() {} };
   listeners = new Map<string, Set<unknown>>();
   own = "";
   className = "";
@@ -132,7 +133,7 @@ class Node {
   /** The cascade for the properties the export reads: own declaration, then inheritance, then the initial value. */
   computed(name: string): string {
     if (name === "background-color") {
-      const declared = /background-color:(.*)$/.exec(this.attrs.get("style") ?? "")?.[1];
+      const declared = this.style.backgroundColor || /background-color:(.*)$/.exec(this.attrs.get("style") ?? "")?.[1];
       if (declared === undefined) return TRANSPARENT;
       // var(--a,var(--b,...)): the first custom property with a value wins; none leaves the declaration invalid.
       let value = "";

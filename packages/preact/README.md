@@ -1,5 +1,7 @@
 # `@axylo/preact`
 
+> Source preview: this adapter is developed in the Axylo workspace and is not published to npm. Build it from this checkout; its separate peer-package release is still pending.
+
 A lightweight chart wrapper for Preact 10 or later. `<AxyloChart>` renders a
 single host `div` and delegates chart rendering to the Axylo driver you supply.
 

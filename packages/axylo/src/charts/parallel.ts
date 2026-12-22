@@ -320,11 +320,11 @@ export const parallelDriver: TableDriver<ParallelOptions, ParallelState, Paralle
       const left = p === 0 ? 2 : x - halfGap + 2;
       const right = end ? env.width - 2 : x + halfGap - 2;
       const available = Math.max(0, right - left);
-      // Ticks and the header share their axis's slot: text condenses to fit it, measured at about 7 px a character.
+      // Ticks and the header share their axis's slot: 12 px text condenses to fit it, measured at about 7 px a character.
       const fit = (cls: string, label: string, y: number, at: number, k: 0 | 0.5 | 1) => {
         const estimated = label.length * 7, width = Math.min(available, estimated), squeeze = width > 0 && width < estimated;
         put("text", {
-          class: cls, x: clamp(at, left + width * k, right - width + width * k), y,
+          class: cls, x: clamp(at, left + width * k, right - width + width * k), y, "font-size": 12,
           textLength: squeeze ? available : null, lengthAdjust: squeeze ? "spacingAndGlyphs" : null,
           "text-anchor": k ? k < 1 ? "middle" : "end" : "start", "dominant-baseline": "central",
         }, label);

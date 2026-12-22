@@ -1,6 +1,7 @@
 // Assemble the already-built, subpath-safe public site. The evidence page is generated from
 // size.mjs's packed-consumer receipt, never from marketing constants.
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +32,26 @@ const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: '
 const receipt = JSON.parse(fs.readFileSync(path.join(root, 'bench/size-latest.json'), 'utf8'));
 const fresh = receipt.commit === head && !receipt.dirty && receipt.packed?.commit === head && !receipt.packed?.dirty;
 if (process.env.GITHUB_ACTIONS && !fresh) throw new Error('Pages requires a size receipt from the clean deployed commit');
+let preview = '';
+if (fresh) {
+  const packed = path.join(root, 'tests/dist/.packed');
+  const manifest = JSON.parse(fs.readFileSync(path.join(packed, 'manifest.json'), 'utf8'));
+  if (manifest.packages.axylo.integrity !== receipt.packed.axylo) throw new Error('size receipt and core tarball integrity differ');
+  const packages = path.join(out, 'packages');
+  fs.mkdirSync(path.join(packages, 'dist'), { recursive: true });
+  const links = [];
+  for (const [name, pkg] of Object.entries(manifest.packages)) {
+    if (path.basename(pkg.tarball) !== pkg.tarball) throw new Error('invalid tarball filename');
+    const data = fs.readFileSync(path.join(packed, pkg.tarball));
+    const integrity = 'sha512-' + createHash('sha512').update(data).digest('base64');
+    if (integrity !== pkg.integrity) throw new Error(`preview tarball failed integrity: ${name}`);
+    fs.writeFileSync(path.join(packages, pkg.tarball), data);
+    links.push(`<li><a href="../packages/${escape(pkg.tarball)}">${escape(name)} preview</a> · ${(data.length / 1024).toFixed(1)} KiB</li>`);
+  }
+  fs.copyFileSync(path.join(packed, 'manifest.json'), path.join(packages, 'manifest.json'));
+  for (const file of ['style.css', 'axylo.iife.min.js']) fs.copyFileSync(path.join(root, 'tests/dist/fixtures/npm/node_modules/axylo/dist', file), path.join(packages, 'dist', file));
+  preview = `<h2>Try this exact source preview</h2><p>The three packed-test packages are available from this deployment. The version is 0.0.0; these preview URLs follow the current Pages revision, not an immutable npm release. Framework adapters are not included.</p><pre><code>npm install https://gqsnt.github.io/axylo/packages/${escape(manifest.packages.axylo.tarball)}</code></pre><ul>${links.join('')}<li><a href="../packages/manifest.json">Package file lists and SHA-512 integrity</a></li></ul><p>Script-tag assets: <a href="../packages/dist/axylo.iife.min.js">JavaScript</a> · <a href="../packages/dist/style.css">stylesheet</a>.</p>`;
+}
 const rows = fresh ? receipt.rows.map(r => {
   const size = n => Number.isFinite(n) ? (n / 1024).toFixed(2) + ' KiB' : '—';
   return `<tr><th scope="row">${escape(r.entry)}</th><td>${size(r.jsGzipBytes)}</td><td>${size(r.cssFileGzipBytes)}</td><td>${size(r.totalGzipBytes)}</td></tr>`;
@@ -40,6 +61,7 @@ const benchmark = `<!doctype html>
 <body><main><nav><a href="../">← Axylo</a><a href="../docs/">Docs</a><a href="../gallery/">Gallery</a></nav>
 <p class="eyebrow">EVIDENCE / SOURCE PREVIEW</p><h1>Pay for what you use.</h1><p>These are minified production consumer bundles, compressed with gzip level 9. JavaScript and stylesheet costs are separated instead of conflated with a full application.</p>
 ${fresh ? `<p class="receipt">Measured from clean commit <a href="https://github.com/gqsnt/axylo/commit/${escape(head)}"><code>${escape(head.slice(0,12))}</code></a> on <time>${escape(receipt.measuredAt)}</time>. <a href="./size.json">Raw receipt</a>.</p><div class="scroll"><table><caption>Production bundle sizes</caption><thead><tr><th scope="col">Consumer entry</th><th scope="col">JS gzip</th><th scope="col">CSS gzip</th><th scope="col">Total</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="receipt">No clean size measurement matches this revision yet. Historical numbers are intentionally not presented as current evidence.</p>`}
+${preview}
 <h2>How to reproduce</h2><pre><code>npm ci
 npm run build
 npm run size</code></pre>

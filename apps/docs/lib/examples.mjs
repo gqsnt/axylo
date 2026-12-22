@@ -116,7 +116,7 @@ export function writeConsumerSources(consumerDir) {
     fs.writeFileSync(path.join(src, `${e.name}.${e.ext}`), e.source);
   }
   for (const file of listHelpers()) fs.copyFileSync(path.join(examplesDir, file), path.join(src, file));
-  fs.writeFileSync(path.join(src, 'globals.d.ts'), "declare const Axylo: typeof import('axylo');\n");
+  fs.writeFileSync(path.join(src, 'globals.d.ts'), "declare const Axylo: typeof import('axylo');\ndeclare module 'axylo/style.css';\n");
   const scripts = {};
   for (const example of listExamples().filter(e => e.ext === 'html')) {
     for (const script of htmlScripts(example)) {

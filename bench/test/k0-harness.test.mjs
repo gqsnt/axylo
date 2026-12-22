@@ -256,6 +256,7 @@ test('bench/build.mjs release copy is byte-identical to packages/axylo/dist/axyl
     const m = await build({ source: REPO, out });
     assert.equal(m.source.distComparison, 'identical');
     assert.match(m.source.shippedOptions, /^identical/);
+    assert.deepEqual(fs.readFileSync(path.join(out, 'axylo/style.css')), fs.readFileSync(path.join(REPO, 'packages/axylo/dist/axylo.css')), 'the linked standalone CSS is byte-identical to shipping');
     // The tree.ts module that vnextTreeProdPlugin rewrites is still recorded as a compiled input.
     const manifest = JSON.stringify(m);
     assert.ok(manifest.includes('hierarchy/tree.ts'), 'tree.ts appears among the recorded inputs');

@@ -592,7 +592,9 @@ export function axyloAdapter(id, fixed = {}, { esm = false } = {}) {
       const p = resolve(params);
       const renderer = !hasCanvasMarks ? 'SVG marks' : p.renderer
         ? `${p.renderer} mark renderer (__renderer: '${p.renderer}')` : 'the public default mark renderer (no __renderer)';
-      return `default options, ${renderer}, ${BUILD_LABEL[p.build]}`;
+      // Metadata names the actual loaded artifact; vNext production falls back to release bytes without a hook.
+      const label = esm ? 'RELEASE recipe, tree-shaken subpath, no hook' : BUILD_LABEL[p.build === 'prod' && !instrumented ? 'release' : p.build];
+      return `default options, ${renderer}, ${label}`;
     },
     bundleFor: params => esm ? `axylo-esm/${pageKind()}.js (release recipe, tree-shaken subpath)` : fileFor(resolve(params).build).slice(2),
     resolvedParams: resolve,

@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/axylo/dist/style.css">
-<script src="https://cdn.jsdelivr.net/npm/axylo/dist/axylo.iife.min.js"></script>
+<link rel="stylesheet" href="https://gqsnt.github.io/axylo/packages/dist/style.css">
+<script src="https://gqsnt.github.io/axylo/packages/dist/axylo.iife.min.js"></script>
 <div id="chart" style="height: 240px"></div>
 <script>
-  Axylo.line(document.getElementById('chart'), { label: 'Monthly visitors',
+  const host = document.getElementById('chart'); if (!host) throw new Error('Missing #chart');
+  Axylo.line(host, { label: 'Monthly visitors',
     data: { x: [1, 2, 3, 4], series: [{ name: 'Visitors', values: [4210, 4685, 5302, 5127] }] } });
 </script>

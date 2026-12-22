@@ -632,11 +632,16 @@ test('defect 5: a size record counts only for the pack this tree makes, against 
   assert.throws(() => check({ ...options, sizeTargets: {}, packIntegrity: 'sha512-measured' }), /no size target for line only \(scripts\/size\.mjs, SIZE_TARGETS\)/);
 });
 
-test('defect 5: the size targets are written once, in scripts/size.mjs, and are the spec DX7 row\'s', () => {
+test('defect 5: all packed size targets come from the single gzip-9 cap registry', () => {
   const spec = readFileSync(fileURLToPath(new URL('../../docs/02-product-spec.md', import.meta.url)), 'utf8');
   const dx7 = spec.split('\n').find(line => line.startsWith('| DX7 |'));
-  assert.deepEqual(Object.values(SIZE_TARGETS), [135, 158]);
-  assert.match(dx7, /158 KiB gzipped for everything and 135 KiB for a page that uses only `line`/);
+  const caps = JSON.parse(readFileSync(fileURLToPath(new URL('../../scripts/size-caps.json', import.meta.url)), 'utf8')).gzip9Bytes;
+  // Two derived rows: style.css aliases axylo.css; the lean line adds base CSS.
+  const expected = [...Object.values(caps), caps['axylo/axylo.css'], caps['axylo/charts/line'] + caps['axylo/base.css']].sort((a,b) => a-b);
+  assert.deepEqual(Object.values(SIZE_TARGETS).map(kib => kib * 1024).sort((a,b) => a-b), expected);
+  assert.equal(SIZE_TARGETS["line only (export { line } from 'axylo')"] * 1024, caps['root:line']);
+  assert.equal(SIZE_TARGETS["everything (export * from 'axylo')"] * 1024, caps['axylo']);
+  assert.match(dx7, /scripts\/size-caps\.json/);
 });
 
 test('defect 8: a run whose provenance is another tree answers nothing, in every mode, and is still listed with its error', t => {

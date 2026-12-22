@@ -1,5 +1,7 @@
 # `@axylo/solid`
 
+> Source preview: this adapter is developed in the Axylo workspace and is not published to npm. Build it from this checkout; its separate peer-package release is still pending.
+
 The package exports `AxyloChart` and `createAxyloChart` for use with a chart
 driver, plus `createSolidChart` to bind a driver to a component. The named
 components come with their drivers bound: `AxyloArea`, `AxyloBar`, `AxyloDonut`,

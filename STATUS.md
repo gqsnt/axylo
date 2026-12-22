@@ -1,4 +1,12 @@
-# Axylo 1.0 status
+# Axylo status
+
+## Public source preview (22 December 2026)
+
+[Live site](https://gqsnt.github.io/axylo/) · [Current clean bundle receipt](https://gqsnt.github.io/axylo/benchmarks/) · [Pages build](https://github.com/gqsnt/axylo/actions/workflows/pages.yml)
+
+The public preview runs current Axylo, with interactive experiences, documentation, chart lab and a fresh packed-consumer size record. It is not a stable 1.0 or npm registry release. The legacy acceptance matrix and journeys index refer to the pre-vNext layout and tests; they need a deliberate evidence migration before a stable release can claim acceptance. Do not mix the historical certification below with the current source preview.
+
+## Historical 1.0 campaign checkpoints
 
 Campaign 99 at `f8e6035` is the current checkpoint (6 December 2026). The workspace packages remain at version `0.0.0`.
 

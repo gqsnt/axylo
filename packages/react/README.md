@@ -1,18 +1,16 @@
 # `@axylo/react`
 
+> Source preview: this adapter is developed in the Axylo workspace and is not published to npm. Build it from this checkout; its separate peer-package release is still pending.
+
 React bindings for Axylo. The peer dependencies are React 18 or later, `axylo`, and `@axylo/framework-core`. Framework core also requires `@axylo/ssr` for client hydration.
 
-```sh
-npm install @axylo/react 'react@>=18' axylo @axylo/framework-core @axylo/ssr
-```
-
-The package entry currently exports only the `AxyloReactProps` type. The runtime examples below use workspace source imports and assume the example file is alongside this README. The package export map exposes only the root entry.
+The root entry exports `AxyloChart`, `useAxyloChart`, `createReactChart`, prebound chart components, and their types.
 
 ## Component
 
 ```tsx
 import { lineDriver } from "axylo/charts/line";
-import { AxyloChart } from "./src/component.js";
+import { AxyloChart } from "@axylo/react";
 
 const options = {
   label: "Orders",
@@ -33,7 +31,7 @@ Use the hook when you own the host element. With `lineDriver`, `options`, and `s
 
 ```tsx
 import { useRef } from "react";
-import { useAxyloChart } from "./src/hook.js";
+import { useAxyloChart } from "@axylo/react";
 
 export function OrdersChartWithHost() {
   const host = useRef<HTMLDivElement>(null);
@@ -46,7 +44,7 @@ The hook returns a stable handle with `getChart()`, `resize()`, `openTable()`, `
 
 ## Tree-shakable chart wrappers
 
-`createReactChart`, `AxyloLine`, `AxyloBar`, `AxyloScatter`, and `AxyloDonut` are possible app-local names. This version ships no factory or prebound wrappers. To define one, bind a driver to `AxyloChart` as in `OrdersChart` and import that driver from its individual entry so bundlers can omit unused charts.
+`createReactChart`, `AxyloLine`, `AxyloBar`, `AxyloScatter`, and `AxyloDonut` are exported by the preview root entry. You can also bind your own driver to `AxyloChart` as in `OrdersChart` and use individual chart imports so bundlers can omit unused charts.
 
 | Wrapper | Driver import |
 | --- | --- |

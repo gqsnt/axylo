@@ -12,7 +12,7 @@ GitHub Pages builds from `main` via `.github/workflows/pages.yml`.
 - `apps/docs` builds the existing consumer-tested documentation from packed packages.
 - `apps/gallery` builds the extended showcase and chart lab.
 - `scripts/assemble-pages.mjs` combines these outputs and a measured bundle evidence page.
-- A preview is not an npm release. The nine workspace packages remain version 0.0.0 until tarball and peer-compatibility gates are complete.
+- The Pages artifact includes the preview tarballs of the three packed-test packages and direct script/CSS assets, checked against the size receipt. A preview is not an npm registry release. The nine workspace packages remain version 0.0.0 until tarball and peer-compatibility gates are complete.
 
 ## Evidence and research
 
@@ -22,4 +22,4 @@ The tag [archive/pre-public-cleanup-2026-12-22](https://github.com/gqsnt/axylo/t
 
 ## Release gate
 
-Require a fresh lockfile install and type, unit, packed consumer, browser, size, benchmark and accessibility checks. Re-run comparisons and report the revision, environment, lens, sample count and correctness admission. Avoid publishing comparative performance results from a partial preview or a dirty historical checkout. Review the framework satellite licenses, real-peer tests and versioning separately before registry publication.
+Require a fresh lockfile install and type, unit, packed consumer, browser, size, benchmark and accessibility checks. Re-run comparisons and report the revision, environment, lens, sample count and correctness admission. Avoid publishing comparative performance results from a partial preview or a dirty historical checkout. All satellite tarball dry runs include their MIT license. Complete framework real-peer consumer tests and coordinated versioning before registry publication. The legacy acceptance matrix and journeys index still cite the pre-vNext files and removed entrypoints; the separately named strict legacy release-evidence job is intentionally not an assertion that the current preview passes acceptance.

@@ -200,6 +200,24 @@ function tools(page: Page): Tools {
       }
       return "";
     },
+    async pointerReadout(i) {
+      const chart = figure(i);
+      const box = (await chart.locator(".axylo-stage").boundingBox())!;
+      for (let step = 1; step < 12; step++) {
+        await page.mouse.move(box.x + (box.width * step) / 12, box.y + box.height / 2, { steps: 3 });
+        await settle();
+        const rendered = await chart.evaluate(f => {
+          const tip = f.querySelector<HTMLElement>(".axylo-tooltip:not([hidden])");
+          if (tip?.checkVisibility() && tip.textContent?.trim()) return true;
+          const canvas = f.querySelector<HTMLCanvasElement>(".axylo-hover-canvas");
+          if (!canvas?.checkVisibility() || !canvas.width || !canvas.height) return false;
+          const pixels = canvas.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data;
+          return pixels?.some((value, i) => i % 4 === 3 && value > 0) ?? false;
+        });
+        if (rendered) return true;
+      }
+      return false;
+    },
     path: (i, k) =>
       figure(i).evaluate(
         (f, k) => f.querySelectorAll("svg.axylo-svg .axylo-line")[k]?.getAttribute("d") ?? "",
@@ -345,15 +363,34 @@ function textContrast(page: Page) {
           Number(style.fillOpacity) === 0
         )
           continue;
-        const layers = backgroundOf(text);
-        const behind = paint(layers);
-        const ink = paint([...layers, style.fill]);
-        if (!behind || !ink) {
-          unread = `${style.fill} on ${layers.join(" / ")}`;
-          continue;
+        const base = backgroundOf(text);
+        const backgrounds = [base];
+        // These are in-mark labels, not labels drawn over the page canvas. Measure the painted tile/cell/arc
+        // at three positions along the text's actual (possibly rotated) geometry; no assumed palette values.
+        if (text instanceof SVGTextElement && text.matches(".axylo-cell-value,.axylo-tile-label,.axylo-arc-label")) {
+          const box = text.getBBox(), matrix = text.getScreenCTM();
+          const marks = [...text.ownerSVGElement!.querySelectorAll<SVGGeometryElement>(".axylo-cell,.axylo-tile,.axylo-arc")];
+          backgrounds.length = 0;
+          for (const fraction of [0.15, 0.5, 0.85]) {
+            const point = new DOMPoint(box.x + box.width * fraction, box.y + box.height / 2).matrixTransform(matrix!);
+            const mark = marks.findLast(mark => {
+              if (!(mark.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING) || !mark.checkVisibility()) return false;
+              const transform = mark.getScreenCTM();
+              return !!transform && getComputedStyle(mark).fill !== "none" && mark.isPointInFill(point.matrixTransform(transform.inverse()));
+            });
+            backgrounds.push(mark ? [...base, getComputedStyle(mark).fill] : base);
+          }
         }
-        const [hi, lo] = [luminance(ink), luminance(behind)].sort((a, b) => b - a);
-        lowest = Math.min(lowest, (hi! + 0.05) / (lo! + 0.05));
+        for (const layers of backgrounds) {
+          const behind = paint(layers);
+          const ink = paint([...layers, style.fill]);
+          if (!behind || !ink) {
+            unread = `${style.fill} on ${layers.join(" / ")}`;
+            continue;
+          }
+          const [hi, lo] = [luminance(ink), luminance(behind)].sort((a, b) => b - a);
+          lowest = Math.min(lowest, (hi! + 0.05) / (lo! + 0.05));
+        }
       }
       return { name, lowest, unread };
     });

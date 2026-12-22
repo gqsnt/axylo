@@ -217,9 +217,9 @@ function examplePage(e) {
   let body;
   let styles = '';
   if (e.documentPage) {
-    // The snippet's own page, with the CDN files answered by the same files from the packed package.
+    // The snippet's own page, with the published asset files answered by the same files from the packed package.
     const page = e.source
-      .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/axylo\/dist\/(style\.css|axylo\.(?:css|iife\.min\.js|iife\.js))/g, '$1')
+      .replace(/https:\/\/(?:cdn\.jsdelivr\.net\/npm\/axylo|gqsnt\.github\.io\/axylo\/packages)\/dist\/(style\.css|axylo\.(?:css|iife\.min\.js|iife\.js))/g, '$1')
       .replace(/<link rel="stylesheet"/, '<link rel="icon" href="data:,">\n<link rel="stylesheet" href="../assets/site.css">\n<link rel="stylesheet"');
     if (/https?:\/\//.test(page)) throw new Error(`${e.repoFile}: a URL this site cannot serve remains in the page`);
     return `${page.replace(/\n?$/, '\n')}<script src="../assets/frame.js" defer></script>\n`;

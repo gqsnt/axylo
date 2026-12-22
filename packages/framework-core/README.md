@@ -1,5 +1,7 @@
 # `@axylo/framework-core`
 
+> Source preview: this adapter is developed in the Axylo workspace and is not published to npm. Build it from this checkout; its separate peer-package release is still pending.
+
 Shared lifecycle, event, and hydration utilities for Axylo framework adapters.
 The framework supplies an `HTMLElement`, a chart driver, and the driver's
 options.

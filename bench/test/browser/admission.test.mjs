@@ -10,15 +10,17 @@ import { execFileSync, spawn } from 'node:child_process';
 import { build, readArtifact, removeArtifact, BENCH } from '../../build.mjs';
 import { startServer, launchBrowser, runOnce } from '../../lib/driver.mjs';
 import { workloadParams } from '../../run.mjs';
+import { summarizeRun } from '../../src/stats.js';
 import { scratchDir } from '../helpers.mjs';
 
-let browser, server, artifact, scratch;
+let browser, server, artifact, scratch, capabilities;
 const spec = (adapter, workload, params, extra = {}) => ({ adapter, workload, params, settleMs: 200, timeoutMs: 60000, ...extra });
 const probe = (adapter, workload, params, extra = {}) => spec(adapter, workload, params, { probe: 'geometry', ...extra });
 
 before(async () => {
   scratch = scratchDir('browser');
   artifact = readArtifact((await build({ out: path.join(scratch, 'artifact') })).dir);
+  capabilities = JSON.parse(fs.readFileSync(path.join(artifact.dir, 'axylo/capabilities.json'), 'utf8'));
   browser = await launchBrowser();
   server = await startServer({ A: artifact });
 });
@@ -113,7 +115,13 @@ test('Axylo’s production build admits SVG and rejects the old Canvas selector'
   const setup = spec('axylo', 'first', { size: '3x120', gaps: false });
   const r = await runOnce(browser, server, { ...setup, adapterParams: { renderer: 'svg' } });
   assert.equal(r.outcome, 'ok', r.reason ?? r.error);
-  assert.match(r.result.adapter.config, /SVG marks, instrumented production build/);
+  if (capabilities.instrumented) {
+    assert.match(r.result.adapter.config, /SVG marks, instrumented production build/);
+    assert.equal(r.result.adapter.bundle, 'axylo/axylo.bench.iife.min.js');
+  } else {
+    assert.match(r.result.adapter.config, /SVG marks, RELEASE build, shipped bytes.*no hook/);
+    assert.equal(r.result.adapter.bundle, 'axylo/axylo.iife.min.js');
+  }
   const removed = await runOnce(browser, server, { ...setup, adapterParams: { renderer: 'canvas' } });
   assert.notEqual(removed.outcome, 'ok');
   assert.match(removed.reason ?? removed.error, /this artifact draws marks with SVG only/);
@@ -130,7 +138,9 @@ test('after a production rebuild, both Axylo adapters commit SVG in timed and pr
   }
   const wrong = await runOnce(browser, server, spec('axylo-wrong-renderer', 'first', { size: '3x120', gaps: false }));
   assert.equal(wrong.outcome, 'not-admitted');
-  assert.match(wrong.reason, /renderer: the committed chart has svg marks .* the adapter was asked for canvas/);
+  assert.equal(wrong.deltas, undefined);
+  if (capabilities.vnext) assert.match(wrong.reason, /chart 0: renderer svg, asked for canvas/);
+  else assert.match(wrong.reason, /renderer: the committed chart has svg marks .* the adapter was asked for canvas/);
 });
 
 test('admission reads what was drawn: tuned Chart.js decimation across gaps is rejected; uPlot and Axylo on the same data are admitted', async () => {
@@ -175,10 +185,19 @@ test('new workloads run end to end: hover (P4), zoom, compact (P8), scatter, mem
   }
   const na = await runOnce(browser, server, spec('uplot', 'compact', { fixture: 'trend', charts: 40 }));
   assert.equal(na.outcome, 'not-available');
-  // P7 now measures the shipped SVG path. The exact byte count comes from the library's buffer hook.
+  // P7 distinguishes a real library-owned buffer count from process-wide memory. vNext no longer has the hook.
   const mem = await runOnce(browser, server, spec('axylo', 'mem', { size: '1x100000', gaps: false }));
   assert.equal(mem.outcome, 'ok');
-  assert.ok(Number.isSafeInteger(mem.result.owned.bytes) && mem.result.owned.bytes < mem.result.callerColumnBytes);
+  assert.ok(Number.isSafeInteger(mem.result.callerColumnBytes) && mem.result.callerColumnBytes > 0);
+  if (capabilities.vnext) {
+    assert.equal(mem.result.owned.bytes, undefined);
+    assert.match(mem.result.owned.na, /vNext has no owned-buffer count/);
+    const summary = summarizeRun('mem', mem);
+    assert.match(summary.ownedBytes.na, /vNext has no owned-buffer count/);
+    assert.match(summary.ownedRatio.na, /owned bytes not available/);
+  } else {
+    assert.ok(Number.isSafeInteger(mem.result.owned.bytes) && mem.result.owned.bytes < mem.result.callerColumnBytes);
+  }
 });
 
 test('P4 counts a stale or wrong readout as a missed deadline (Chart.js tuned commits decimated neighbours)', async () => {
@@ -205,11 +224,30 @@ test('GPU mode: a software browser is refused the "gpu" label; with the GPU flag
   } finally { await gpuBrowser.close(); }
 });
 
-test('the release build (shipped bytes, no hook) gives sanity runs only; workloads use the instrumented build', async () => {
+test('release and default workloads load the declared artifact and disclose unavailable readback', async () => {
   const rel = await runOnce(browser, server, { ...spec('axylo-svg', 'first', { fixture: 'trend' }), adapterParams: { build: 'release' } });
-  assert.equal(rel.outcome, 'ok', rel.reason ?? rel.error);
+  assert.equal(rel.outcome, 'ok');
   assert.equal(rel.result.adapter.bundle, 'axylo/axylo.iife.min.js');
-  assert.match(rel.admission.limits[0], /release build \(shipped bytes, no hook\): a sanity run/);
-  const ins = await runOnce(browser, server, spec('axylo-svg', 'first', { fixture: 'trend' }));
-  assert.equal(ins.result.adapter.bundle, 'axylo/axylo.bench.iife.min.js');
+  const prod = await runOnce(browser, server, spec('axylo-svg', 'first', { fixture: 'trend' }));
+  if (capabilities.vnext) {
+    assert.equal(prod.outcome, 'ok', prod.reason ?? prod.error);
+    assert.equal(prod.result.adapter.bundle, capabilities.instrumented ? 'axylo/axylo.bench.iife.min.js' : 'axylo/axylo.iife.min.js');
+    assert.equal(!!artifact.files['axylo/axylo.bench.iife.min.js'], capabilities.instrumented);
+    for (const run of [rel, prod]) {
+      assert.match(run.admission.limits[0], /vNext scope: .*no committed y-domain or per-series kept-point readback/);
+      assert.ok(run.result.describe.every(view => view.vnext && view.renderer.kind === 'svg' && view.hasMarks && view.y === null));
+      assert.ok(run.result.describe.every(view => /no __bench hook/.test(view.na)));
+      assert.notEqual(run.admission.sanity, true);
+    }
+  } else {
+    assert.match(rel.admission.limits[0], /release build \(shipped bytes, no hook\): a sanity run/);
+    assert.equal(rel.admission.sanity, true);
+    if (capabilities.instrumented) {
+      assert.equal(prod.outcome, 'ok', prod.reason ?? prod.error);
+      assert.equal(prod.result.adapter.bundle, 'axylo/axylo.bench.iife.min.js');
+    } else {
+      assert.equal(prod.outcome, 'not-admitted');
+      assert.equal(prod.deltas, undefined);
+    }
+  }
 });

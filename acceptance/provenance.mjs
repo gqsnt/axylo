@@ -109,7 +109,8 @@ export function snapshot(root, files) {
  * record counts only when it measured this tarball.
  */
 export function packIntegrity(root, name = 'axylo') {
-  const out = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+  const out = execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+    shell: process.platform === 'win32',
     cwd: resolve(root, PACKAGES[name]), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
   });
   return JSON.parse(out)[0].integrity;

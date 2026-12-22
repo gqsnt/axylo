@@ -160,7 +160,8 @@ function sizeOf(svg: SVGSVGElement): [number, number] {
  */
 function surfaceOf(svg: SVGSVGElement, view: Window & typeof globalThis): string {
   const probe = svg.ownerDocument.createElementNS(SVG_NS, 'g');
-  probe.setAttribute('style', 'background-color:var(--axylo-background,var(--axylo-backdrop,var(--axylo-default-background)))');
+  // A CSSOM property assignment is permitted under strict style-src; parsing a style attribute is not.
+  if (probe.style) probe.style.backgroundColor = 'var(--axylo-background,var(--axylo-backdrop,var(--axylo-default-background)))';
   svg.append(probe);
   try {
     return view.getComputedStyle(probe).getPropertyValue('background-color');

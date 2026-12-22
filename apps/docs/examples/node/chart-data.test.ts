@@ -1,6 +1,6 @@
 // A unit test that fails when a chart's data would not be drawn as given. Runs with Vitest in Node.
 import { describe, expect, it } from 'vitest';
-import { validate } from 'axylo';
+import { lineDriver, type Diagnostic } from 'axylo';
 
 // In a project, the rows a query returns and the options you pass come from your own code.
 const rows = [
@@ -11,8 +11,12 @@ const rows = [
 
 describe('sessions chart', () => {
   it('has nothing Axylo would leave out or refuse', () => {
-    const options = { title: 'Sessions', data: rows, x: 'day', y: 'sessions' } as const;
-    const problems = validate('line', options);
-    expect(problems.filter(d => d.level !== 'hint')).toEqual([]);
+    const diagnostics: Diagnostic[] = [];
+    const result = lineDriver.prepare({
+      data: { x: rows.map(row => Date.parse(row.day)),
+        series: [{ name: 'Sessions', values: rows.map(row => row.sessions) }] },
+    }, { report: diagnostic => diagnostics.push(diagnostic) });
+    expect(result.ok).toBe(true);
+    expect(diagnostics.filter(d => d.severity !== 'hint')).toEqual([]);
   });
 });

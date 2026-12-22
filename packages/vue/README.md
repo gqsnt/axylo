@@ -1,10 +1,8 @@
 # `@axylo/vue`
 
-Vue bindings for Axylo. The peer dependencies are Vue 3.3 or later, `axylo`, and `@axylo/framework-core`. Framework core also requires `@axylo/ssr` for client hydration.
+> Source preview: this adapter is developed in the Axylo workspace and is not published to npm. Build it from this checkout; its separate peer-package release is still pending.
 
-```sh
-npm install @axylo/vue 'vue@>=3.3' axylo @axylo/framework-core @axylo/ssr
-```
+Vue bindings for Axylo. The peer dependencies are Vue 3.3 or later, `axylo`, and `@axylo/framework-core`. Framework core also requires `@axylo/ssr` for client hydration.
 
 ## Component
 

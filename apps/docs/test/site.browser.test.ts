@@ -33,7 +33,7 @@ afterAll(async () => {
 const all = [
   ...pages.map(p => `${p.page}.html`),
   ...diagnostics.map(d => `diagnostics/${d.code}.html`),
-  'source/docs/decisions/0003-default-palette.md.html',
+  'source/examples/first-chart/npm.ts.html',
   'source/research/harness/src/libs/chartjs.js.html',
 ];
 

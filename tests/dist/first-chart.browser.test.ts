@@ -27,8 +27,8 @@ const NAME = /^- (group|figure|img) "Monthly visitors"/;
 const page = (title: string, body: string): string =>
   `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>${title}</title></head><body>${body}</body></html>`;
 
-/** Answers the snippet's CDN URLs from the packed files, by their path in the tarball, as the CDN would. */
-const CDN = 'https://cdn.jsdelivr.net/npm/axylo/';
+/** Answers the snippet's preview asset URLs from the packed files, by their path in the tarball, as the Pages preview does. */
+const CDN = 'https://gqsnt.github.io/axylo/packages/';
 const cdn = (served: string[]) => (context: BrowserContext) => context.route(`${CDN}**`, route => {
   const rel = route.request().url().slice(CDN.length);
   const file = fixture('script', 'node_modules/axylo', rel);
@@ -97,7 +97,7 @@ describe('npm: examples/first-chart/npm.ts bundled with esbuild from the npm fix
   });
 });
 
-describe('script tag: examples/first-chart/script.html, with the CDN URLs answered from the packed files', () => {
+describe('script tag: examples/first-chart/script.html, with the preview URLs answered from the packed files', () => {
   it('renders', async () => {
     const served: string[] = [];
     const w = await open(server, cdn(served));

@@ -277,7 +277,7 @@ async function main() {
   fs.writeFileSync(path.join(dist, 'base.css'), linkedBaseCss(minifiedBase));
   fs.writeFileSync(path.join(dist, 'axylo.css'), minifiedCombined);
   fs.writeFileSync(path.join(dist, 'style.css'), minifiedCombined);
-  execFileSync('npx', ['tsc', '-p', path.join(pkg, 'tsconfig.build.json')], { stdio: 'inherit', cwd: root });
+  execFileSync(process.execPath, [path.join(root, 'node_modules/typescript/bin/tsc'), '-p', path.join(pkg, 'tsconfig.build.json')], { stdio: 'inherit', cwd: root });
   pruneDeclarations(dist);
   // Build satellite workspace packages (@axylo/ssr, @axylo/web-components) with axylo externalized.
   for (const sat of SATELLITES) {
@@ -299,7 +299,7 @@ async function main() {
       chunkNames: 'chunks/[name]-[hash]',
       ...flavour,
     })));
-    execFileSync('npx', ['tsc', '-p', path.join(satPkg, 'tsconfig.build.json')], { stdio: 'inherit', cwd: root });
+    execFileSync(process.execPath, [path.join(root, 'node_modules/typescript/bin/tsc'), '-p', path.join(satPkg, 'tsconfig.build.json')], { stdio: 'inherit', cwd: root });
     if (sat.adapter) {
       // Inference expands AreaPoint to its private alias, which is outside the package exports.
       const charts = path.join(satDist, 'charts.d.ts');

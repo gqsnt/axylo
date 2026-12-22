@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { buildSite } from '../lib/site.mjs';
 import { repoRoot } from '../lib/examples.mjs';
 import { consumerDir, installed } from '../lib/consumer.mjs';
@@ -19,9 +19,9 @@ describe('Node examples, against the packed package', () => {
   it.each([
     { build: 'production', flags: [] },
     { build: 'development', flags: ['--conditions=development'] },
-  ])('check.mjs reports hints in the $build build', ({ flags }) => {
+  ])('check.mjs reports the gap warning in the $build build', ({ flags }) => {
     const out = execFileSync(process.execPath, [...flags, 'check.mjs'], { cwd: path.join(consumerDir, 'src/node'), encoding: 'utf8' });
-    expect(out.trim()).toMatch(/^AX105 hint: .*2026-03-04/);
+    expect(out.trim().split('\n')).toEqual([expect.stringMatching(/^AX103 warning(?: .+)?$/)]);
   });
 
   it('validate.ts runs and finds nothing blocking', () => {
@@ -36,9 +36,12 @@ describe('Node examples, against the packed package', () => {
     expect(out).toMatch(/Tests\s+1 passed \(1\)/);
   });
 
-  it('the example resolves the installed tarball, not the workspace', () => {
-    const require = createRequire(path.join(consumerDir, 'src/node/validate.ts'));
-    const resolved = fs.realpathSync(require.resolve('axylo'));
-    expect(path.dirname(path.dirname(resolved))).toBe(fs.realpathSync(installed('axylo')));
+  it.each([
+    { flavour: 'prod', flags: [] },
+    { flavour: 'dev', flags: ['--conditions=development'] },
+  ])('the $flavour example resolves the installed tarball, not the workspace', ({ flavour, flags }) => {
+    const url = execFileSync(process.execPath, [...flags, '--input-type=module', '-e', "console.log(import.meta.resolve('axylo'))"], { cwd: path.join(consumerDir, 'src/node'), encoding: 'utf8' }).trim();
+    const resolved = fs.realpathSync(fileURLToPath(url));
+    expect(resolved).toBe(path.join(fs.realpathSync(installed('axylo')), 'dist', flavour, 'index.js'));
   });
 });

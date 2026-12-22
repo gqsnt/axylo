@@ -75,7 +75,10 @@ function whenNear(id: string, callback: () => Promise<void>) {
   const observer = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting)) {
       observer.disconnect();
-      void callback().catch(error => {
+      // A slow connection must not accept controls before their handlers are bound.
+      void callback().then(() => {
+        el.querySelectorAll<HTMLButtonElement>("button[disabled]").forEach(button => { button.disabled = false; });
+      }).catch(error => {
         console.error(error);
         const note = document.createElement("p");
         note.textContent = "This example could not be loaded.";

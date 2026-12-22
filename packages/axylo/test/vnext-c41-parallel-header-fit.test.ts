@@ -25,6 +25,7 @@ function headers(labels: readonly string[], width: number) {
   return svg
     .all((e: FakeElement) => (e.getAttribute("class") ?? "").split(" ").includes("axylo-header"))
     .map((e: FakeElement) => {
+      expect(e.getAttribute("font-size")).toBe("12");
       const text = e.textContent ?? "",
         x = Number(e.getAttribute("x")),
         squeezed = e.getAttribute("textLength"),

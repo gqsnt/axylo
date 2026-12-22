@@ -25,6 +25,8 @@ export interface Tools {
   toggleLegend(index: number, label: string): Promise<string | null>;
   /** Moves the pointer across the stage until the hover readout shows; returns its text ('' if it never does). */
   hover(index: number): Promise<string>;
+  /** Whether pointer inspection paints an actual DOM or canvas readout. */
+  pointerReadout(index: number): Promise<boolean>;
   /** The `d` of the `n`th series line of chart `index`: what is drawn, to tell a redraw from none. */
   path(index: number, n: number): Promise<string>;
   text(selector: string): Promise<string>;
@@ -68,7 +70,11 @@ async function reads(
 }
 
 export const checks: Record<string, Check> = {
-  "first-chart-npm": one("Monthly visitors", async (t) => expect(await t.hover(0)).not.toBe("")),
+  "first-chart-npm": one("Monthly visitors", async (t) => {
+    // The lean entry keeps keyboard readings but does not opt into a pointer tooltip.
+    await reads(t, 0, FIRST, "Visitors", 4210);
+    expect(await t.pointerReadout(0)).toBe(false);
+  }),
   "first-chart-script": one("Monthly visitors"),
   "a11y-card": one("Checkout latency by region"),
   "area-incomplete": one("Weekly orders by platform"),
@@ -109,7 +115,7 @@ export const checks: Record<string, Check> = {
   "line-defaults": one("Response time by service", async (t) => {
     // yFormat appends the unit; the first series leads.
     expect(await reads(t, 0, FIRST, "Checkout", 180)).toContain("180 ms");
-    expect(await t.hover(0)).not.toBe("");
+    expect(await t.pointerReadout(0)).toBe(true);
   }),
   "line-dense": one("CPU load, one reading per second"),
   "line-dirty": one("Daily readings", (t) => reads(t, 0, FIRST, "Reading", 10).then(() => {})),
@@ -192,8 +198,8 @@ export const checks: Record<string, Check> = {
     await t.until(`document.querySelector('#result').textContent !== ''`);
     expect((await t.text("#result")).startsWith("AX103 ")).toBe(true);
     // The rejected update leaves the previous data: the middle point is still 3,380, not a gap.
-    await reads(t, 0, [...FIRST, "ArrowRight"], "Sessions", 3380);
-    await reads(t, 0, LAST, "Sessions", 3290);
+    expect(await reads(t, 0, [...FIRST, "ArrowRight"], "Sessions")).toMatch(/: 3\.38K$/);
+    expect(await reads(t, 0, LAST, "Sessions")).toMatch(/: 3\.29K$/);
   }),
   "theme-colors": {
     charts: 2,
@@ -250,7 +256,8 @@ export const checks: Record<string, Check> = {
   "wide-keys": one("Sessions by channel", async (t) => {
     expect(await t.text("#picked")).toBe("Press Enter on a point, or click one.");
     // Enter selects the focused point: the select event carries the very reading that was announced.
-    const reading = await reads(t, 0, [...FIRST, "Enter"], "Direct", 3120);
+    const reading = await reads(t, 0, [...FIRST, "Enter"], "Direct");
+    expect(reading).toMatch(/: 3\.12K$/);
     expect(await t.text("#picked")).toBe(reading);
     expect(await t.stroke(0, 0)).toBe("rgb(31, 111, 178)");
     expect(await t.stroke(0, 1)).toBe("rgb(180, 83, 15)");

@@ -165,15 +165,33 @@ export async function build({ source = REPO, out = null } = {}) {
       };
       const { AXYLO_CSS } = await evaluate('theme/css.ts');
       const { minifyCss } = await evaluate('theme/minify.ts');
-      const minified = minifyCss(AXYLO_CSS);
-      recipe = { kind: 'scripts/build.mjs', css: minified, release: lib.PRODUCTION, bench: { ...lib.PRODUCTION, __BENCH__: 'true' }, dev: lib.DEVELOPMENT, plugins: (seen = used) => [lib.stylesheetPlugin(minified), ...snapshotProdPlugins(lib, snapshot, seen)], stylesheetSha256: sha256(minified) };
+      const rawMinified = minifyCss(AXYLO_CSS);
+      const minified = typeof lib.tightenCss === 'function' ? lib.tightenCss(rawMinified) : rawMinified;
+      // The script-tag plugin embeds base CSS, while the standalone shipped sheet
+      // also includes the feature/editorial rules. Verify the source snapshot
+      // around the release stylesheet recipe, including its transitive inputs.
+      let standalone = minified;
+      if (typeof lib.stylesheets === 'function' && snapshot.has(path.join(srcDir, 'theme/feel-css.ts'))) {
+        await evaluate('theme/feel-css.ts');
+        const assertStable = () => {
+          for (const [rel, hash] of used) {
+            if (sha256(fs.readFileSync(path.join(srcDir, rel))) !== hash) throw new Error(`stylesheet source ${rel} changed after snapshot`);
+          }
+        };
+        assertStable();
+        const sheets = await lib.stylesheets();
+        assertStable();
+        if (sheets.minified !== minified) throw new Error('release stylesheet differs from source snapshot');
+        standalone = sheets.minifiedCombined ?? minified;
+      }
+      recipe = { kind: 'scripts/build.mjs', css: standalone, release: lib.PRODUCTION, bench: { ...lib.PRODUCTION, __BENCH__: 'true' }, dev: lib.DEVELOPMENT, plugins: (seen = used) => [lib.stylesheetPlugin(minified), ...snapshotProdPlugins(lib, snapshot, seen)], devPlugins: () => [lib.stylesheetPlugin(AXYLO_CSS)], stylesheetSha256: sha256(standalone) };
     }
   }
   const prodPlugins = () => [...recipe.plugins(), snapshotPlugin(snapshot, srcDir, used)];
   const axyloBuilds = snapshot.size ? [
     esbuild({ ...axyloCommon, minify: true, define: recipe.release, sourcemap: 'external', outfile: path.join(dir, 'axylo/axylo.iife.min.js'), plugins: prodPlugins() }),
     ...(instrumented ? [esbuild({ ...axyloCommon, minify: true, define: recipe.bench, sourcemap: 'external', outfile: path.join(dir, 'axylo/axylo.bench.iife.min.js'), plugins: prodPlugins() })] : []),
-    esbuild({ ...axyloCommon, define: recipe.dev, sourcemap: 'external', outfile: path.join(dir, 'axylo/axylo.iife.js'), plugins: [snapshotPlugin(snapshot, srcDir, used)] }),
+    esbuild({ ...axyloCommon, define: recipe.dev, sourcemap: 'external', outfile: path.join(dir, 'axylo/axylo.iife.js'), plugins: [...(recipe.devPlugins?.() ?? []), snapshotPlugin(snapshot, srcDir, used)] }),
   ] : [];
   // Tree-shaken single-chart bundles for the axylo-esm adapter: the public subpath entry modules (the sources
   // behind package.json exports) through the same release defines and plugins as axylo.iife.min.js.

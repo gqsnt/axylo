@@ -22,7 +22,7 @@ The examples run Axylo itself, using synthetic data. They are interactive demons
 - **Designed to grow.** Streaming, synchronization, export, server rendering and framework adapters live alongside everyday chart types.
 - **Evidence over slogans.** Bundle receipts and comparative benchmark methodology are reproducible; historical measurements are not claims about the current revision.
 
-> **Source preview:** the workspace currently uses version `0.0.0`. The public site is a preview, not a published stable npm release.
+> **Source preview:** the workspace currently uses version `0.0.0`. The public site is a preview, not a published stable npm release. [Try the current packed core](https://gqsnt.github.io/axylo/packages/axylo-0.0.0.tgz) in a test application.
 
 ## Quickstart
 
