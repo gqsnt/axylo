@@ -293,13 +293,23 @@ describe(`vNext all ${ALL_CHARTS.length} charts in system Chrome under strict CS
         const r = line.getBoundingClientRect();
         return { x: r.left, y: r.top, width: r.width, height: r.height };
       }, n);
+    // Pointer updates and the resulting SVG paint are separate animation-frame jobs. Wait for the
+    // brush to reach the *current* axis bottom, rather than assuming a sleep finished both jobs.
+    const finishBrush = async () => {
+      const axis = await axisBox(0);
+      await w.page.mouse.move(axis.x + axis.width / 2, axis.y + axis.height + 20, { steps: 3 });
+      await w.page.mouse.up();
+      await expect.poll(() => w.page.evaluate(() => {
+        const line = document.querySelector('#parallel line.axylo-axis');
+        const brush = document.querySelector('#parallel rect.axylo-brush');
+        return line && brush && Math.abs(brush.getBoundingClientRect().bottom - line.getBoundingClientRect().bottom) < 0.5;
+      }), { message: 'parallel brush painted to the axis bottom' }).toBe(true);
+    };
     const a0 = await axisBox(0);
     await w.page.mouse.move(a0.x + a0.width / 2, a0.y + a0.height * 0.25);
     await w.page.mouse.down();
     await w.page.mouse.move(a0.x + a0.width / 2, a0.y + a0.height * 0.6, { steps: 3 });
-    await w.page.mouse.move(a0.x + a0.width / 2, a0.y + a0.height + 20, { steps: 3 });
-    await w.page.mouse.up();
-    await w.page.waitForTimeout(100);
+    await finishBrush();
     const brushed = await w.page.evaluate(() => {
       const v = (window as unknown as { __vnext: V }).__vnext;
       const root = document.getElementById('parallel')!;
@@ -369,9 +379,7 @@ describe(`vNext all ${ALL_CHARTS.length} charts in system Chrome under strict CS
     await w.page.mouse.down();
     await w.page.mouse.move(t0.x + t0.width / 2, t0.y + t0.height * 0.5, { steps: 2 });
     await w.page.waitForTimeout(80);
-    await w.page.mouse.move(t0.x + t0.width / 2, t0.y + t0.height + 20, { steps: 2 });
-    await w.page.mouse.up();
-    await w.page.waitForTimeout(100);
+    await finishBrush();
     const midDrag = await w.page.evaluate((opts) => {
       const chart = (window as unknown as { __vnext: V }).__vnext.charts.parallel!;
       chart.openTable();

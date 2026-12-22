@@ -100,7 +100,7 @@ function expectSameTicks(actual: FakeElement, fresh: FakeElement) {
 it.each(["stream-w600", "strictly interior", "titled"] as const)(
   "matches every fresh %s frame and its tick mutation budget",
   async (mode) => {
-    const fixtures = new URL("../../../bench/ref/spec/v2/fixtures.mjs", import.meta.url);
+    const fixtures = new URL("../../../bench/ref/spec/v3/fixtures.mjs", import.meta.url);
     const { fixture } = await import(fixtures.href);
     const {
       x: xs,

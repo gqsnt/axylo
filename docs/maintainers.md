@@ -2,26 +2,40 @@
 
 The canonical repository is [gqsnt/axylo](https://github.com/gqsnt/axylo). The local `axylo` working directory uses that origin. The previous implementations remain private archived repositories: `axylo-legacy-v1`, `axylo_2`, `axylo_3`, and `axylo-fresh-20261030`.
 
-Merged local branch tips are recorded in [the archived refs list](archived-local-refs.txt). Unmerged branches and checked-out worktrees were not removed.
-
 ## Public site
 
 GitHub Pages builds from `main` via `.github/workflows/pages.yml`.
 
-- `apps/showcase` is the project presentation and interactive experiences; `apps/showcase/performance` publishes a compact explorer of the original C100 measurements.
-- `apps/docs` builds the existing consumer-tested documentation from packed packages.
+- `apps/showcase` is the static presentation and interactive chart experiences. `apps/showcase/performance` presents the historical C100 evidence and a separate detailed explorer.
+- `apps/docs` builds the consumer-tested documentation, including the framework integration guides.
 - `apps/gallery` builds the extended showcase and chart lab.
-- `scripts/assemble-pages.mjs` combines these outputs and a measured bundle evidence page.
-- The Pages artifact includes the preview tarballs of the three packed-test packages and direct script/CSS assets, checked against the size receipt. A preview is not an npm registry release. The nine workspace packages remain version 0.0.0 until tarball and peer-compatibility gates are complete.
+- `scripts/assemble-pages.mjs` combines these outputs and a current measured bundle receipt.
 
-## Evidence and research
+Pages includes the preview tarballs of the three packed-test packages and direct script/CSS assets, checked against the size receipt. No stable npm registry release has been published. The workspace version remains 0.0.0 until a coordinated release is prepared.
 
-The tag [archive/pre-public-cleanup-2026-12-22](https://github.com/gqsnt/axylo/tree/archive/pre-public-cleanup-2026-12-22) preserves the complete research tree at the last pre-presentation commit. Keep architecture decisions, performance methodology, test fixtures and relevant evidence accessible; do not confuse earlier checkpoints with the current code.
+## Current development and release checks
 
-`bench/history` now tracks only the historical regression fixture and its two noise bands; 295 other raw sessions are in the archive tag, and their original local files were preserved. See [the archive recovery instructions](../bench/history/README.md). `docs/progress`, `research` and `reviews` remain because some files are referenced by live tests, reports or documentation. A clean public entry point is not a reason to rewrite history or lose verifiable evidence.
+```sh
+npm ci
+npm --prefix bench ci
+npm run build
+npm run typecheck
+npm test
+npm run test:dist
+npm run size -- --check
+```
 
-## Release gate
+See [CI](https://github.com/gqsnt/axylo/actions/workflows/ci.yml) for Linux, Windows and macOS verification including browser and benchmark regression checks. [Benchmark guide](../bench/README.md) documents the current V3 comparison suite and lower-level tests.
 
-Require a fresh lockfile install and type, unit, packed consumer, browser, size, benchmark and accessibility checks. Re-run comparisons and report the revision, environment, lens, sample count and correctness admission. Avoid publishing comparative performance results from a partial preview or a dirty historical checkout. All satellite tarball dry runs include their MIT license. Complete framework real-peer consumer tests and coordinated versioning before registry publication. The legacy acceptance matrix and journeys index still cite the pre-vNext files and removed entrypoints; the separate strict Release evidence audit workflow is intentionally not an assertion that the current preview passes acceptance.
+The [legacy release-evidence audit](https://github.com/gqsnt/axylo/actions/workflows/release-evidence.yml) remains independent and strict on version tags and manual runs. Its older pre-vNext test citations need a deliberate evidence migration; do not relabel source-preview verification as 1.0 acceptance. Framework real-peer consumer tests and coordinated versioning remain release work.
 
-Bench v3 pins Chrome 158. A fresh matched-feature run of the public revision was refused on the local Chrome 159 installation, as intended by the protocol. Requalify the browser profile and measure both arms on the same supported version before publishing new comparative timing. The current packed-size evidence is independent of that timing protocol. All original C100 raw JSONs (compressed), Markdown and HTML reports are stored as checksum-verified [evidence-only release assets](https://github.com/gqsnt/axylo/releases/tag/evidence/c100-bench-v3), not in the Git checkout.
+## Recoverable archive
+
+- [Pre-v1 cleanup tag](https://github.com/gqsnt/axylo/tree/archive/pre-v1-cleanup-2026-12-22): exact original working tree, old reviews, research, rehearsal tooling, campaign ledgers, old benchmark implementations and reports. Current tests retain only the necessary historical fixtures and cited evidence.
+- [Research baseline tag](https://github.com/gqsnt/axylo/tree/archive/pre-public-cleanup-2026-12-22): complete pre-presentation benchmark run records, including the 295 large raw JSON files.
+- [C100 original evidence release](https://github.com/gqsnt/axylo/releases/tag/evidence/c100-bench-v3): original compressed raw JSON, Markdown and HTML reports, SHA-256 checksums. This is evidence, not a software release.
+- [Archived local refs](archived-local-refs.txt): names and hashes of merged local branches previously pruned. Unmerged worktrees were not removed.
+
+For historical replay, use a detached worktree of the relevant archive tag. The original local directories and ignored generated output were moved intact into `.prism-cache/axylo-v1-archive-20261222/` rather than deleted. The path map there identifies retained fixtures. Old generated acceptance results and the old size receipt were preserved there too; a clean checkout regenerates the receipt from its own packed build. The current C100 raw output remains in the local reference results directory for reproducibility.
+
+The current tree should contain functioning source, tests, current documentation, maintained benchmark implementations, and compact evidence; old campaign outputs are not parallel versions of Axylo.

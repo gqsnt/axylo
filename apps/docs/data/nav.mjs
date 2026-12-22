@@ -6,6 +6,15 @@ export const nav = [
     { page: 'getting-started', label: 'Getting started' },
     { page: 'data', label: 'Your data' },
   ] },
+  { section: 'Framework integrations', pages: [
+    { page: 'frameworks', label: 'Integration overview' },
+    { page: 'react', label: 'React' },
+    { page: 'vue', label: 'Vue' },
+    { page: 'svelte', label: 'Svelte' },
+    { page: 'solid', label: 'Solid' },
+    { page: 'preact', label: 'Preact' },
+    { page: 'ssr-web-components', label: 'SSR and Web Components' },
+  ] },
   { section: 'Chart types', pages: [
     { page: 'line', label: 'Line' },
     { page: 'area', label: 'Area' },

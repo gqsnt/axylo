@@ -71,9 +71,9 @@ The hue shifts per slot are 11.5째, 12.7째, 10.0째, 14.1째, 11.8째, 0.1째, 13.9�
 
 "How B was made and why it was chosen" gives the measurements of both lists.
 
-![Light scheme preview](../../research/palette/preview-light.png)
+![Light scheme preview](https://github.com/gqsnt/axylo/blob/archive/pre-v1-cleanup-2026-12-22/research/palette/preview-light.png)
 
-![Dark scheme preview](../../research/palette/preview-dark.png)
+![Dark scheme preview](https://github.com/gqsnt/axylo/blob/archive/pre-v1-cleanup-2026-12-22/research/palette/preview-dark.png)
 
 Each preview shows:
 - the swatches, with hex, contrast and nearest neighbour;

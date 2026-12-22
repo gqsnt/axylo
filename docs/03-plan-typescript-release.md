@@ -1,8 +1,8 @@
 # Phase 2 plan: Axylo 1.0 in TypeScript
 
-Revision 3, 2026-11-18. Revised after three independent reviews ([ledger](../reviews/2026-11-18/ledger.md)) and the owner's decisions of the same day (scatter and a compact variant are in 1.0; the mark renderer is decided in M1).
+Revision 3, 2026-11-18. Revised after three independent reviews ([ledger](https://github.com/gqsnt/axylo/blob/archive/pre-v1-cleanup-2026-12-22/reviews/2026-11-18/ledger.md)) and the owner's decisions of the same day (scatter and a compact variant are in 1.0; the mark renderer is decided in M1).
 
-This plan builds the product defined in [02-product-spec.md](02-product-spec.md). Criterion IDs (F1, L1, A2, DX4, P1 …) refer to that spec; finding IDs (R5, D2 …) refer to [01-landscape.md](01-landscape.md).
+This plan builds the product defined in [02-product-spec.md](02-product-spec.md). Criterion IDs (F1, L1, A2, DX4, P1 …) refer to that spec; finding IDs (R5, D2 …) refer to [01-landscape.md](https://github.com/gqsnt/axylo/blob/archive/pre-v1-cleanup-2026-12-22/docs/01-landscape.md).
 
 **The release is done when every row of the acceptance matrix passes.** The matrix lives in the repository as data: one row per spec criterion and chart type, naming the test that covers it, with a result of pass, fail or not applicable (with the reason). The Phase 1 comparison is rerun with Axylo included and published, but it is comparison evidence, not the gate: several of its columns are descriptive, and it cannot run the performance budgets.
 

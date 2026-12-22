@@ -25,6 +25,7 @@ import { consumerDir, guard, importDevelopment, installed, prepareConsumer } fro
 import { readThemeDefaults } from './theme.mjs';
 import { readConformance } from './conformance.mjs';
 import { nav, pages } from '../data/nav.mjs';
+import { SIZE_TARGETS } from '../../../scripts/size.mjs';
 
 const pagesDir = path.join(docsRoot, 'pages');
 const siteDir = path.join(docsRoot, 'site');
@@ -40,7 +41,7 @@ const TABLES = {
   sizes: 'bench/size-latest.json',
 };
 /** Where `[source: …]` may quote from. */
-const SOURCE_ROOTS = ['examples/first-chart/', 'research/harness/src/libs/', 'apps/docs/examples/'];
+const SOURCE_ROOTS = ['examples/first-chart/', 'apps/docs/references/migrations/', 'apps/docs/examples/'];
 
 export { readThemeDefaults };
 
@@ -374,10 +375,13 @@ function generatedTable(name, target, where, ctx) {
   if (!expected) throw new Error(`${path.relative(repoRoot, where)}: unknown generated table "${name}"`);
   const relative = repoPath(where, target);
   if (relative !== expected) throw new Error(`${path.relative(repoRoot, where)}: table "${name}" is generated from ${expected}, not ${relative}`);
+  if (name === 'sizes') {
+    ctx.published.add(ctx.sizes.available ? relative : 'scripts/size-caps.json');
+    return sizesTable(ctx);
+  }
   ctx.published.add(relative);
   const link = url => pageLink(url, where, '', ctx);
   if (name === 'conformance') return conformanceTables(ctx, link);
-  if (name === 'sizes') return sizesTable(ctx);
   const table = name === 'diagnostic codes' ? diagnosticsTable(ctx, link)
     : name === 'theme tokens' ? tokensTable(ctx)
       : name === 'internal tokens' ? internalTokensTable(ctx)
@@ -435,18 +439,18 @@ function conformanceTables(ctx) {
  */
 function readSizes(integrity) {
   const file = path.join(repoRoot, 'bench/size-latest.json');
-  if (!fs.existsSync(file)) return { measured: false, date: null, rows: [] };
+  if (!fs.existsSync(file)) return { available: false, measured: false, date: null, rows: Object.entries(SIZE_TARGETS).map(([entry, targetKiB]) => ({ entry, targetKiB })) };
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!Array.isArray(data.rows)) throw new Error('bench/size-latest.json: no rows');
-  return { measured: data.packed?.axylo === integrity, date: data.date ?? null, method: data.method ?? '', rows: data.rows };
+  return { available: true, measured: data.packed?.axylo === integrity, date: data.date ?? null, method: data.method ?? '', rows: data.rows };
 }
 
 function sizesTable(ctx) {
-  const { measured, date, method, rows } = ctx.sizes;
-  const note = `<p class="small">From <a href="${sourcePath('bench/size-latest.json')}">bench/size-latest.json</a>, written by <code>scripts/size.mjs</code>${date ? ` on ${escapeHtml(date.slice(0, 10))}` : ''}.</p>`;
+  const { available, measured, date, method, rows } = ctx.sizes;
+  const note = available ? `<p class="small">From <a href="${sourcePath('bench/size-latest.json')}">bench/size-latest.json</a>, written by <code>scripts/size.mjs</code>${date ? ` on ${escapeHtml(date.slice(0, 10))}` : ''}.</p>` : `<p class="small">Current targets from <a href="${sourcePath('scripts/size-caps.json')}">scripts/size-caps.json</a>. Run <code>npm run size -- --check</code> to generate a receipt.</p>`;
   if (!measured) {
     const targets = rows.filter(r => r.targetKiB !== null);
-    return `<p>No size measurement of the packed files this site was built from: the last one measured a different build, so no measured size is shown here. The targets:</p>${htmlTable(['What a page loads', 'Target, gzipped'],
+    return `<p>No size measurement of the packed files this site was built from: ${available ? 'the last one measured a different build' : 'no receipt was generated in this checkout'}, so no measured size is shown here. The targets:</p>${htmlTable(['What a page loads', 'Target, gzipped'],
       targets.map(r => [`<th scope="row">${escapeHtml(r.entry)}</th>`, `<td>${escapeHtml(String(r.targetKiB))} KiB</td>`]), 'Size targets')}${note}`;
   }
   const status = r => r.targetKiB === null ? 'No target' : r.over ? 'Not met' : 'Met';

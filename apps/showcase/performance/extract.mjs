@@ -55,6 +55,6 @@ for (const name of profiles) {
 }
 const compact = { schema:'axylo.performance-evidence/1',checkpoint,workloads,units,protocol,datasets };
 await fs.writeFile(path.join(here,'evidence.json'),JSON.stringify(compact)+'\n');
-await fs.copyFile(path.join(root,'docs/progress/post-e2-k-certification-ledger.md'),path.join(here,'reports','k7-certification-ledger.md'));
+await fs.copyFile(path.join(root,'docs/evidence/k7-certification-ledger.md'),path.join(here,'reports','k7-certification-ledger.md'));
 console.log('Summary', profiles.map(name=>[name,datasets[name].casesCount,Object.keys(datasets[name].ratios).length]));
 console.log('Portable JSON bytes', Buffer.byteLength(JSON.stringify(compact)));

@@ -4,7 +4,7 @@ The three pairs use the same trend, satisfaction and streaming fixtures. Each so
 
 ## A multi-series time line
 
-[source: Chart.js, task "trend"](../../../research/harness/src/libs/chartjs.js#L1-L16)
+[source: Chart.js, task "trend"](../references/migrations/chartjs.js#L1-L16)
 
 Use the timestamp column for x and one values column per channel. Configure a UTC time axis for daily totals.
 
@@ -12,7 +12,7 @@ Use the timestamp column for x and one values column per channel. Configure a UT
 
 ## A bar chart with a target line
 
-[source: Chart.js, task "bars"](../../../research/harness/src/libs/chartjs.js#L18-L25)
+[source: Chart.js, task "bars"](../references/migrations/chartjs.js#L18-L25)
 
 Keep the categories in fixture order. The target is a y-axis line annotation at 90 percent.
 
@@ -20,7 +20,7 @@ Keep the categories in fixture order. The target is a y-axis line annotation at 
 
 ## A live-updating series
 
-[source: Chart.js, tasks "scale" and "stream"](../../../research/harness/src/libs/chartjs.js#L45-L62)
+[source: Chart.js, tasks "scale" and "stream"](../references/migrations/chartjs.js#L45-L62)
 
 Install the stream feature with a 600-point window and append each new sample to its capability.
 

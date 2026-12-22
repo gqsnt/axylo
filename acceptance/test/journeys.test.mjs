@@ -244,7 +244,7 @@ test('malformed fields are refused: kind, owner, guarantees, manual AT, rehearsa
     for (const expected of ['first-impression.applicableKinds: unknown kind pie', 'reading.owner must name an owner',
       'hover.outcomeGuarantees must not be empty', 'explore.accessibilityEvidence.manualAt.status: unknown status "probably"',
       'explore.accessibilityEvidence.manualAt.protocolNote must be a non-empty string',
-      'compare.rehearsalTasks: missing rehearsal/prompts/no-such-task.md', 'resize: no test files and no owned gap',
+      'compare.rehearsalTasks: missing acceptance/rehearsal-prompts/no-such-task.md', 'resize: no test files and no owned gap',
       'mobile-touch: histogram applies but no histogram test file or histogram gap is cited']) {
       assert.ok(error.message.includes(expected), `expected: ${expected}\n${error.message}`);
     }

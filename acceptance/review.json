@@ -36,7 +36,7 @@
       "detail": "Decision 0004 revision 2 addresses the shared tooltip placement, hover and pinning path. The archive records occluded marks or controls, clipped or occluded focus indicators, hover persistence failures and rows around 17 px high. The old hover oracle also required the tooltip to receive the pointer. Revision 2 requires persistence over its rectangle while the plot receives moves, and measures row controls after pinning. The alignment and product fixes need fresh results.",
       "sources": [
         "docs/decisions/0004-tooltip-and-focused-text.md",
-        "reviews/2026-11-18/impl/wp/acceptance-browser.fix.report.md"
+        "acceptance/evidence/acceptance-browser.fix.report.md"
       ]
     },
     {
@@ -50,7 +50,7 @@
       },
       "detail": "The late font leaves y ticks overlapping the axis title and clips a scatter label in the archived SVG fixtures.",
       "sources": [
-        "reviews/2026-11-18/impl/wp/acceptance-browser.fix.report.md"
+        "acceptance/evidence/acceptance-browser.fix.report.md"
       ]
     },
     {
@@ -70,7 +70,7 @@
       },
       "detail": "After a class change on the root, the marks still have their original colors at the first frame. The C2 fidelity cell includes the L4 requirement.",
       "sources": [
-        "reviews/2026-11-18/impl/wp/acceptance-browser.fix.report.md"
+        "acceptance/evidence/acceptance-browser.fix.report.md"
       ]
     },
     {
@@ -84,7 +84,7 @@
       "detail": "Two-line summaries fail the archived one-line rule. The current spec allows up to two lines with an ellipsis and retains the full accessible description. The archived failures leave the revised rule unverified.",
       "sources": [
         "docs/02-product-spec.md",
-        "reviews/2026-11-18/impl/wp/acceptance-browser.fix.report.md"
+        "acceptance/evidence/acceptance-browser.fix.report.md"
       ]
     },
     {
@@ -97,7 +97,7 @@
       "detail": "The archived sliding window rewrites value text when the same category datum moves within the window.",
       "sources": [
         "docs/decisions/0004-tooltip-and-focused-text.md",
-        "reviews/2026-11-18/impl/wp/acceptance-browser.fix.report.md"
+        "acceptance/evidence/acceptance-browser.fix.report.md"
       ]
     },
     {
@@ -109,7 +109,7 @@
       },
       "detail": "A reversed input order still picks the same series in the equidistant browser probe. The later caller row should win.",
       "sources": [
-        "reviews/2026-11-18/impl/wp/acceptance-browser.fix.report.md"
+        "acceptance/evidence/acceptance-browser.fix.report.md"
       ]
     },
     {
@@ -124,7 +124,7 @@
       },
       "detail": "The 0.1% slice has an empty SVG path in the archived fixture. The regular eight-arc threshold, grouping and share-format checks pass.",
       "sources": [
-        "reviews/2026-11-18/impl/wp/acceptance-browser.fix.report.md"
+        "acceptance/evidence/acceptance-browser.fix.report.md"
       ]
     },
     {
@@ -172,8 +172,8 @@
       },
       "detail": "Everything is 99.47 KiB against 40 KiB, line-only is 99.38 KiB against 25 KiB, and the React adapter is 1.17 KiB against 2 KiB. The analysis proposes 96, 80 and 2 KiB respectively. The owner has yet to approve a change.",
       "sources": [
-        "bench/size-latest.json",
-        "reviews/2026-11-18/impl/wp/size.analysis.md"
+        "acceptance/evidence/size-receipt-c99.json",
+        "acceptance/evidence/size.analysis.md"
       ]
     }
   ],

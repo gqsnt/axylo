@@ -4,7 +4,7 @@ The three pairs use the same trend, satisfaction and streaming fixtures. Each so
 
 ## A multi-series time line
 
-[source: Recharts, task "trend"](../../../research/harness/src/libs/recharts.jsx#L1-L29)
+[source: Recharts, task "trend"](../references/migrations/recharts.jsx#L1-L29)
 
 Use the timestamp column for x and one values column per channel. Configure a UTC time axis for daily totals.
 
@@ -12,7 +12,7 @@ Use the timestamp column for x and one values column per channel. Configure a UT
 
 ## A bar chart with a target line
 
-[source: Recharts, task "bars"](../../../research/harness/src/libs/recharts.jsx#L31-L46)
+[source: Recharts, task "bars"](../references/migrations/recharts.jsx#L31-L46)
 
 Keep the categories in fixture order. The target is a y-axis line annotation at 90 percent.
 
@@ -20,7 +20,7 @@ Keep the categories in fixture order. The target is a y-axis line annotation at 
 
 ## A live-updating series
 
-[source: Recharts, tasks "scale" and "stream"](../../../research/harness/src/libs/recharts.jsx#L81-L93)
+[source: Recharts, tasks "scale" and "stream"](../references/migrations/recharts.jsx#L81-L93)
 
 Install the stream feature with a 600-point window and append each new sample to its capability.
 

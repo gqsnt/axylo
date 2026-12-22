@@ -45,6 +45,9 @@ jobs:
           AXYLO_BROWSER: 1
       # Enforce the existing gzip-9 ceilings on packed consumer bundles.
       - run: npm run size -- --check
+      # Current Bench v3 protocol and worktree fixtures are Linux-oriented.
+      - run: npx vitest run --config bench/ref/vitest.config.ts
+        if: runner.os == 'Linux'
       - run: node --test bench/test/*.test.mjs
         shell: bash
       - run: node --test --test-concurrency=1 bench/test/browser/*.test.mjs

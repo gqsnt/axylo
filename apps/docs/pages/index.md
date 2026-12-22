@@ -4,6 +4,10 @@ Axylo draws browser charts with SVG. Import a chart from the root for built-in i
 
 [example: bar-target](../examples/bar-target.ts)
 
+## Framework integrations
+
+Use the core library with any framework or try the source-preview adapters for [React](react.md), [Vue](vue.md), [Svelte](svelte.md), [Solid](solid.md) and [Preact](preact.md). See the [integration overview](frameworks.md) for availability, lifecycle and [SSR / Web Components](ssr-web-components.md).
+
 ## Guides
 
 - [Data preparation](data.md) covers numeric columns, rows, dates and gaps.

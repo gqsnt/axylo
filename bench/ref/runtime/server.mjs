@@ -11,7 +11,6 @@ export async function startServer() {
     "runtime/driver",
     "measure/wall",
     "measure/stats",
-    "spec/v2/fixtures",
     "spec/v3/fixtures",
     "spec/v3/design",
     ...["shared", "uplot", "chartjs", "echarts", "axylo", "axylo-compat", "null", "svg-floor"].map(

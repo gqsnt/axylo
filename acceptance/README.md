@@ -1,4 +1,6 @@
-# Release acceptance
+# Legacy release evidence
+
+**Current status.** This gate preserves the original product-specification acceptance obligations and the historical recorded evidence. Its pre-vNext citations are not yet migrated to the current source model. The current preview CI verifies the implementation independently; this strict audit remains runnable manually and on version tags. No stable release claim is made from the preview.
 
 From the repository root, run the checker tests and record the four Vitest configurations, including results for all three browser engines.
 
@@ -18,7 +20,7 @@ node acceptance/check.mjs --release --write --results \
 
 Build the packages before the browser and distribution configurations. Each wrapper run writes Vitest JSON and a neighbouring `*.provenance.json` with the Git commit, dirty flag, tree fingerprint, result hash and hashes of every cited test file. The sidecar records a working-tree change during Vitest and the release checker rejects that run. The generated `acceptance/report.md` does not affect the fingerprint. Supply the result paths to the checker and keep their sidecars beside them. For a filtered run, use `--output` to keep the full configuration’s result intact.
 
-The checker prints provenance, the matrix and the sources of each result. It writes [report.md](report.md) only with `--write`. Without results, it checks citations and shows static coverage and any cited packed size measurements. An omitted result leaves its assertions unverified. By default the checker can display historical reports, including archived absolute paths that carry a full repository-relative suffix.
+The checker prints provenance, the matrix and the sources of each result. It writes the local generated `report.md` only with `--write` (not tracked). Without results, it checks citations and shows static coverage and any cited packed size measurements. An omitted result leaves its assertions unverified. By default the checker can display historical reports, including archived absolute paths that carry a full repository-relative suffix.
 
 Use `--roots <directory>…` for result paths relative to additional roots such as `tests/dist` or `packages/react`. Paths that match more than one cited file are structural errors.
 
@@ -86,6 +88,6 @@ A suite whose cases the source scan cannot list (an `it.each` over rows computed
 
 For a describe suite shared across chart types, add a chart-specific `casePrefix` and the expected number of distinct `cases`. The checker requires all statically known cases and the expected number of passing current registrations. A failed archived result within that scope still appears in the report. Release checks also require matching provenance.
 
-A `size` citation names the budgeted `entries` in the packed size artifact. A benchmark citation names the `workload` and can include a `history` array of raw records. The [budget report](../bench/results/budgets-2026-11-21.md) gives the numerical verdicts from those records. Benchmark citations, documents and manual rehearsals require separate review.
+A `size` citation names the budgeted `entries` in the packed size artifact. A benchmark citation names the `workload` and can include a `history` array of raw records. The [budget report](../acceptance/evidence/budgets-2026-11-21.md) gives the numerical verdicts from those records. Benchmark citations, documents and manual rehearsals require separate review.
 
 The archived four-configuration review includes [review notes](review.json) with the prior status baseline, failure causes and the browser helpers checked by negative controls.

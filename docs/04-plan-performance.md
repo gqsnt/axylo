@@ -1,6 +1,6 @@
 # Phase 3 plan: continuous performance work
 
-Revision 2, 2026-11-18. Revised after three independent reviews ([ledger](../reviews/2026-11-18/ledger.md)).
+Revision 2, 2026-11-18. Revised after three independent reviews ([ledger](https://github.com/gqsnt/axylo/blob/archive/pre-v1-cleanup-2026-12-22/reviews/2026-11-18/ledger.md)).
 
 The repeated improvement work starts when the TypeScript release from [03-plan-typescript-release.md](03-plan-typescript-release.md) works end to end, and that release is its baseline. The **measurement harness is built earlier, in milestone M0**, because the release's own budgets (P1–P7 in [02-product-spec.md](02-product-spec.md)) cannot be checked without it and two design decisions in M1 depend on its numbers.
 

@@ -4,6 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { build, readArtifact, removeArtifact, REPO } from '../build.mjs';
 import { startServer } from '../lib/driver.mjs';
 import { harnessDifferences, workloadParams, screeningVerdict, DEFAULT_BLOCKS } from '../run.mjs';
@@ -114,12 +115,10 @@ test('the trend fixture is the specification\'s: Phase 1 values, names, the 7-da
   assert.equal(t.x[119] - t.x[118], 86_400_000);
   for (let i = 0; i < 120; i++) assert.equal(Number.isNaN(t.ys[2][i]), i >= 60 && i < 67, `Referral ${i}`);
   // Compared value for value with the Phase 1 harness it was copied from (read here only, never imported by bench/src).
-  const original = path.join(REPO, 'research/harness/src/data.js');
-  if (fs.existsSync(original)) {
-    const { trend } = await import(original);
-    assert.deepEqual(Array.from(t.x), trend.t);
-    trend.series.forEach((s, k) => assert.deepEqual(Array.from(t.ys[k], v => (v === v ? v : null)), s.values, s.name));
-  }
+  const original = path.join(REPO, 'bench/test/fixtures/phase1-data.mjs');
+  const { trend } = await import(pathToFileURL(original).href);
+  assert.deepEqual(Array.from(t.x), trend.t);
+  trend.series.forEach((s, k) => assert.deepEqual(Array.from(t.ys[k], v => (v === v ? v : null)), s.values, s.name));
   assert.equal(t.extreme.y, Math.max(...t.ys[0]));
   assert.equal(trendSeries(4).names[0], 'Organic search');
 });

@@ -34,7 +34,7 @@ const all = [
   ...pages.map(p => `${p.page}.html`),
   ...diagnostics.map(d => `diagnostics/${d.code}.html`),
   'source/examples/first-chart/npm.ts.html',
-  'source/research/harness/src/libs/chartjs.js.html',
+  'source/apps/docs/references/migrations/chartjs.js.html',
 ];
 
 describe('site pages', () => {

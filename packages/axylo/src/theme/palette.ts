@@ -5,8 +5,8 @@
  * background; at least 0.10 apart in OKLab under normal vision and simulated protanopia, deuteranopia and
  * tritanopia, 0.14 among the first four; clear of the focus, reference and muted tokens; neighbours still apart
  * as 25% and 80% fills; the distances and fills also after rounding to bytes, as an 8-bit image holds them. The
- * sets were fitted by research/palette/fit.mjs (configs/fit-final.json) and are scored in
- * research/palette/palette.json. They are the decision's candidate B, which the owner chose on 2026-11-18 over
+ * sets were fitted by the archived palette fitter (configs/fit-final.json) and are scored in
+ * the archived palette evidence. They are the decision's candidate B, which the owner chose on 2026-11-18 over
  * the previous sets for a more even light scheme, a calmer first three and a neutral eighth.
  *
  * The dark focus token is a near-white rather than a blue so that the first dark series can be an ordinary

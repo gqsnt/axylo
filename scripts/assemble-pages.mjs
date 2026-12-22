@@ -30,8 +30,9 @@ for (const [source, target] of entries) {
 }
 
 const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-const receipt = JSON.parse(fs.readFileSync(path.join(root, 'bench/size-latest.json'), 'utf8'));
-const fresh = receipt.commit === head && !receipt.dirty && receipt.packed?.commit === head && !receipt.packed?.dirty;
+const receiptPath = path.join(root, 'bench/size-latest.json');
+const receipt = fs.existsSync(receiptPath) ? JSON.parse(fs.readFileSync(receiptPath, 'utf8')) : null;
+const fresh = receipt?.commit === head && !receipt.dirty && receipt.packed?.commit === head && !receipt.packed?.dirty;
 if (process.env.GITHUB_ACTIONS && !fresh) throw new Error('Pages requires a size receipt from the clean deployed commit');
 let preview = '';
 if (fresh) {

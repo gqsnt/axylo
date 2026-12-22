@@ -1,4 +1,4 @@
-// The Phase 1 datasets (research/harness/src/data.js), in TypeScript, for the migration examples:
+// The Phase 1 datasets (bench/test/fixtures/phase1-data.mjs), in TypeScript, for the migration examples:
 // the Chart.js and Recharts configurations on those pages received exactly these values.
 export function rng(seed: number): () => number {
   let s = seed >>> 0;

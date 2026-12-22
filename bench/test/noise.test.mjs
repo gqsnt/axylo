@@ -108,16 +108,17 @@ test('the reviewer\'s replay of the M1 dashboard record now prints the published
   // node bench/analyze.mjs 20261118T023718Z-page-3x120-x24-axylo-canvas-vs-axylo-svg-41e7 printed "better" for the
   // -22.01 ms task result before; the stored analysis (and the M1 report) say "inconclusive".
   const id = '20261118T023718Z-page-3x120-x24-axylo-canvas-vs-axylo-svg-41e7';
-  const file = path.join(BENCH, 'history', `${id}.json`);
-  if (!fs.existsSync(file)) return;
+  const history = path.join(BENCH, 'test/fixtures/history');
+  const file = path.join(history, `${id}.json`);
+  assert.ok(fs.existsSync(file), 'recorded regression fixture must be present');
   const rec = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const out = execFileSync(process.execPath, [path.join(BENCH, 'analyze.mjs'), id], { encoding: 'utf8' });
+  const out = execFileSync(process.execPath, [path.join(BENCH, 'analyze.mjs'), id, '--history-dir', history], { encoding: 'utf8' });
   assert.match(out, /analysis: stored in the record/);
   assert.match(out, new RegExp(`taskMs \\*.*${rec.analysis.metrics.taskMs.outcome}`));
   assert.equal(rec.analysis.metrics.taskMs.outcome, 'inconclusive');
   // Its bands come from records that predate host and served-file recording, so re-analysis refuses them.
   let err;
-  try { execFileSync(process.execPath, [path.join(BENCH, 'analyze.mjs'), id, '--reanalyze'], { stdio: 'pipe' }); } catch (e) { err = e; }
+  try { execFileSync(process.execPath, [path.join(BENCH, 'analyze.mjs'), id, '--reanalyze', '--history-dir', history], { stdio: 'pipe' }); } catch (e) { err = e; }
   assert.equal(err?.status, 2);
   assert.match(String(err.stderr), /noise band cannot be used/);
 });

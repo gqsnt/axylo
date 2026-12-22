@@ -1,8 +1,8 @@
 # Phase 1b: Axylo product specification
 
-Revision 3, 2026-11-18. Revised after three independent reviews ([ledger](../reviews/2026-11-18/ledger.md)), then updated with the owner's decisions of the same day: scatter is in 1.0, a compact variant is in 1.0, and the mark renderer is decided by measurement in M1.
+Revision 3, 2026-11-18. Revised after three independent reviews ([ledger](https://github.com/gqsnt/axylo/blob/archive/pre-v1-cleanup-2026-12-22/reviews/2026-11-18/ledger.md)), then updated with the owner's decisions of the same day: scatter is in 1.0, a compact variant is in 1.0, and the mark renderer is decided by measurement in M1.
 
-Based on the findings in [01-landscape.md](01-landscape.md). Finding IDs (R1–R16 for readers, D1–D10 for developers) refer to that document. Criterion IDs defined here are F, L, I, A (reader), DX (developer) and P (performance).
+Based on the findings in [01-landscape.md](https://github.com/gqsnt/axylo/blob/archive/pre-v1-cleanup-2026-12-22/docs/01-landscape.md). Finding IDs (R1–R16 for readers, D1–D10 for developers) refer to that document. Criterion IDs defined here are F, L, I, A (reader), DX (developer) and P (performance).
 
 ## 1. What Axylo is
 

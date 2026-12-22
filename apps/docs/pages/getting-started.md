@@ -66,7 +66,9 @@ The adoption code lives in `axylo/shell/adopt`. `@axylo/ssr/client` imports it f
 
 ## Using Axylo in a framework
 
-Mount when the host exists, update it with the complete next options, and destroy the chart when the component unmounts.
+Mount when the host exists, update it with the complete next options, and destroy the chart when the component unmounts. The core library works with any framework; the source-preview adapters manage this lifecycle for you.
+
+[Framework integration overview](frameworks.md) · [React](react.md) · [Vue](vue.md) · [Svelte](svelte.md) · [Solid](solid.md) · [Preact](preact.md) · [SSR and Web Components](ssr-web-components.md)
 
 [example: lifecycle](../examples/lifecycle.ts)
 

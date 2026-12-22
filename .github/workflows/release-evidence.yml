@@ -1,16 +1,16 @@
-name: Release evidence audit (legacy matrix)
+name: Stable release evidence audit
 
 on:
   push:
-    branches: [main]
-  pull_request:
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Keep the stable-release evidence obligation visible and strict. Its obsolete
-# citations are not the same test as the current implementation's preview CI.
+# The strict historical release gate runs before/when making a versioned release;
+# the preview CI independently verifies the current implementation. Its old
+# pre-vNext acceptance citations still require migration, not waived assertions.
 jobs:
   legacy-release-evidence:
     name: Legacy release evidence (requires vNext migration)

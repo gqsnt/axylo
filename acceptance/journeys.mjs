@@ -383,7 +383,7 @@ export function readJourneys({ root, journeysFile = resolve(root, 'acceptance/jo
   let bench = null;
   const pkgExports = readPackageExports(root);
   const docsPagesDir = resolve(root, 'apps/docs/pages');
-  const rehearsalPromptsDir = resolve(root, 'rehearsal/prompts');
+  const rehearsalPromptsDir = resolve(root, 'acceptance/rehearsal-prompts');
   const sources = new Map();
   const confirmations = [];
   for (const journey of journeys) {
@@ -441,7 +441,7 @@ export function readJourneys({ root, journeysFile = resolve(root, 'acceptance/jo
         continue;
       }
       if (!isConfinedRelative(rehearsalPromptsDir, `${task}.md`) || !isFile(resolve(rehearsalPromptsDir, `${task}.md`))) {
-        errors.push(`${at('rehearsalTasks')}: missing rehearsal/prompts/${task}.md`);
+        errors.push(`${at('rehearsalTasks')}: missing acceptance/rehearsal-prompts/${task}.md`);
       }
     }
     const automatedFiles = [];

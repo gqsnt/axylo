@@ -52,7 +52,7 @@ function extent(col, from = 0, to = col.length) {
 
 /**
  * The named `trend` fixture of the specification (P1, P5): 3 series × 120 daily points at UTC midnights, with real
- * series names and a 7-day outage in "Referral". Copied value for value from research/harness/src/data.js (the
+ * series names and a 7-day outage in "Referral". Copied value for value from bench/test/fixtures/phase1-data.mjs (the
  * Phase 1 harness), which the bench must not import across packages; the test suite pins its checksum and a few
  * values so a drift from the original is caught. Missing values are NaN in the typed columns.
  * It has no injected extreme: its own largest value (the maximum of "Direct") is the extreme the check reads back.
@@ -71,7 +71,7 @@ export function trendFixture() {
   let extremeIndex = 0;
   for (let i = 1; i < n; i++) if (ys[0][i] > ys[0][extremeIndex]) extremeIndex = i;
   return {
-    // The fixture's own title (research/harness/src/data.js), passed as the chart title: budgets apply to default
+    // The fixture's own title (bench/test/fixtures/phase1-data.mjs), passed as the chart title: budgets apply to default
     // options with the reader's title, not a harness label.
     name: 'trend', title: 'Daily sessions by channel', x, ys, names: ['Direct', 'Organic search', 'Referral'], step: DAY,
     extreme: { series: 0, index: extremeIndex, x: x[extremeIndex], y: ys[0][extremeIndex], injected: false },

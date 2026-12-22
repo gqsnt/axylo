@@ -9,7 +9,7 @@ DX8, DX10, DX11).
 npm run build                    # packages/axylo/dist
 npm run test:dist                # Node tests
 npm run test:dist:browser        # browser tests, system Chrome (in CI: AXYLO_BROWSER=1 npx vitest run --config tests/dist/vitest.config.ts)
-node scripts/size.mjs            # sizes table, bench/size-latest.json; --check fails on a target (158 / 135 KiB; not a CI gate yet)
+npm run size -- --check           # generate bench/size-latest.json; enforce all current packed caps
 ```
 
 The config's global setup runs `scripts/pack.mjs --no-build` first: `npm pack` for `packages/axylo` into
