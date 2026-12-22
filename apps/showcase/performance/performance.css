@@ -2,3 +2,19 @@
 :root[data-theme=dark] .table-ratio.warn{color:#ffb08a}:root[data-theme=dark] .legend-dot.warn{background:#ffb08a}
 @media(max-width:1000px){.perf-hero{gap:28px}.highlights{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:750px){.perf-hero{grid-template-columns:1fr;padding-block:38px 23px;gap:22px}.evidence-notice{flex-direction:column;padding:14px;margin-bottom:24px}.perf-intro{flex-direction:column;align-items:flex-start}.profile-toggle{align-items:flex-start;white-space:normal}.highlights,.floor-cards,.history-grid,.method-grid{grid-template-columns:1fr}.explorer,.detail{padding:12px}.filter-grid{grid-template-columns:1fr}.detail-title{display:block}.detail-filters{margin-top:10px;display:grid;grid-template-columns:1fr}.detail-row{grid-template-columns:minmax(70px,85px) minmax(0,1fr) 92px;gap:6px}.detail-row .ratio-detail{grid-column:1/-1}.detail-row .value{font-size:.89rem}.table-title{flex-wrap:wrap}.history-card{gap:7px}.test-context{padding:16px}}
+
+/* These are actual flex/grid minimums, not document clipping. The comparison table alone scrolls horizontally. */
+.perf-hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.perf-hero>*,.perf-intro>*,.filter-grid>*,.detail-title>*,.detail-filters>*,.detail-row>*,.comparison-row>*,.explorer,.detail,.table-scroll{min-width:0;max-width:100%}
+.perf-hero h1,.section h2,.test-context dd,.context-grid span,.detail h3,.detail-row .ratio-detail,.method-grid p,.artifact-links a,.footer p{overflow-wrap:anywhere}
+.header nav{min-width:0;max-width:100%;flex-wrap:wrap}
+.comparison-row .metric-num,.detail-row .value{white-space:normal;overflow-wrap:anywhere}
+.table-scroll{display:block;width:100%;overflow-x:auto}
+@media(max-width:750px){
+  .perf-hero,.highlights,.floor-cards,.history-grid,.method-grid,.filter-grid,.detail-filters{grid-template-columns:minmax(0,1fr)}
+  .perf-hero h1{font-size:clamp(2.5rem,12vw,3.2rem)}
+  .detail-row{grid-template-columns:minmax(60px,85px) minmax(0,1fr) minmax(65px,92px)}
+  .profile-toggle{width:100%;min-width:0}
+  .evidence-notice>*,.artifact-links>*,.footer>*{min-width:0;max-width:100%}
+  .context-grid{gap:9px}
+}

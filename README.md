@@ -22,6 +22,8 @@ The examples run Axylo itself, using synthetic data. They are interactive demons
 - **Designed to grow.** Streaming, synchronization, export, server rendering and framework adapters live alongside everyday chart types.
 - **Evidence over slogans.** [Explore the complete C100 Bench v3 comparisons](https://gqsnt.github.io/axylo/performance/) across 30 workloads, five comparison lenses, desktop and Retina profiles, plus the SVG-floor reference. Historical CPU and memory measurements are labeled with their exact revision; the packed bundle receipt measures the current preview.
 
+At the recorded [C100 benchmark checkpoint](https://gqsnt.github.io/axylo/performance/), the 24-line-chart desktop GPU workload measured **4.29 ms** of main-thread CPU for Axylo, versus 7.68 ms for uPlot, 31.7 ms for Chart.js and 75.2 ms for ECharts. Retained JS heap was 870 KiB for Axylo, versus 1.08, 4.36 and 18.0 MiB respectively. These are historical default-lens medians from Chrome 158, not current-release timing or time-to-paint claims; the explorer includes the other lenses, competing libraries' wins, and measurement limitations.
+
 > **Source preview:** the workspace currently uses version `0.0.0`. The public site is a preview, not a published stable npm release. [Try the current packed core](https://gqsnt.github.io/axylo/packages/axylo-0.0.0.tgz) in a test application.
 
 ## Quickstart

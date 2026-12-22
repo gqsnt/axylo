@@ -63,15 +63,36 @@ try{
   await page.locator('#workload').selectOption('multi-24x-line');
   assert.deepEqual(failures,[]);
   await page.addScriptTag({path:require.resolve('axe-core')});
-  for(const width of [1440,400,320]){
+  async function checkLayout(width, label) {
     await page.setViewportSize({width,height:900});
-    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'No page overflow at '+width);
+    const layout = await page.evaluate(async () => {
+      await document.fonts.ready;
+      window.scrollTo({top:0,behavior:'instant'});
+      // Let font/layout and viewport changes complete normally, without waiting for the assertion to become true.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const viewport = innerWidth, scrollWidth = document.documentElement.scrollWidth;
+      const overflow = scrollWidth > viewport;
+      const offenders = overflow ? Array.from(document.querySelectorAll('body *')).flatMap(node => {
+        if(node.closest('.table-scroll') && !node.classList.contains('table-scroll')) return [];
+        const rect = node.getBoundingClientRect();
+        if(rect.width === 0 || (rect.left >= -1 && rect.right <= viewport+1)) return [];
+        return [{tag:node.tagName, id:node.id, className:String(node.className), left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),text:node.textContent?.trim().slice(0,100)}];
+      }).slice(0,20) : [];
+      return {viewport,scrollWidth,overflow,offenders};
+    });
+    assert.equal(layout.overflow,false,`No page overflow at ${width}px (${label}): ${JSON.stringify(layout)}`);
+  }
+  for(const width of [1440,400,320]){
+    await checkLayout(width,'default fonts');
     if(width!==320){
       const violations=await page.evaluate(async()=> (await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})));
       console.log('axe '+width+'px:',JSON.stringify(violations));assert.deepEqual(violations,[]);
     }
   }
+  // Exercise a different, deliberately wider fallback font in both narrow viewports.
+  const fallback = await page.addStyleTag({content:'html *{font-family:monospace !important}'});
+  for(const width of [400,320]) await checkLayout(width,'wide monospace fallback');
+  await fallback.evaluate(node=>node.remove());
   if(process.env.AXYLO_SHOWCASE_SCREENSHOT){await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:path.join(root,'desktop.png')});await page.locator('#results').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(root,'results.png')});}
   console.log('PASS performance: C100 exact source values and ratios; both GPU profiles, peer lens, memory/interaction filters, unavailable critical path, timeout, floor error, responsive layout, axe.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
