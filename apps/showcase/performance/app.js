@@ -49,6 +49,16 @@ function format(value,unit){
   return digits(value)+' '+(unit??'');
 }
 const ratioText=v=>isFiniteValue(v)?digits(v,3)+'×':'—';
+const isCost=m=>m!=='hoverActivePct'&&m!=='tracedOverheadRatio';
+function costAdvantage(d,id,lens,arm,m,r){
+  const a=read(d,id,'axylo',m,lens),b=read(d,id,arm,m,lens);
+  return isCost(m)&&isFiniteValue(r?.ratio)&&r.ratio>0&&isFiniteValue(a)&&isFiniteValue(b)&&a>0&&b>0?1/r.ratio:null;
+}
+function advantageLabel(a,m){
+  if(a===null)return 'No positive paired cost ratio';
+  if(a>=1)return ratioText(a)+' advantage';
+  return ratioText(1/a)+(m.endsWith('Ms')?' slower':' higher cost');
+}
 const intervalText=(ci,formatter)=>Array.isArray(ci)&&ci.length===2&&ci.every(isFiniteValue)?ci.map(formatter).join(' – '):'unavailable';
 function primary(id){return id==='memory-24x-line'?'jsHeapRetainedBytes':id==='leak-100x-line-3x120'?'leakSlopeBytesPerCycle':'mainThreadCpuMs';}
 let evidence;
@@ -109,6 +119,7 @@ function card(d, item){
   return c;
 }
 function renderHighlights(){
+  if(!el('highlights'))return;
   const d=evidence.datasets[gpuProfile];
   const cards=[
     {id:'multi-24x-line',metric:'mainThreadCpuMs',kicker:'01 / DASHBOARD',title:'24 charts, one dashboard',note:()=> 'Aggregate renderer main-thread work to mount 24 line charts. Not a frame or paint duration.'},
@@ -122,6 +133,7 @@ function renderHighlights(){
   el('hero-profiles').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.profile===gpuProfile)));
 }
 function renderFloor(){
+  if(!el('floor-cards'))return;
   const d=evidence.datasets['svg-floor'];
   el('floor-cards').replaceChildren(...[
     {id:'line-3x120',metric:'mainThreadCpuMs',kicker:'SINGLE / SMALL',title:'360 line observations',peers:['axylo','svg-floor'],note:()=> 'The bare control wins on a small chart; Axylo implements more responsibilities.'},
@@ -176,15 +188,20 @@ function renderDetail(d,lens,peers){
       if(c?.reason)details.append(create('span','sub',c.reason));
     }else if(ratio && isFiniteValue(ratio.ratio)){
       const incl=ratio.ci95?.[0]<=1&&ratio.ci95?.[1]>=1;
-      details.append(create('strong','',`Axylo / ${peerNames[arm]}: ${ratioText(ratio.ratio)}`),create('span','sub',`95% interval: ${intervalText(ratio.ci95,ratioText)} · ${ratio.n} blocks`));
-      if(m==='hoverActivePct')details.append(create('span','sub','Hover coverage: higher is better.'));
-      else if(incl)details.append(create('span','sub','Interval includes 1.'));
+      const a=costAdvantage(d,w,lens,arm,m,ratio);
+      if(a!==null){
+        const ci=ratio.ci95?.every(x=>isFiniteValue(x)&&x>0)?[1/ratio.ci95[1],1/ratio.ci95[0]]:null;
+        details.append(create('strong','',`Axylo vs ${peerNames[arm]}: ${advantageLabel(a,m)}`),create('span','sub',`Peer/Axylo 95% interval: ${intervalText(ci,ratioText)} · ${ratio.n} blocks`));
+      }else if(m==='hoverActivePct'){
+        details.append(create('strong','',`Axylo / ${peerNames[arm]} hover activity: ${ratioText(ratio.ratio)}`),create('span','sub','Hover coverage: higher is better.'));
+      }else details.append(create('strong','','No positive paired cost ratio'),create('span','sub','Compare the measured absolute values.'));
+      if(incl)details.append(create('span','sub','Reported interval includes 1.'));
     }else details.append(create('strong','',status),create('span','sub',c?.reason??'No paired ratio in this evidence.'));
     row.append(label,track,value,details);return row;
   });
   el('detail-bars').replaceChildren(...rows);
   const cpuNull=d.name!=='svg-floor'&&lens==='default'&&m==='mainThreadCpuMs'?read(d,w,'null',m):undefined;
-  const notes=[`Metric: ${metricNames[m]??m}. Measured values are actual arm medians; paired ratio may differ from the quotient of medians.`];
+  const notes=[`Metric: ${metricNames[m]??m}. Measured values are actual arm medians; Axylo advantage is the reciprocal of the report's paired cost ratio, not a quotient of medians.`];
   if(isFiniteValue(cpuNull))notes.push('Null-control median CPU '+format(cpuNull,'ms')+'; Axylo minus null = '+format((read(d,w,'axylo',m)??0)-cpuNull,'ms')+' (difference of medians).');
   if(m==='hoverActivePct')notes.push('For hover activity, higher values indicate more active hover; cost direction does not apply.');
   el('detail-note').textContent=notes.join(' ');
@@ -206,9 +223,12 @@ function renderTable(d,lens,peers,ids){
         const meta=create('span','table-meta',c.status==='partial'?'partial · measured':`${v.n} samples`);
         if(c.reason)meta.title=c.reason;
         const ratio=findRatio(d,id,lens,arm,met);
-        if(arm!=='axylo'&&isFiniteValue(ratio?.ratio)){
-          const cls=ratio.ratio<1?'good':ratio.ratio>1?'warn':'';
-          meta.append(create('span','table-ratio '+cls,ratioText(ratio.ratio)));
+        if(arm!=='axylo'){
+          const a=costAdvantage(d,id,lens,arm,met,ratio);
+          if(a!==null){
+            const cls=a>1?'good':a<1?'warn':'';
+            meta.append(create('span','table-ratio '+cls,advantageLabel(a,met)));
+          }
         }
         cell.append(meta);
       }else if(c?.reason)cell.title=c.reason;
@@ -231,20 +251,21 @@ function renderExplorer(){
   renderDetail(d,lens,peers);renderTable(d,lens,peers,ids);
 }
 async function start(){
-  const response=await fetch('./evidence.json');
+  const response=await fetch(new URL('./evidence.json',import.meta.url));
   if(!response.ok)throw new Error('Evidence fetch failed');
   evidence=await response.json();
   if(evidence.schema!=='axylo.performance-evidence/1')throw new Error('Evidence schema mismatch');
-  el('hero-profiles').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  el('hero-profiles')?.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
     gpuProfile=b.dataset.profile; el('profile').value=gpuProfile;renderExplorer();
   }));
   for(const id of ['profile','lens','category'])el(id).addEventListener('change',()=>renderExplorer());
   el('workload').addEventListener('change',()=>{selectedWorkload=el('workload').value;selectedMetric=primary(selectedWorkload);renderExplorer();});
   el('metric').addEventListener('change',()=>{selectedMetric=el('metric').value;renderDetail(currentDataset(),currentLens(),activePeers(currentDataset(),currentLens()));});
-  el('show-floor').addEventListener('click',()=>selectWorkload('line-3x120','mainThreadCpuMs','svg-floor'));
+  el('show-floor')?.addEventListener('click',()=>selectWorkload('line-3x120','mainThreadCpuMs','svg-floor'));
   renderExplorer();renderFloor();
 }
 start().catch(error=>{
   console.error(error);
-  el('highlights').append(create('p','status','Could not load interactive benchmark summaries. The complete historical reports remain linked below.'));
+  const container=el('highlights')??el('detail-bars');
+  container?.append(create('p','status','Could not load interactive benchmark summaries. The complete historical reports remain linked below.'));
 });

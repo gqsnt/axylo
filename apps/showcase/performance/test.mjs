@@ -17,7 +17,7 @@ assert.equal(desktop.cases['line-3x120|axylo|default'].metrics.criticalPathMs.st
 assert.equal(data.datasets['svg-floor'].cases['heatmap-24x7|svg-floor|default'].status,'error');
 const server=createServer(async(req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;
-  let file=pathname==='/axylo/icon.svg'?path.join(here,'..','icon.svg'):pathname.startsWith('/axylo/performance/')?path.join(root,pathname.slice('/axylo/performance/'.length)||'index.html'):'';
+  let file=pathname==='/axylo/icon.svg'?path.join(here,'..','icon.svg'):pathname.startsWith('/axylo/performance/')?path.join(root,(pathname.slice('/axylo/performance/'.length)+(pathname.endsWith('/')?'index.html':''))||'index.html'):'';
   if(!file){res.writeHead(404).end();return;}
   try{const content=await fs.readFile(file);const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.md':'text/plain'};res.writeHead(200,{'Content-Type':mime[path.extname(file)]??'application/octet-stream'}).end(content);}
   catch{res.writeHead(404).end();}
@@ -28,14 +28,35 @@ try{
   browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
   const page=await browser.newPage({viewport:{width:1440,height:940}});
   const failures=[];page.on('pageerror',error=>failures.push(error.message));page.on('response',response=>{if(response.status()>=400)failures.push(response.url());});
-  await page.goto('http://127.0.0.1:'+server.address().port+'/axylo/performance/');
-  await page.locator('#highlights .metric-card').first().waitFor();
-  assert.equal(await page.locator('#highlights .metric-card').count(),6);
-  assert.match(await page.locator('#highlights .metric-card').first().innerText(),/4.29 ms/);
+  const base='http://127.0.0.1:'+server.address().port+'/axylo/performance/';
+  const requested=[];page.on('request',req=>requested.push(req.url()));
+  await page.goto(base);
+  assert.match(await page.locator('h1').innerText(),/Specialist speed/);
+  assert.equal(await page.locator('.static-workloads tr[data-workload]').count(),30);
+  assert.equal(await page.locator('select').count(),0,'Primary page is static, no filter UI');
+  assert.equal(requested.some(url=>url.endsWith('evidence.json')),false,'Primary page does not load raw evidence');
+  assert.match(await page.locator('.editorial-feature').first().innerText(),/4.29 ms/);
+  assert.match(await page.locator('[data-workload="multi-24x-line"]').innerText(),/7.4×/);
+  assert.match(await page.locator('[data-workload="stream-w600"]').innerText(),/1.6× slower/);
+  await page.addScriptTag({path:require.resolve('axe-core')});
+  for(const width of [1440,400,320]){
+    await checkLayout(width,'static overview');
+    if(width!==320){
+      const violations=await page.evaluate(async()=> (await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})));
+      console.log('overview axe '+width+'px:',JSON.stringify(violations));assert.deepEqual(violations,[]);
+    }
+  }
+  const staticFallback=await page.addStyleTag({content:'html *{font-family:monospace !important}'});
+  for(const width of [400,320])await checkLayout(width,'static overview, monospace');
+  await staticFallback.evaluate(node=>node.remove());
+  if(process.env.AXYLO_SHOWCASE_SCREENSHOT){await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:path.join(root,'desktop.png')});await page.locator('#workloads').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(root,'matrix.png')});}
+  await page.setViewportSize({width:1440,height:940});
+  await page.goto(base+'explorer/');
+  await page.locator('#workload-table tbody tr').first().waitFor();
   assert.equal(await page.locator('#workload-table tbody tr').count(),30);
-  await page.locator('#hero-profiles [data-profile=retina-gpu]').click();
+  await page.locator('#profile').selectOption('retina-gpu');
   assert.equal(await page.locator('#profile').inputValue(),'retina-gpu');
-  assert.match(await page.locator('#highlights .metric-card').first().innerText(),/4.25 ms/);
+  assert.match(await page.locator('#detail-bars').innerText(),/4.25 ms/);
   await page.locator('#profile').selectOption('desktop-gpu');
   await page.locator('#lens').selectOption('match-uplot');
   assert.equal(await page.locator('#workload-table tbody tr').count(),10);
@@ -93,6 +114,6 @@ try{
   const fallback = await page.addStyleTag({content:'html *{font-family:monospace !important}'});
   for(const width of [400,320]) await checkLayout(width,'wide monospace fallback');
   await fallback.evaluate(node=>node.remove());
-  if(process.env.AXYLO_SHOWCASE_SCREENSHOT){await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:path.join(root,'desktop.png')});await page.locator('#results').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(root,'results.png')});}
-  console.log('PASS performance: C100 exact source values and ratios; both GPU profiles, peer lens, memory/interaction filters, unavailable critical path, timeout, floor error, responsive layout, axe.');
+
+  console.log('PASS editorial overview: 30 static rows, no evidence fetch or select widgets, positive paired advantages; optional inspector covers both GPU profiles, lenses/metrics, unavailable critical path, timeout and floor error; responsive layout & axe.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

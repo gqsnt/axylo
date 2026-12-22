@@ -18,3 +18,5 @@
   .evidence-notice>*,.artifact-links>*,.footer>*{min-width:0;max-width:100%}
   .context-grid{gap:9px}
 }
+
+.explorer-preface{padding-block:20px}

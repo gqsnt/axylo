@@ -357,7 +357,7 @@ describe('Vite, production build', () => {
       name: 'axylo-consumer',
       enforce: 'pre',
       async resolveId(source, importer, options) {
-        if (source === entry || source === bare) return source;
+        if (path.normalize(source) === entry || path.normalize(source) === bare) return source;
         if (source !== 'axylo' && !source.startsWith('axylo/')) return null;
         const r = await this.resolve(source, importer, { ...options, skipSelf: true });
         if (!r || r.external) throw new Error(`${source} did not resolve to a bundled file`);
@@ -365,8 +365,8 @@ describe('Vite, production build', () => {
         return r;
       },
       load(id) {
-        if (id === entry) return code;
-        if (id === bare) return "import 'axylo/features/external-css';";
+        if (path.normalize(id) === entry) return code;
+        if (path.normalize(id) === bare) return "import 'axylo/features/external-css';";
         return null;
       },
     };
@@ -392,14 +392,14 @@ describe('Vite, production build', () => {
     }
     const outputs = (Array.isArray(result) ? result : [result as Rollup.RollupOutput]).flatMap(r => r.output);
     for (const [specifier, target] of [['axylo', file('index')], ['axylo/spatial', file('spatial')], ['axylo/hierarchy', file('hierarchy')], ['axylo/axylo.css', path.join(pkg, 'dist/axylo.css')], ['axylo/features/external-css', file('features/external-css')]] as const) {
-      const ids = [...new Set(resolved.filter(r => r.source === specifier).map(r => r.id))];
-      expect(ids, specifier).toEqual([target]);
+      const ids = [...new Set(resolved.filter(r => r.source === specifier).map(r => path.normalize(r.id)))];
+      expect(ids, specifier).toEqual([path.normalize(target)]);
       expectPacked(ids[0]!, specifier);
     }
     const chunks = outputs.filter((o): o is Rollup.OutputChunk => o.type === 'chunk');
-    expect(Buffer.byteLength(chunks.find(c => c.facadeModuleId === bare)!.code)).toBe(0);
+    expect(Buffer.byteLength(chunks.find(c => c.facadeModuleId != null && path.normalize(c.facadeModuleId) === bare)!.code)).toBe(0);
     // Module ids that name files (bundler runtimes are virtual ids, not paths): the entry and packed files only.
-    const modules = chunks.flatMap(c => c.moduleIds).map(id => id.replace(/\?.*$/, '')).filter(id => id !== entry && id !== bare && path.isAbsolute(id));
+    const modules = chunks.flatMap(c => c.moduleIds).map(id => path.normalize(id.replace(/\?.*$/, ''))).filter(id => id !== entry && id !== bare && path.isAbsolute(id));
     expect(modules.length, 'bundled packed modules').toBeGreaterThan(0);
     for (const id of modules) expectPacked(id, 'module');
     expect(modules.filter(id => packedFlavour(id, true))).toEqual([]);

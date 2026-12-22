@@ -1,6 +1,7 @@
 import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
 import { getInstanceByDom } from 'echarts/core';
 import { libraryVersions } from '../build.mjs';
 import { checkView } from '../src/admission.js';
@@ -199,16 +200,38 @@ test('stream acknowledges each paint and retains the rolling window', async t =>
   assertAdmitted(handle, fix);
 });
 
+// The Canvas painter can schedule its own incremental paint continuation independently of ECharts' finished
+// event. A direct ZRender refresh does not update the adapter's readiness promise. Wait for the real paint
+// cursors before reading back geometry or disposing the painter, rather than a fixed sleep or changing sampling.
+async function waitForCanvasPaint(chart) {
+  const painter = chart.getZr().painter;
+  const deadline = Date.now() + 5000;
+  while (true) {
+    let pending = false;
+    painter.eachBuiltinLayer(layer => {
+      for (const key of layer.__cursorStack ?? []) {
+        const cursor = layer.__cursors.get(key);
+        if (cursor && cursor.drawIdx < cursor.endIdx) pending = true;
+      }
+    });
+    if (!pending) return;
+    assert.ok(Date.now() < deadline, 'ECharts canvas paint did not finish');
+    await delay(16);
+  }
+}
+
 test('scatter admission uses transformed centers of actually painted circle symbols', { timeout: 10000 }, async t => {
   const fix = scatterFixture({ points: 5000 });
   const { chart, handle } = mount(t, fix, { kind: 'scatter' });
   await handle.ready;
+  await waitForCanvasPaint(chart);
   assert.equal(handle.describe().drawnPoints, undefined);
   assertAdmitted(handle, fix);
   const data = chart.getModel().getSeriesByIndex(0).getData();
   const path = data.getItemGraphicEl(0).getSymbolPath();
   path.ignore = true;
   chart.getZr().refreshImmediately();
+  await waitForCanvasPaint(chart);
   const result = admission(handle, fix);
   assert.equal(result.admitted, false);
   assert.match(result.reasons.join('\n'), /point markers drawn/);

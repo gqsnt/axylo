@@ -47,7 +47,11 @@ describe.each(NAMES)('%s', name => {
     for (const file of files) {
       const r = await build({
         entryPoints: [installed(name, file)], bundle: true, write: false, metafile: true, logLevel: 'silent', format: 'esm',
-        plugins: [{ name: 'externals', setup(b) { b.onResolve({ filter: /^[^./]/ }, a => ({ path: a.path, external: true })); } }],
+        plugins: [{ name: 'externals', setup(b) {
+          b.onResolve({ filter: /^[^./]/ }, a =>
+            a.kind === 'entry-point' || path.isAbsolute(a.path)
+              ? undefined : { path: a.path, external: true });
+        } }],
       });
       const imports = Object.values(r.metafile.inputs).flatMap(i => i.imports.filter(x => x.external).map(x => x.path));
       const roots = [...new Set(imports.map(s => s.startsWith('@') ? s.split('/').slice(0, 2).join('/') : s.split('/')[0]!))].sort();

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Axylo performance evidence: everyday charts, dense data, multi-chart dashboards and memory, compared with uPlot, Chart.js and ECharts.">
+  <title>Performance — Axylo</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./base.css">
+  <link rel="stylesheet" href="./performance.css">
+  <link rel="stylesheet" href="./editorial.css">
+  <link rel="stylesheet" href="./data-bars.css">
+  <script type="module" src="./theme.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header wrap">
+    <a class="brand" href="../"><img src="../icon.svg" width="32" height="32" alt="">axylo<span> / performance</span></a>
+    <nav aria-label="Main navigation"><a href="../#experiences">Experiences</a><a href="#workloads">Workloads</a><a href="../benchmarks/">Bundle sizes</a><a href="https://github.com/gqsnt/axylo">GitHub ↗</a></nav>
+    <button id="theme" class="theme" type="button" aria-label="Switch to dark theme" aria-pressed="false">◐</button>
+  </header>
+  <main id="main">
+    <section class="wrap perf-hero editorial-hero" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow"><span class="dot"></span> MEASURED PERFORMANCE · C100</p>
+        <h1 id="headline">Specialist speed.<br><em>General-purpose charts.</em></h1>
+        <p class="lede">Axylo brings a broad chart catalog and thoughtful interaction defaults to applications that start simple and grow. The goal is to stay competitive with dedicated plotting libraries, even when a page becomes a dashboard.</p>
+        <div class="actions"><a class="primary" href="#workloads">Compare workloads ↓</a><a class="secondary" href="./explorer/">Explore the raw measurements ↗</a></div>
+        <div class="editorial-provenance"><strong>Benchmark checkpoint, 6 Dec 2026</strong><span>Desktop GPU · DPR 1 · Default recipe, motion disabled · <a href="https://github.com/gqsnt/axylo/commit/cd1532469e4e08adddb9d4db259ac517e77be40c"><code>cd15324</code> ↗</a></span></div>
+      </div>
+      <figure class="panel editorial-feature">
+        <p class="source">01 / DASHBOARD · 24 LINE CHARTS</p>
+        <figcaption><h2>Axylo keeps the page light.</h2><p class="muted">Main-thread CPU to mount the entire dashboard</p></figcaption>
+        {{DASHBOARD}}
+        <p class="hero-advantage">{{DASHBOARD_ADVANTAGE}}</p>
+        <p class="footnote">Observed arm medians and paired CPU advantage. CPU time is not wall-clock first paint.</p>
+      </figure>
+    </section>
+    <section class="wrap editorial-architecture">
+      <div><p class="eyebrow">WHY AT SCALE?</p><h2>One shared service layer, not 24 independent ones.</h2></div>
+      <p>Charts share document-level size observation, cached theme reads and a scheduler that batches reads before writes. The final subscriber disconnects the observer. That design removes duplicated infrastructure and helps explain <em>why</em> scaling is a first-class concern, although this benchmark does not isolate its causal contribution. <a href="https://github.com/gqsnt/axylo/blob/cd1532469e4e08adddb9d4db259ac517e77be40c/packages/axylo/src/shell/services.ts">Read the implementation ↗</a></p>
+    </section>
+    <section class="section shaded" aria-labelledby="everyday"><div class="wrap">
+      <div class="section-intro"><p class="eyebrow">02 / ACROSS THE APPLICATION</p><h2 id="everyday">A little chart. A lot of charts.</h2><p>Competitive CPU work is useful on its own. Lower retained memory becomes especially valuable when many charts remain mounted.</p></div>
+      <div class="editorial-grid">
+        <figure class="panel editorial-feature"><p class="source">SINGLE CHART · 3 × 120 LINE</p><figcaption><h3>Ordinary charts stay competitive.</h3><p class="muted">Main-thread CPU to mount</p></figcaption>{{FIRST_CHART}}<p class="highlight-note">{{FIRST_ADVANTAGE}}</p></figure>
+        <figure class="panel editorial-feature"><p class="source">24-CHART DASHBOARD · RETAINED JS HEAP</p><figcaption><h3>It scales in memory, too.</h3><p class="muted">Mounted-minus-fixture JS heap, after GC</p></figcaption>{{HEAP}}<p class="highlight-note">{{HEAP_ADVANTAGE}}</p></figure>
+        <figure class="panel editorial-feature"><p class="source">24-CHART DASHBOARD · RENDERER PSS</p><figcaption><h3>More than JavaScript heap.</h3><p class="muted">Renderer proportional set size (PSS)</p></figcaption>{{PSS}}<p class="highlight-note">{{PSS_ADVANTAGE}}</p></figure>
+      </div>
+      <p class="footnote">C100 default recipe, desktop GPU DPR 1. Bars are linear within each card. JS heap, renderer PSS and GPU memory are distinct measurements.</p>
+    </div></section>
+    <section class="section wrap" aria-labelledby="tradeoffs">
+      <div class="section-intro"><p class="eyebrow">03 / DENSE DATA AND INTERACTION</p><h2 id="tradeoffs">Good performance isn't one number.</h2><p>A chart can consume less CPU without getting a completed frame to the screen earlier. Live updates also stress different parts of a renderer.</p></div>
+      <div class="editorial-grid two">
+        <figure class="panel editorial-feature"><p class="source">1 MILLION POINTS · LINE</p><figcaption><h3>Dense data: CPU vs wall</h3></figcaption>
+          <div class="small-compare"><p class="source">MAIN-THREAD CPU</p>{{DENSE_CPU}}</div>
+          <div class="small-compare"><p class="source">FIRST-VISIBLE WALL CHECKPOINT</p>{{DENSE_WALL}}</div>
+          <p class="highlight-note">{{DENSE_NOTE}}</p><p class="footnote">uPlot is shown here as the specialist reference. All four libraries' CPU and wall results are available in the evidence explorer.</p>
+        </figure>
+        <figure class="panel editorial-feature"><p class="source">600-POINT WINDOW · 300 UPDATES</p><figcaption><h3>Streaming: an honest trade-off.</h3><p class="muted">Main-thread CPU across the operation sequence</p></figcaption>{{STREAM}}
+          <p class="highlight-note">{{STREAM_NOTE}}</p><p class="footnote">The results are aggregate CPU across 300 updates, not per-update latency or a claim about dropped frames.</p>
+        </figure>
+      </div>
+    </section>
+    <section class="section shaded" id="workloads"><div class="wrap">
+      <div class="section-intro"><p class="eyebrow">04 / THE WHOLE C100 SUITE</p><h2>Workloads at a glance.</h2><p>All 30 workloads, with Axylo as the baseline and its advantage against each peer. A higher multiple means lower measured cost for Axylo; a higher-cost result explicitly says <strong>slower</strong> or <strong>more</strong> instead.</p></div>
+      <div class="panel editorial-matrix"><div class="matrix-top"><div><h3>Desktop GPU · DPR 1</h3><p class="footnote">Default recipe · 7 runs, 3 traces · all animation disabled</p></div><a class="secondary matrix-link" href="./explorer/">Detailed comparisons ↗</a></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="All 30 benchmark workloads and Axylo cost advantages">
+          {{MATRIX}}
+        </div>
+        <p class="footnote">Advantage = peer cost ÷ Axylo cost, the reciprocal of the report's paired-block median ratio. Peer median costs are printed underneath each advantage. The reciprocal is not necessarily the quotient of displayed medians. Asterisk (*) means the reported 95% paired interval includes 1.</p>
+        <p class="footnote">† Large ratios for dense lines and the exact hover workloads are fixture-specific. ECharts recorded 0% hover activity in both default hover workloads, so lower CPU alone would not demonstrate equivalent interaction. Speed rows are partial because critical-path timing was not recovered; recorded CPU is available. Timeout and out-of-scope cases are not ranked.</p>
+      </div>
+      <div class="matrix-footer"><div><h3>See every metric, not just the headline.</h3><p class="muted">Retina DPR 2, the five comparison lenses, first-visible and settled wall checkpoints, CPU breakdown, DOM nodes, heap and PSS.</p></div><a class="primary" href="./explorer/">Open evidence explorer ↗</a></div>
+    </div></section>
+    <section class="section wrap" aria-labelledby="controls">
+      <div class="section-intro"><p class="eyebrow">05 / OTHER PERSPECTIVES</p><h2 id="controls">What changes when the test changes?</h2></div>
+      <div class="editorial-grid two">
+        <figure class="panel editorial-feature"><p class="source">RETINA GPU · DPR 2</p><figcaption><h3>24 line charts on a higher-density display.</h3><p class="muted">Main-thread CPU to mount</p></figcaption>{{RETINA}}<p class="highlight-note">{{RETINA_ADVANTAGE}}</p></figure>
+        <figure class="panel editorial-feature"><p class="source">BARE SVG · DESKTOP DPR 1</p><figcaption><h3>How close to drawing the marks directly?</h3><p class="muted">Main-thread CPU · 100k-point line</p></figcaption>{{FLOOR}}<p class="highlight-note">{{FLOOR_NOTE}}</p><p class="footnote">The bare SVG control does not provide equivalent chart-library functionality; its small-line case is much cheaper. The heatmap control failed the visual oracle. See all 13 control cases in the explorer.</p></figure>
+      </div>
+    </section>
+    <section class="section shaded" id="history"><div class="wrap">
+      <div class="section-intro"><p class="eyebrow">06 / EARLIER CERTIFICATION</p><h2>Different checkpoint, same direction.</h2><p>29 November 2026 · <code>vnext-k7-certified</code> / <code>2895e28</code>. This earlier suite used a different protocol and Chrome 158.0.8127.88, not the C100 reference benchmark.</p></div>
+      <div class="history-grid">
+        <article class="panel history-card"><span class="source">24-CHART DASHBOARD · SOFTWARE DPR 2</span><strong>12.97 <small>ms</small></strong><p>uPlot 41.28 ms under that certified workload.</p></article>
+        <article class="panel history-card"><span class="source">24-CHART DASHBOARD · PROCESS PSS</span><strong>9.11 <small>MiB</small></strong><p>uPlot 47.53 MiB, software DPR 2.</p></article>
+        <article class="panel history-card"><span class="source">LIFECYCLE AUDIT</span><strong>2,550 <small>cycles</small></strong><p>CDP forced-GC audit across 30 charts reported zero retained DOM nodes, listeners, observers or leaked chart objects.</p></article>
+      </div>
+      <p class="footnote"><a href="./reports/k7-certification-ledger.md">Read the complete K7 certification ledger ↗</a></p>
+    </div></section>
+    <section class="section wrap" id="methodology">
+      <div class="section-intro"><p class="eyebrow">07 / THE EVIDENCE</p><h2>How to read these numbers.</h2></div>
+      <div class="method-grid">
+        <article class="panel"><h3>One named revision.</h3><p>C100, <code>cd15324</code>, 6 December 2026. Chrome 158.0.8127.107, Linux, Intel Core i5-13600K; uPlot 1.6.32, Chart.js 4.6.1, ECharts 6.1.0. The suite's historical checkpoint is not the current release commit.</p></article>
+        <article class="panel"><h3>Separate clocks.</h3><p>Exclusive renderer thread-clock CPU, wall render-witness checkpoints, and mounted-minus-fixture memory are different metrics. The critical-path metric and some dropped-frame evidence are unavailable. Wall checkpoints are not physical presentation latency.</p></article>
+        <article class="panel"><h3>Comparable recipes, not identical engines.</h3><p>All entry and series-update animation was disabled. The default configuration of each peer can differ in capabilities, renderer, or output. The matched and crafted lenses explore this further. Timeouts and unsupported workloads are not scored.</p></article>
+      </div>
+      <div class="panel artifacts"><h3>Inspect the evidence</h3><p>Raw and compressed original artifacts, complete Markdown reports, and machine-readable summaries with SHA-256 provenance.</p><div class="artifact-links"><a href="./explorer/">Interactive evidence explorer ↗</a><a href="./reports/desktop-gpu.md">Desktop report ↗</a><a href="./reports/retina-gpu.md">Retina report ↗</a><a href="./reports/svg-floor.md">SVG-floor report ↗</a><a href="./evidence.json">Compact evidence JSON ↗</a><a href="https://github.com/gqsnt/axylo/releases/tag/evidence/c100-bench-v3">Original full artifacts ↗</a></div></div>
+    </section>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="../">axylo<span> / charts</span></a><p>Historical C100 benchmark evidence · 6 December 2026.</p><a href="../benchmarks/">Bundle sizes ↗</a><a href="../">Home ↗</a></footer>
+</body>
+</html>
