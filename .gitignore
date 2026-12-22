@@ -18,3 +18,9 @@ acceptance/results/
 apps/docs/.cache/
 apps/docs/.scratch/
 .prism-cache/
+
+# Raw benchmark sessions are local artifacts; historical evidence is in the archive tag.
+/bench/history/*.json
+!/bench/history/20261118T022851Z-page-3x120-x24-aa-axylo-canvas-567b.json
+!/bench/history/20261118T022921Z-page-3x120-x24-aa-axylo-svg-ef71.json
+!/bench/history/20261118T023718Z-page-3x120-x24-axylo-canvas-vs-axylo-svg-41e7.json

@@ -1,10 +1,32 @@
 # Axylo
 
-Axylo is a TypeScript charting library for browser applications. It draws in SVG and has zero runtime dependencies. The root entry supplies interactive charts. Individual chart and feature imports let a bundler include just the code a view uses.
+**Good charts. Room to grow.**
+
+Axylo is an SVG-first, zero-runtime-dependency TypeScript charting library. Start with thoughtful interactive defaults, then compose only the charts and features your application needs.
+
+[**Explore the live experiences**](https://gqsnt.github.io/axylo/) · [Documentation](https://gqsnt.github.io/axylo/docs/) · [Chart gallery](https://gqsnt.github.io/axylo/gallery/) · [Bundle evidence](https://gqsnt.github.io/axylo/benchmarks/)
+
+| Experience | What it shows |
+|---|---|
+| **One** | A real default chart with keyboard readings and a data table, with a small API surface. |
+| **Pulse** | A dashboard that scales from 4 to 100 independent chart instances. |
+| **Observatory** | Dense historical data, streaming and linked interaction. |
+| **Evolution** | An application growing through independently measured feature combinations. |
+
+The examples run Axylo itself, using synthetic data. They are interactive demonstrations, not comparative performance claims.
+
+## Why Axylo?
+
+- **Thoughtful defaults.** Responsive SVG charts, named figures, tooltips, keyboard interaction, and on-demand tables. [Accessibility and evidence](apps/docs/pages/accessibility.md).
+- **Pay for what you use.** Convenient root imports, lean chart entries, explicit feature composition, and tree-shakable production bundles.
+- **Designed to grow.** Streaming, synchronization, export, server rendering and framework adapters live alongside everyday chart types.
+- **Evidence over slogans.** Bundle receipts and comparative benchmark methodology are reproducible; historical measurements are not claims about the current revision.
+
+> **Source preview:** the workspace currently uses version `0.0.0`. The public site is a preview, not a published stable npm release.
 
 ## Quickstart
 
-In this workspace, run `npm run build` first. In a TypeScript application that resolves the built `axylo` package, copy `node_modules/axylo/dist/style.css` to `/assets/axylo.css` on the same origin. Add this markup before your bundled module runs. Set the host height in your application stylesheet, for example `#chart { height: 280px; }`.
+Clone this repository and run `npm ci && npm run build` with Node.js 24. In a TypeScript application that resolves the built `axylo` package, copy `node_modules/axylo/dist/style.css` to `/assets/axylo.css` on the same origin. Add this markup before your bundled module runs. Set the host height in your application stylesheet, for example `#chart { height: 280px; }`.
 
 ```html
 <link rel="stylesheet" href="/assets/axylo.css">
@@ -73,13 +95,13 @@ The external CSS factories use the host's stylesheet and support a strict `style
 
 ## Smaller entries, dense data and server rendering
 
-- **Smallest line.** `axylo/charts/line-base` is an experimental line with axes, summary, keyboard readings and table, and no feature system. With `axylo/base.css` it totals 8.2 KB at gzip -9. [Line guide](apps/docs/pages/line.md)
+- **Smallest line.** `axylo/charts/line-base` is an experimental line with axes, summary, keyboard readings and table, and no feature system. See the [current bundle evidence](https://gqsnt.github.io/axylo/benchmarks/) for its size. [Line guide](apps/docs/pages/line.md)
 - **Editorial defaults.** The root `line` adds compact ticks, calendar time, end-of-line labels, size buckets and a title, subtitle and source frame. The lean entries leave them out. [Line guide](apps/docs/pages/line.md)
 - **Dense scatter.** `pixelCull: true` merges the covered interiors of a dense cloud, still in SVG. [Scatter guide](apps/docs/pages/scatter.md)
 - **Motion policy.** `animate()` supplies chart-specific motion, including keyed bubble and hierarchy updates, lollipop stems, funnel stages, and bullet measures. [Updating guide](apps/docs/pages/updating.md)
 - **Server adoption.** `hydrate` from `@axylo/ssr/client` adopts a matching server figure without replacing its nodes. [Getting started](apps/docs/pages/getting-started.md)
 - **Export.** `axylo/export` provides `toSvgString`, `exportSvg`, `exportPng` and `toCsv`. Standalone SVG carries resolved paint and scoped fragment IDs, and a dark chart gets a backdrop unless `background` says otherwise. [Package guide](packages/axylo/README.md#export)
-- **No import-time work.** A bare import of `axylo`, any of its entries, `@axylo/ssr` or `@axylo/web-components` bundles to 0 B. The packed tests hold the `axylo` entries to that with pure annotations ignored as well. [Size caps](scripts/size-caps.json)
+- **No import-time work.** Packed tests verify that unused imports disappear from production bundles, including with pure annotations ignored. [Size caps](scripts/size-caps.json)
 
 ## Catalog
 
@@ -98,5 +120,24 @@ The external CSS factories use the host's stylesheet and support a strict `style
 | `axylo` | Browser charts, chart drivers and the shell. Use `axylo/charts/*` and `axylo/features/*` for composition. Separate entries include `axylo/stats`, `axylo/sync` and `axylo/export`. |
 | `@axylo/ssr` | Server-side chart and table rendering. Client hydration lives in `@axylo/ssr/client` and adopts a matching server figure in place. |
 | `@axylo/web-components` | Register the `<axylo-chart>` custom element in a browser application. |
+| `@axylo/react`, `@axylo/vue`, `@axylo/preact`, `@axylo/solid`, `@axylo/svelte` | Framework-specific chart adapters; preview packages. |
+| `@axylo/framework-core` | Shared adapter lifecycle support. |
 
 [Getting started](apps/docs/pages/getting-started.md) · [Working examples](apps/docs/examples/) · [Public exports](packages/axylo/package.json) · [Bench v3 methodology](bench/ref/spec/v3/manifest.mjs) · [Release status](STATUS.md)
+
+## Develop and verify
+
+```sh
+npm ci
+npm run build
+npm run typecheck
+npm test
+npm run test:dist
+npm run size
+npm run docs:build
+node apps/gallery/build.mjs
+node apps/showcase/build.mjs
+node scripts/assemble-pages.mjs
+```
+
+See [maintainer notes](docs/maintainers.md) for the public site, release checks, and historical research. Licensed under [MIT](LICENSE).

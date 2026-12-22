@@ -248,7 +248,8 @@ describe('webpack 5 with css-loader and mini-css-extract-plugin', () => {
       output: { path: path.join(dir, 'out'), filename: '[name].js', clean: true },
       // The fixture's node_modules only: an absolute modules directory is searched alone, with no walk up
       // into the repository's node_modules (where `axylo` is the workspace package).
-      resolve: { modules: [path.join(root, 'node_modules')], symlinks: true },
+      // Also disable inherited workspace TypeScript paths: webpack otherwise resolves declarations, not the pack.
+      resolve: { modules: [path.join(root, 'node_modules')], symlinks: true, tsconfig: false },
       module: { rules: [{ test: /\.css$/, use: [MiniCssExtractPlugin.loader, cssLoader] }] },
       plugins: [new MiniCssExtractPlugin({ filename: '[name].css' }), new Recorder(resolved)],
       // The sideEffects test also checks the minified byte count, after webpack strips its own wrapper.

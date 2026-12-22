@@ -58,7 +58,7 @@ The sweep records name five metrics per case. Read from the field names (the pro
 | `scatter-200k` (bounded probe) | Software | 55.30 ms | 194.10 / 200.40 ms | 87.16 ms | 12 | 91 | 4 | 8,535,101 | AX133 | 0 | 2.07–2.61 |
 | | GPU | 55.05 ms | 195.15 / 199.50 ms | 33.52 ms | 12 | 91 | 4 | 8,535,101 | AX133 | 0 | 1.51–1.55 |
 
-Records: software [`20261128T092608Z-n11-density-sweep`](../../bench/history/20261128T092608Z-n11-density-sweep.json), GPU [`20261128T092751Z-n11-density-sweep-gpu`](../../bench/history/20261128T092751Z-n11-density-sweep-gpu.json).
+Records: software [`20261128T092608Z-n11-density-sweep`](https://github.com/gqsnt/axylo/blob/archive/pre-public-cleanup-2026-12-22/bench/history/20261128T092608Z-n11-density-sweep.json), GPU [`20261128T092751Z-n11-density-sweep-gpu`](https://github.com/gqsnt/axylo/blob/archive/pre-public-cleanup-2026-12-22/bench/history/20261128T092751Z-n11-density-sweep-gpu.json).
 
 Readings:
 
@@ -72,14 +72,14 @@ Readings:
 
 | Workload | Metric | Median (A / A) | Record | Load |
 |---|---|---|---|---|
-| `cartesian-100k`: dual-axis 100,000-point line plus 100,000 un-decimated bars, 20 pairs | Task time, create to settle | 407.44 / 411.14 ms | [`20261128T091225Z-first-cartesian-1x100000-aa-axylo-cartesian-5631`](../../bench/history/20261128T091225Z-first-cartesian-1x100000-aa-axylo-cartesian-5631.json) | 1.14–1.56 |
+| `cartesian-100k`: dual-axis 100,000-point line plus 100,000 un-decimated bars, 20 pairs | Task time, create to settle | 407.44 / 411.14 ms | [`20261128T091225Z-first-cartesian-1x100000-aa-axylo-cartesian-5631`](https://github.com/gqsnt/axylo/blob/archive/pre-public-cleanup-2026-12-22/bench/history/20261128T091225Z-first-cartesian-1x100000-aa-axylo-cartesian-5631.json) | 1.14–1.56 |
 | | Script time | 169.10 / 169.53 ms | | |
 | | Layout and style time | 131.44 / 131.48 ms | | |
 | | Ready (adapter signal) / ready frame | 171.05 / 171.35 ms; 355.90 / 357.15 ms | | |
 | | Elements inside the chart container (`domNodes`) | 100,121 / 100,121 | | |
 | | `<svg>` elements inside the chart root (`canvasBacking.svgElements`) | 4 in all 40 runs | | |
 | | `<path>` elements inside those `<svg>` elements (`canvasBacking.svgPaths`) | 8 in all 40 runs | | |
-| `cartesian-1M zoom`: bounded probe, 6 pairs | Task time per zoom step | 600.44 / 600.57 ms | [`20261128T091401Z-zoom-cartesian-1x1000000-aa-axylo-cartesian-862b`](../../bench/history/20261128T091401Z-zoom-cartesian-1x1000000-aa-axylo-cartesian-862b.json) | 2.27–3.74 |
+| `cartesian-1M zoom`: bounded probe, 6 pairs | Task time per zoom step | 600.44 / 600.57 ms | [`20261128T091401Z-zoom-cartesian-1x1000000-aa-axylo-cartesian-862b`](https://github.com/gqsnt/axylo/blob/archive/pre-public-cleanup-2026-12-22/bench/history/20261128T091401Z-zoom-cartesian-1x1000000-aa-axylo-cartesian-862b.json) | 2.27–3.74 |
 | | Step to frame, p95 | 859.60 / 853.56 ms | | |
 | | Frame interval p95 | 1,975.00 / 1,966.55 ms | | |
 

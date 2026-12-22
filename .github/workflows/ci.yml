@@ -1,6 +1,3 @@
-# Not yet run: the repository has no remote. Written against the commands that
-# pass locally on Linux with system Chrome; Windows and macOS results are
-# unknown until this runs there.
 name: ci
 
 on:
@@ -25,10 +22,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            bench/package-lock.json
       - run: npm ci
-      - run: npm run typecheck
-      # Build first: the React adapter's distribution test needs the core's declarations.
+      - run: npm --prefix bench ci
+      # A clean checkout needs the generated declarations before adapter checks.
       - run: npm run build
+      - run: npm run typecheck
       - run: npm test
       # The browser tests launch the runner's installed Chrome
       # (playwright-core, channel "chrome"); no browser download.

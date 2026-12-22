@@ -72,12 +72,13 @@ console.log(JSON.stringify(out));`;
     const entry = ours.map(p => `export * as m${ours.indexOf(p)} from ${JSON.stringify(p)};`).join('\n');
     const ok = await build({
       stdin: { contents: entry, resolveDir: dir }, absWorkingDir: dir, bundle: true, write: false, metafile: true, logLevel: 'silent',
-      format: 'esm', plugins: [fixtureGuard([dir])],
+      // Consumer builds must not inherit TypeScript paths from the workspace.
+      format: 'esm', tsconfigRaw: {}, plugins: [fixtureGuard([dir])],
     });
     expect(Object.keys(ok.metafile.inputs).map(p => path.resolve(dir, p)).filter(p => !inside(dir, p) && p !== path.resolve(dir, '<stdin>'))).toEqual([]);
     const failed = await build({
       stdin: { contents: `import ${JSON.stringify(UNDECLARED[name])};`, resolveDir: dir }, absWorkingDir: dir, bundle: true, write: false,
-      logLevel: 'silent', plugins: [fixtureGuard([dir])],
+      logLevel: 'silent', tsconfigRaw: {}, plugins: [fixtureGuard([dir])],
     }).then(() => null, (e: { errors: { text: string }[] }) => e.errors.map(x => x.text).join('\n'));
     expect(failed).toMatch(/\[fixture guard\]/);
   });
