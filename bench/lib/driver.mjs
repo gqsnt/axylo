@@ -48,8 +48,10 @@ export function startServer(slots) {
 /** Flags that let headless Chrome rasterize on this machine's GPU (owner, 2026-11-18). Headed uses the desktop's. */
 export const GPU_FLAGS = ['--enable-gpu', '--use-angle=gl', '--ignore-gpu-blocklist'];
 
-export async function launchBrowser({ headed = false, gpu = false } = {}) {
-  const args = gpu ? (headed ? ['--ignore-gpu-blocklist'] : GPU_FLAGS) : [];
+export async function launchBrowser({ headed = false, gpu = false, software = false } = {}) {
+  if (gpu && software) throw new Error('Cannot request GPU and forced software rendering together');
+  // Forced software is a negative-control browser; ordinary benchmark launch flags are unchanged.
+  const args = software ? ['--disable-gpu', '--disable-gpu-rasterization'] : gpu ? (headed ? ['--ignore-gpu-blocklist'] : GPU_FLAGS) : [];
   // A headed browser needs the desktop session; DISPLAY :0 unless the caller has one.
   const env = headed ? { ...process.env, DISPLAY: process.env.DISPLAY ?? ':0' } : undefined;
   return chromium.launch({ channel: 'chrome', headless: !headed, args, ...(env ? { env } : {}) });
@@ -98,7 +100,7 @@ export function rasterLabel(info, requestedGpu) {
   const canvas2d = fs['2d_canvas'] ?? 'not reported', rasterization = fs.rasterization ?? 'not reported';
   const mode = !software && accel('2d_canvas') && accel('rasterization') ? 'gpu' : 'software';
   const refused = requestedGpu && mode !== 'gpu' ? `GPU mode requested, but the browser reports WebGL "${r}", 2D canvas "${canvas2d}", rasterization "${rasterization}": not a GPU run` : null;
-  return { mode, requested: requestedGpu ? 'gpu' : 'default (software here)', webglRenderer: r, canvas2d, rasterization, gpuCompositing: fs.gpu_compositing ?? 'not reported', refused };
+  return { mode, requested: requestedGpu ? 'gpu' : 'default (Playwright)', webglRenderer: r, canvas2d, rasterization, gpuCompositing: fs.gpu_compositing ?? 'not reported', refused };
 }
 
 const tryRead = (p, fallback) => { try { return fs.readFileSync(p, 'utf8').trim(); } catch { return fallback; } };

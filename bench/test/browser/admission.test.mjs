@@ -45,9 +45,16 @@ test('uPlot with its y range pinned away from the data is not admitted, and its 
 });
 
 test('a streaming window that is never trimmed is not admitted', async () => {
-  const r = await runOnce(browser, server, spec('uplot-no-trim', 'stream', { window: 600, samples: 300 }));
-  assert.equal(r.outcome, 'not-admitted');
-  assert.match(r.reason, /holds 900 points, fixture 600/);
+  // This is a geometry/reliability smoke test, not the 300-update performance workload.
+  // Use a short stream so slow or 30 Hz CI rendering can cover every required frame interval.
+  const params = { window: 600, samples: 60 };
+  const ok = await runOnce(browser, server, spec('uplot', 'stream', params));
+  assert.equal(ok.outcome, 'ok', ok.reason ?? ok.error);
+  assert.equal(ok.result.stream.visibleCount, params.samples);
+  const r = await runOnce(browser, server, spec('uplot-no-trim', 'stream', params));
+  assert.equal(r.outcome, 'not-admitted', r.reason ?? r.error);
+  assert.match(r.reason, /holds 660 points, fixture 600/);
+  assert.equal(r.deltas, undefined);
 });
 
 test('a stream whose draw record stops advancing is a failed run (incomplete), not a timing', async () => {
@@ -206,16 +213,28 @@ test('P4 counts a stale or wrong readout as a missed deadline (Chart.js tuned co
   assert.match(r.reason, /committed a datum other than the one under the pointer/);
 });
 
-test('GPU mode: a software browser is refused the "gpu" label; with the GPU flags this machine reports a hardware renderer', async () => {
+test('GPU mode refuses a forced software browser and classifies an actual GPU request by the observed renderer', async () => {
   const { rasterInfo, rasterLabel } = await import('../../lib/driver.mjs');
-  const sw = rasterLabel(await rasterInfo(browser), true);
-  assert.equal(sw.mode, 'software');
-  assert.match(sw.refused, /SwiftShader/);
+  // Default Chrome is not guaranteed to use SwiftShader (notably on macOS).
+  const softwareBrowser = await launchBrowser({ software: true });
+  try {
+    const info = await rasterInfo(softwareBrowser);
+    assert.equal(info.error, undefined, JSON.stringify(info));
+    const sw = rasterLabel(info, true);
+    assert.equal(sw.mode, 'software', JSON.stringify(info));
+    assert.match(sw.refused, /GPU mode requested.*not a GPU run/);
+  } finally { await softwareBrowser.close(); }
   const gpuBrowser = await launchBrowser({ gpu: true });
   try {
-    const g = rasterLabel(await rasterInfo(gpuBrowser), true);
+    const info = await rasterInfo(gpuBrowser);
+    assert.equal(info.error, undefined, JSON.stringify(info));
+    const g = rasterLabel(info, true);
     // Machine-dependent: on a machine without a usable GPU this is refused, which is the point of the label.
-    if (g.refused) return;
+    if (g.refused) {
+      assert.equal(g.mode, 'software');
+      assert.match(g.refused, /GPU mode requested.*not a GPU run/);
+      return;
+    }
     assert.equal(g.mode, 'gpu');
     assert.doesNotMatch(g.webglRenderer, /SwiftShader/);
     const r = await runOnce(gpuBrowser, server, probe('axylo-svg', 'first', { fixture: 'trend' }));

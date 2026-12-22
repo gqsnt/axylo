@@ -212,6 +212,8 @@ test('raster label: "gpu" only for a hardware WebGL renderer with accelerated 2D
   const sw = { webglRenderer: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', featureStatus: { '2d_canvas': 'unavailable_software', rasterization: 'disabled_software' } };
   assert.equal(rasterLabel(gpu, true).mode, 'gpu');
   assert.equal(rasterLabel(gpu, true).refused, null);
+  assert.equal(rasterLabel(gpu, false).mode, 'gpu', 'default launch can use hardware');
+  assert.equal(rasterLabel(gpu, false).requested, 'default (Playwright)');
   assert.equal(rasterLabel(sw, false).mode, 'software');
   assert.match(rasterLabel(sw, true).refused, /GPU mode requested, but the browser reports WebGL "ANGLE \(Google, Vulkan 1\.3\.0 \(SwiftShader/);
   // A hardware renderer string with software canvas is not a GPU run either.
