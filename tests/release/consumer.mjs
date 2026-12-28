@@ -87,7 +87,17 @@ function install(folder, dependencies, withPeers, solid1 = false) {
     assert.equal(installed.type, 'module');
     assert.equal(installed.license, 'MIT');
     assert.match(fs.readFileSync(path.join(dir, 'LICENSE'), 'utf8'), /Permission is hereby granted/);
-    assert.ok(fs.statSync(path.join(dir, 'README.md')).size > 0);
+    const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
+    // Registry packages are immutable: published 1.0.0 READMEs must not describe
+    // themselves as an unpublished preview or require a local tarball forever.
+    const installCommand = /^npm install (.+)$/m.exec(readme)?.[1]?.split(/\s+/);
+    assert.ok(installCommand?.includes(name + '@' + installed.version), name + ' README registry install');
+    for (const peer of Object.keys(installed.peerDependencies ?? {}).filter(peer => peer === 'axylo' || peer.startsWith('@axylo/'))) {
+      assert.ok(installCommand.includes(peer + '@' + installed.version), name + ' README matching peer ' + peer);
+    }
+    assert.match(readme, /once .*1\.0\.0 .*available/);
+    assert.match(readme, /local testing before registry availability/);
+    assert.doesNotMatch(readme, /This unpublished|Unpublished ESM|Install the candidate/);
     for (const key of ['dependencies', 'optionalDependencies', 'bundleDependencies', 'bundledDependencies'])
       assert.equal(installed[key], undefined, name + ' declares ' + key);
     for (const entry of Object.values(installed.exports)) {

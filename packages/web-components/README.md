@@ -2,7 +2,15 @@
 
 Standards-based, zero-dependency, strict-CSP Custom Element (`<axylo-chart>`) wrapper for [`axylo`](https://gqsnt.github.io/axylo/docs/).
 
-This unpublished ESM candidate requires the core peer. Install both local tarballs together with `npm install ./axylo-1.0.0.tgz ./axylo-web-components-1.0.0.tgz`. Load `axylo/style.css` on the client.
+## Install
+
+This ESM package requires the core peer. For registry installation, once both 1.0.0 versions are available:
+
+```sh
+npm install axylo@1.0.0 @axylo/web-components@1.0.0
+```
+
+For local testing before registry availability, use the matching tarballs: `npm install ./axylo-1.0.0.tgz ./axylo-web-components-1.0.0.tgz`. Load `axylo/style.css` on the client. If TypeScript checks side-effect imports and your bundler supplies no CSS types, add `declare module "axylo/style.css";` to an application `.d.ts` file or use a stylesheet link.
 
 ## Highlights
 

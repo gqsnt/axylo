@@ -10,4 +10,4 @@ Give the chart a meaningful `label`, name the series and include the units. Add 
 
 ## Conformance
 
-WCAG 2.2 AA is the accessibility target. The generated conformance table identifies the criteria cited in the specification and which evidence the acceptance checker counts for this revision. Assess the surrounding page and its controls as well. [Conformance evidence](conformance.md)
+WCAG 2.2 AA is the accessibility target. The generated conformance table identifies the criteria cited in the specification and the limits of the evidence. The historical checker currently counts no per-criterion evidence for this revision. Assess the surrounding page and its controls as well. [Conformance evidence](conformance.md)

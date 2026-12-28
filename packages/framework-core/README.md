@@ -1,6 +1,18 @@
 # `@axylo/framework-core`
 
-> Unpublished ESM `1.0.0` candidate. Use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages). The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
+## Install
+
+For registry installation, once all matching 1.0.0 packages are available:
+
+```sh
+npm install axylo@1.0.0 @axylo/ssr@1.0.0 @axylo/framework-core@1.0.0
+```
+
+For local testing before registry availability, use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages).
+
+Load `axylo/style.css` once on the client. If TypeScript checks side-effect imports and your bundler supplies no CSS types, add `declare module "axylo/style.css";` to an application `.d.ts` file or use a stylesheet link.
+
+The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
 
 Shared lifecycle, event, and hydration utilities for Axylo framework adapters.
 The framework supplies an `HTMLElement`, a chart driver, and the driver's

@@ -1,6 +1,18 @@
 # `@axylo/react`
 
-> Unpublished ESM `1.0.0` candidate. Use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages). The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
+## Install
+
+In a React app with React and React DOM `^19.3.1`, install from the registry once all matching 1.0.0 packages are available:
+
+```sh
+npm install axylo@1.0.0 @axylo/ssr@1.0.0 @axylo/framework-core@1.0.0 @axylo/react@1.0.0
+```
+
+For local testing before registry availability, use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages).
+
+Load `axylo/style.css` once on the client. If TypeScript checks side-effect imports and your bundler supplies no CSS types, add `declare module "axylo/style.css";` to an application `.d.ts` file or use a stylesheet link.
+
+The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
 
 React bindings for Axylo. The peer dependencies are React `^19.3.1` (React DOM `^19.3.1` in a browser app), `axylo`, and `@axylo/framework-core`. Framework core also requires `@axylo/ssr` for client hydration.
 
@@ -11,6 +23,7 @@ The root entry exports `AxyloChart`, `useAxyloChart`, `createReactChart`, prebou
 ```tsx
 import { lineDriver } from "axylo/charts/line";
 import { AxyloChart } from "@axylo/react";
+import "axylo/style.css";
 
 const options = {
   label: "Orders",
@@ -44,9 +57,9 @@ The hook returns a stable handle with `getChart()`, `resize()`, `openTable()`, `
 
 ## Tree-shakable chart wrappers
 
-`createReactChart`, `AxyloLine`, `AxyloBar`, `AxyloScatter`, and `AxyloDonut` are exported by the preview root entry. You can also bind your own driver to `AxyloChart` as in `OrdersChart` and use individual chart imports so bundlers can omit unused charts.
+The root exports `createReactChart` and ten named wrappers: `AxyloArea`, `AxyloBar`, `AxyloDonut`, `AxyloGauge`, `AxyloHistogram`, `AxyloLine`, `AxyloPie`, `AxyloRadar`, `AxyloScatter`, and `AxyloWaterfall`. You can also bind your own driver to `AxyloChart` as in `OrdersChart` and use individual chart imports so bundlers can omit unused charts.
 
-| Wrapper | Driver import |
+| Example wrapper | Driver import |
 | --- | --- |
 | `AxyloLine` | `lineDriver` from `axylo/charts/line` |
 | `AxyloBar` | `barDriver` from `axylo/charts/bar` |

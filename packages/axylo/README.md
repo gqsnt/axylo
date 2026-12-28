@@ -8,9 +8,15 @@ Keyboard navigation, a frame-1 accessible summary, a live readout, an on-demand 
 and forced-colors theming, and automatic resizing are built in. Data that cannot be drawn as given is reported
 with a coded diagnostic, never silently guessed.
 
-## Install the candidate
+## Install
 
-This unpublished `1.0.0` candidate ships ESM and TypeScript declarations. Get the tarball from the [Pages package list](https://gqsnt.github.io/axylo/benchmarks/) when available, or run `npm pack ./packages/axylo` in a built checkout. In your application directory run
+Axylo ships ESM and TypeScript declarations. For registry installation, once version 1.0.0 is available:
+
+```sh
+npm install axylo@1.0.0
+```
+
+For local testing before registry availability, get the matching tarball from the [Pages package list](https://gqsnt.github.io/axylo/benchmarks/) if present, or run `npm pack ./packages/axylo` in a built checkout, copy the file to your application and run:
 
 ```sh
 npm install ./axylo-1.0.0.tgz

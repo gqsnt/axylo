@@ -1,6 +1,18 @@
 # `@axylo/preact`
 
-> Unpublished ESM `1.0.0` candidate. Use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages). The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
+## Install
+
+In a Preact `^11.3.0` app, install from the registry once all matching 1.0.0 packages are available:
+
+```sh
+npm install axylo@1.0.0 @axylo/ssr@1.0.0 @axylo/framework-core@1.0.0 @axylo/preact@1.0.0
+```
+
+For local testing before registry availability, use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages).
+
+Load `axylo/style.css` once on the client. If TypeScript checks side-effect imports and your bundler supplies no CSS types, add `declare module "axylo/style.css";` to an application `.d.ts` file or use a stylesheet link.
+
+The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
 
 A lightweight chart wrapper for Preact `^11.3.0`. `<AxyloChart>` renders a
 single host `div` and delegates chart rendering to the Axylo driver you supply.

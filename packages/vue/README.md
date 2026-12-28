@@ -1,6 +1,18 @@
 # `@axylo/vue`
 
-> Unpublished ESM `1.0.0` candidate. Use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages). The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
+## Install
+
+In a Vue `^3.5.48` app, install from the registry once all matching 1.0.0 packages are available:
+
+```sh
+npm install axylo@1.0.0 @axylo/ssr@1.0.0 @axylo/framework-core@1.0.0 @axylo/vue@1.0.0
+```
+
+For local testing before registry availability, use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages).
+
+Load `axylo/style.css` once on the client. If TypeScript checks side-effect imports and your bundler supplies no CSS types, add `declare module "axylo/style.css";` to an application `.d.ts` file or use a stylesheet link.
+
+The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
 
 Vue bindings for Axylo. The peer dependencies are Vue `^3.5.48`, `axylo`, and `@axylo/framework-core`. Framework core also requires `@axylo/ssr` for client hydration.
 
@@ -10,6 +22,7 @@ Vue bindings for Axylo. The peer dependencies are Vue `^3.5.48`, `axylo`, and `@
 <script setup lang="ts">
 import { lineDriver } from "axylo/charts/line";
 import { AxyloChart } from "@axylo/vue";
+import "axylo/style.css";
 
 const options = {
   label: "Orders",
@@ -73,7 +86,7 @@ const histogramOptions = { values: [4, 7, 5, 5, 8], bins: 3 };
 </template>
 ```
 
-| Wrapper | Driver import |
+| Example wrapper | Driver import |
 | --- | --- |
 | `AxyloLine` | `lineDriver` from `axylo/charts/line` |
 | `AxyloBar` | `barDriver` from `axylo/charts/bar` |
