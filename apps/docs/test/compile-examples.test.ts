@@ -31,3 +31,21 @@ it("keeps the README quickstarts identical to their compiled examples", () => {
     expect(readme).toContain("```ts\n" + lf(read(resolve(examples, name + ".ts"))) + "```");
   }
 });
+
+it("keeps install examples and the documented smoke versions aligned with the release packages", () => {
+  const root = resolve(examples, "../../..");
+  const lock = JSON.parse(read(resolve(root, "package-lock.json"))).packages;
+  const pages = resolve(examples, "../pages");
+  const overview = read(resolve(pages, "frameworks.md"));
+  for (const dir of ["axylo", "ssr", "web-components", "framework-core", "react"]) {
+    const pkg = JSON.parse(read(resolve(root, "packages", dir, "package.json")));
+    const filename = pkg.name.replace("@", "").replace("/", "-") + "-" + pkg.version + ".tgz";
+    const docs = dir === "axylo"
+      ? [resolve(root, "README.md"), resolve(root, "packages/axylo/README.md"), resolve(pages, "getting-started.md")]
+      : [resolve(pages, dir === "ssr" || dir === "web-components" ? "ssr-web-components.md" : "frameworks.md")];
+    for (const file of docs) expect(read(file), file).toContain(filename);
+  }
+  for (const peer of ["react", "react-dom", "vue", "solid-js", "preact", "svelte"]) {
+    expect(overview, peer).toContain(lock["node_modules/" + peer].version);
+  }
+});

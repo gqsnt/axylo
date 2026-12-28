@@ -1,7 +1,21 @@
 {
   "name": "@axylo/svelte",
-  "version": "0.0.0",
+  "version": "1.0.0-alpha.1",
+  "description": "Experimental Svelte bindings for Axylo.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gqsnt/axylo.git",
+    "directory": "packages/svelte"
+  },
+  "homepage": "https://gqsnt.github.io/axylo/docs/",
+  "bugs": {
+    "url": "https://github.com/gqsnt/axylo/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "experimental"
+  },
   "files": [
     "dist"
   ],
@@ -15,8 +29,9 @@
     }
   },
   "peerDependencies": {
-    "@axylo/framework-core": "*",
-    "axylo": "*",
-    "svelte": ">=4"
+    "@axylo/framework-core": "1.0.0-alpha.1",
+    "axylo": "^1.0.0",
+    "svelte": ">=4",
+    "@axylo/ssr": "^1.0.0"
   }
 }

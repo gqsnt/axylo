@@ -24,7 +24,7 @@ The examples run Axylo itself, using synthetic data. They are interactive demons
 
 At the recorded [C100 benchmark checkpoint](https://gqsnt.github.io/axylo/performance/), the 24-line-chart desktop GPU workload measured **4.29 ms** of main-thread CPU for Axylo, versus 7.68 ms for uPlot, 31.7 ms for Chart.js and 75.2 ms for ECharts. Retained JS heap was 870 KiB for Axylo, versus 1.08, 4.36 and 18.0 MiB respectively. These are historical default-lens medians from Chrome 158, not current-release timing or time-to-paint claims; the explorer includes the other lenses, competing libraries' wins, and measurement limitations.
 
-> **Source preview:** the workspace currently uses version `0.0.0`. The public site is a preview, not a published stable npm release. [Try the current packed core](https://gqsnt.github.io/axylo/packages/axylo-0.0.0.tgz) in a test application.
+> **Unpublished v1 candidate.** Core, SSR and Web Components target `1.0.0`. The five framework adapters and their shared controller are experimental. See [release status and limits](docs/status.md).
 
 ## Use Axylo
 
@@ -38,7 +38,13 @@ At the recorded [C100 benchmark checkpoint](https://gqsnt.github.io/axylo/perfor
 
 ## Quickstart
 
-Clone this repository and run `npm ci && npm run build` with Node.js 24. In a TypeScript application that resolves the built `axylo` package, copy `node_modules/axylo/dist/style.css` to `/assets/axylo.css` on the same origin. Add this markup before your bundled module runs. Set the host height in your application stylesheet, for example `#chart { height: 280px; }`.
+Install the packed core in your application. Download `axylo-1.0.0.tgz` from [Pages package evidence](https://gqsnt.github.io/axylo/benchmarks/) if that revision is deployed, or build it locally with Node.js 24 by running `npm ci`, `npm run build` and `npm pack ./packages/axylo` in this checkout. Copy the tarball to the application directory and run
+
+```sh
+npm install ./axylo-1.0.0.tgz
+```
+
+Use an ESM bundler. For CSS imports, use `import "axylo/style.css"` once and omit the link below. Otherwise copy `node_modules/axylo/dist/style.css` to `/assets/axylo.css` on the same origin. Give the host a height in your application stylesheet, for example `#chart { height: 280px; }`. Add this markup before the bundled module runs.
 
 ```html
 <link rel="stylesheet" href="/assets/axylo.css">

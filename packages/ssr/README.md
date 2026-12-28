@@ -1,6 +1,8 @@
 # `@axylo/ssr`
 
-Zero-DOM, zero-dependency, strict-CSP server-side rendering and zero-flash atomic client hydration for [`axylo`](https://www.npmjs.com/package/axylo).
+Zero-DOM, zero-dependency, strict-CSP server-side rendering and zero-flash atomic client hydration for [`axylo`](https://gqsnt.github.io/axylo/docs/).
+
+This unpublished ESM candidate requires the core peer. Install both local tarballs together with `npm install ./axylo-1.0.0.tgz ./axylo-ssr-1.0.0.tgz`. Load `axylo/style.css` on the client.
 
 ## Features
 

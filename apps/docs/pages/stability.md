@@ -1,10 +1,10 @@
 # Stability and releases
 
-The workspace packages are version `0.0.0`. The project status page records the current checkpoint and its evidence. `axylo/charts/line-base` is experimental and can change before 1.0. [Project status](../../../docs/status.md)
+The unpublished `1.0.0` candidates are `axylo`, `@axylo/ssr` and `@axylo/web-components`. Use documented package exports and the public declarations. ESM has production and development conditions. Core also ships script-tag builds, the full `axylo/style.css` stylesheet (alias `axylo/axylo.css`) and `axylo/base.css`. Internal files and generated chunk names can change. There is no CommonJS build.
 
-## Framework packages
+## Experimental features
 
-The React, Vue, Svelte, Solid and Preact bindings and their shared framework core are source previews, not published registry packages. See [integration overview](frameworks.md) for the actual wrapper coverage and peer dependencies. Pages provides the packed-test core, SSR and Web Components previews; it does not distribute the framework adapters.
+`axylo/charts/line-base` is experimental. The five framework adapters and shared controller are unpublished `1.0.0-alpha.1` packages. Their APIs can change. See [integration coverage](frameworks.md) for the runtime checks and declared peer ranges, and [project status](../../../docs/status.md) for the outstanding release review.
 
 ## Size and memory
 

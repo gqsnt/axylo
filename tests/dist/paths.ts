@@ -16,6 +16,7 @@ export const examples = path.join(repo, 'examples/first-chart');
 
 export interface PackedPackage {
   directory: string;
+  version: string;
   tarball: string;
   integrity: string;
   size: number;
@@ -23,7 +24,8 @@ export interface PackedPackage {
   /** Paths inside the tarball, without the `package/` prefix, as npm pack listed them. */
   files: string[];
 }
-export interface Manifest { packedAt: string; packages: Record<'axylo', PackedPackage> }
+export type PackedName = 'axylo' | '@axylo/ssr' | '@axylo/web-components';
+export interface Manifest { packedAt: string; packages: Record<PackedName, PackedPackage> }
 
 export const manifest = (): Manifest => JSON.parse(fs.readFileSync(path.join(packed, 'manifest.json'), 'utf8')) as Manifest;
 
@@ -42,11 +44,11 @@ export interface PackageJson {
 }
 
 /** The package.json as it was packed (read from the unpacked tarball, not from the workspace). */
-export const packedJson = (name: 'axylo'): PackageJson =>
+export const packedJson = (name: PackedName): PackageJson =>
   JSON.parse(fs.readFileSync(installed(name, 'package.json'), 'utf8')) as PackageJson;
 
 /** A file of a package as unpacked into the fixture that installs it. */
-export const installed = (name: 'axylo', ...rest: string[]): string =>
+export const installed = (name: PackedName, ...rest: string[]): string =>
   fixture('npm', 'node_modules', name, ...rest);
 
 /** Every file path an `exports` map points at, by condition, for each subpath. */

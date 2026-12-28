@@ -1,4 +1,4 @@
-import { createEffect, onCleanup } from "solid-js";
+import * as solid from "solid-js";
 import type { Accessor } from "solid-js";
 import {
   createAxyloController,
@@ -14,7 +14,11 @@ export function createAxyloChart<Options, State, Point, Delta = never>(
   let container: HTMLElement | null | undefined;
   let controller: AxyloController<Options, Point> | undefined;
 
-  createEffect(() => {
+  // Solid 2 split createEffect into compute and apply. Its tracked effect retains the single-callback API.
+  const track = "createTrackedEffect" in solid && typeof solid.createTrackedEffect === "function"
+    ? solid.createTrackedEffect
+    : solid.createEffect;
+  track(() => {
     const nextContainer = getContainer();
     if (container !== nextContainer) {
       controller?.destroy();
@@ -30,7 +34,7 @@ export function createAxyloChart<Options, State, Point, Delta = never>(
     else controller = createAxyloController(nextContainer, config);
   });
 
-  onCleanup(() => controller?.destroy());
+  solid.onCleanup(() => controller?.destroy());
 }
 
 export function AxyloChart<Options, State, Point, Delta = never>(

@@ -1,4 +1,4 @@
-name: Stable release evidence audit
+name: Legacy acceptance diagnostic (migration pending)
 
 on:
   push:

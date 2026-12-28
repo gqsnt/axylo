@@ -10,7 +10,7 @@ import path from 'node:path';
 // @ts-expect-error scripts/notices.mjs is plain JavaScript without declarations
 import * as untyped from '../../../../scripts/notices.mjs';
 
-interface Options { repoRoot?: string; noticesPath?: string }
+interface Options { packages?: Record<string, { dir: string; src: string }>; repoRoot?: string; noticesPath?: string }
 interface Io extends Options { log?: (line: string) => void; error?: (line: string) => void }
 const noticesModule = untyped as {
   checkNotices: (options?: Options) => { ok: boolean; errors: string[]; missing: { pkg: string; file: string }[]; stale: { pkg: string; file: string }[]; shipped: number; rows: number };
@@ -19,7 +19,11 @@ const noticesModule = untyped as {
   runCli: (args: string[], io?: Io) => number;
   shippedFiles: (pkgDir: string) => { files: string[]; errors: string[] };
 };
-const { checkNotices, parseInventory, rewriteInventory, runCli, shippedFiles } = noticesModule;
+const { parseInventory, shippedFiles } = noticesModule;
+const packages = { axylo: { dir: 'packages/axylo', src: 'packages/axylo/src' } };
+const checkNotices = (options: Options) => noticesModule.checkNotices({ packages, ...options });
+const rewriteInventory = (options: Options) => noticesModule.rewriteInventory({ packages, ...options });
+const runCli = (args: string[], io: Io) => noticesModule.runCli(args, { packages, ...io });
 
 const made: string[] = [];
 afterEach(() => {
@@ -226,7 +230,7 @@ describe('the real THIRD-PARTY-NOTICES.md', () => {
   // Runs only when a build has left packages/axylo/dist in place (as ./tools/loupe verify does); without one the
   // directories in "files" cannot be listed.
   const built = fs.existsSync(path.resolve(import.meta.dirname, '../../dist/prod'));
-  it.skipIf(!built)('lists exactly what packages/axylo ships', () => {
-    expect(checkNotices().errors).toEqual([]);
+  it.skipIf(!built)('lists exactly what the three candidate packages ship', () => {
+    expect(noticesModule.checkNotices().errors).toEqual([]);
   });
 });

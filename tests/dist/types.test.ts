@@ -11,7 +11,7 @@ import path from 'node:path';
 import { check, fixture, inside, outsideFixture } from './paths';
 
 describe.each([
-  ['npm', ['axylo'], 'npm.ts'],
+  ['npm', ['axylo', '@axylo/ssr', '@axylo/web-components'], 'npm.ts'],
 ] as const)('%s fixture', (name, packages, snippet) => {
   describe.each([['Bundler', 'tsconfig.json'], ['NodeNext', 'tsconfig.nodenext.json']] as const)('moduleResolution %s', (_mode, config) => {
     const project = fixture(name);

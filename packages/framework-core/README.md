@@ -1,6 +1,6 @@
 # `@axylo/framework-core`
 
-> Source preview: this adapter is developed in the Axylo workspace and is not published to npm. Build it from this checkout; its separate peer-package release is still pending.
+> Experimental ESM package `1.0.0-alpha.1`, unpublished. Use [matching local packages](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages). Peer ranges extend beyond the versions exercised by the packed smoke test.
 
 Shared lifecycle, event, and hydration utilities for Axylo framework adapters.
 The framework supplies an `HTMLElement`, a chart driver, and the driver's

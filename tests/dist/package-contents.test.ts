@@ -154,7 +154,7 @@ describe.each(NAMES)("%s tarball", (name) => {
       fs.readFileSync(path.join(repo, manifest().packages[name].directory, "package.json"), "utf8"),
     );
     expect(pkg).toEqual(workspace);
-    expect(pkg.version).toBe("0.0.0");
+    expect(pkg.version).toBe("1.0.0");
   });
 
   it("contains every file its exports map names, under every condition", () => {

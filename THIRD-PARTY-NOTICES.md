@@ -1,7 +1,7 @@
 # Third-party notices
 
-The published package `axylo` contains no third-party code. Every file it ships is built from this
-repository's own source (`packages/axylo/src`) or is the package's own metadata, released under the MIT
+The `axylo`, `@axylo/ssr` and `@axylo/web-components` candidates contain no third-party code.
+Each ships this repository's own source builds and package metadata under the MIT
 license in the package's `LICENSE` file.
 
 ## Release inventory
@@ -223,11 +223,29 @@ license in the package's `LICENSE` file.
 | `axylo` | `dist/stats.d.ts` | emitted from `packages/axylo/src/stats.ts` | MIT |
 | `axylo` | `dist/style.css` | generated from `packages/axylo/src/theme/css.ts` plus `packages/axylo/src/theme/feel-css.ts`#feelCss through `packages/axylo/src/theme/minify.ts` | MIT |
 | `axylo` | `dist/sync.d.ts` | emitted from `packages/axylo/src/sync.ts` | MIT |
+| `@axylo/ssr` | `package.json` | package metadata | MIT |
+| `@axylo/ssr` | `README.md` | package metadata | MIT |
+| `@axylo/ssr` | `LICENSE` | package metadata | MIT |
+| `@axylo/ssr` | `dist/client.d.ts` | emitted from `packages/ssr/src/client.ts` | MIT |
+| `@axylo/ssr` | `dist/dev/client.js` | built from `packages/ssr/src` | MIT |
+| `@axylo/ssr` | `dist/dev/index.js` | built from `packages/ssr/src` | MIT |
+| `@axylo/ssr` | `dist/index.d.ts` | emitted from `packages/ssr/src/index.ts` | MIT |
+| `@axylo/ssr` | `dist/prod/client.js` | built from `packages/ssr/src` | MIT |
+| `@axylo/ssr` | `dist/prod/index.js` | built from `packages/ssr/src` | MIT |
+| `@axylo/ssr` | `dist/table.d.ts` | emitted from `packages/ssr/src/table.ts` | MIT |
+| `@axylo/ssr` | `dist/vdom.d.ts` | emitted from `packages/ssr/src/vdom.ts` | MIT |
+| `@axylo/web-components` | `package.json` | package metadata | MIT |
+| `@axylo/web-components` | `README.md` | package metadata | MIT |
+| `@axylo/web-components` | `LICENSE` | package metadata | MIT |
+| `@axylo/web-components` | `dist/dev/index.js` | built from `packages/web-components/src` | MIT |
+| `@axylo/web-components` | `dist/element.d.ts` | emitted from `packages/web-components/src/element.ts` | MIT |
+| `@axylo/web-components` | `dist/index.d.ts` | emitted from `packages/web-components/src/index.ts` | MIT |
+| `@axylo/web-components` | `dist/prod/index.js` | built from `packages/web-components/src` | MIT |
 
 How the origins are checked, by `tests/dist/licence.test.ts` on the packed tarball:
 
-- the `package.json` declares no `dependencies`, `optionalDependencies`, `bundleDependencies` or `peerDependencies`;
-- the shipped JavaScript imports nothing;
+- the `package.json` declares no `dependencies`, `optionalDependencies`, `bundleDependencies` or `bundledDependencies`;
+- only the two satellite packages may import a peer, `axylo`;
 - "built from": bundling the package's entry with the release build's settings reads only files under the
   package's own `src` directory, so no `node_modules` code is compiled into the bundles;
 - "generated from" verifies each shipped stylesheet byte for byte against its minified source, including the linked base stylesheet adjustments in `scripts/build.mjs`.

@@ -1,6 +1,6 @@
 # Solid
 
-`@axylo/solid` is a source-preview adapter (declared peer Solid ≥ 1.8). It has a driver-bound component API and a reactive integration helper. See [source build and peer packages](frameworks.md#source-build-and-local-packages).
+`@axylo/solid` is an experimental adapter (declared peer Solid ≥ 1.8). It has a driver-bound component API and a reactive integration helper. See [source build and peer packages](frameworks.md#source-build-and-local-packages).
 
 ## Mount a line chart
 

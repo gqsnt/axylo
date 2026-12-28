@@ -1,7 +1,21 @@
 {
   "name": "@axylo/framework-core",
-  "version": "0.0.0",
+  "version": "1.0.0-alpha.1",
+  "description": "Experimental shared lifecycle for Axylo framework adapters.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gqsnt/axylo.git",
+    "directory": "packages/framework-core"
+  },
+  "homepage": "https://gqsnt.github.io/axylo/docs/",
+  "bugs": {
+    "url": "https://github.com/gqsnt/axylo/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "experimental"
+  },
   "files": [
     "dist"
   ],
@@ -15,7 +29,7 @@
     }
   },
   "peerDependencies": {
-    "@axylo/ssr": "*",
-    "axylo": "*"
+    "@axylo/ssr": "^1.0.0",
+    "axylo": "^1.0.0"
   }
 }

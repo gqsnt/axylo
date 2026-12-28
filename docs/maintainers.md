@@ -11,23 +11,27 @@ GitHub Pages builds from `main` via `.github/workflows/pages.yml`.
 - `apps/gallery` builds the extended showcase and chart lab.
 - `scripts/assemble-pages.mjs` combines these outputs and a current measured bundle receipt.
 
-Pages includes the preview tarballs of the three packed-test packages and direct script/CSS assets, checked against the size receipt. No stable npm registry release has been published. The workspace version remains 0.0.0 until a coordinated release is prepared.
+Pages serves the three candidate tarballs and direct script/CSS assets from the clean deployed commit. Its manifest records each version, file list and SHA-512 integrity. These URLs can change.
 
 ## Current development and release checks
 
-```sh
-npm ci
-npm --prefix bench ci
-npm run build
-npm run typecheck
-npm test
-npm run test:dist
-npm run size -- --check
-```
+Start with Node 24, `npm ci`, `npm --prefix bench ci` and `npm run build`. Build before typechecking because the adapters use generated declarations. [Cross-platform CI](../.github/workflows/ci.yml) covers routine changes. The [candidate workflow](../.github/workflows/v1-candidate.yml) is the complete command list for a clean Linux runner with Chrome. See the [evidence map](status.md#current-release-evidence).
 
-See [CI](https://github.com/gqsnt/axylo/actions/workflows/ci.yml) for Linux, Windows and macOS verification including browser and benchmark regression checks. [Benchmark guide](../bench/README.md) documents the current V3 comparison suite and lower-level tests.
+For a focused check after building, `node scripts/release-tests.mjs` accepts one of `unit`, `browser`, `dist`, `dist-browser` or `protocol`. It checks fresh Vitest results in a temporary directory. The workflow also runs the external consumer, size, documentation, and [benchmark harness](../bench/README.md) checks. A dirty checkout cannot produce a release receipt.
 
-The [legacy release-evidence audit](https://github.com/gqsnt/axylo/actions/workflows/release-evidence.yml) remains independent and strict on version tags and manual runs. Its older pre-vNext test citations need a deliberate evidence migration; do not relabel source-preview verification as 1.0 acceptance. Framework real-peer consumer tests and coordinated versioning remain release work.
+## Framework qualification
+
+Run `npm run test:consumer` with a writable npm cache populated by the locked install. It packs the built packages, installs outside the workspace with scripts and network disabled, checks peer resolution and uses the installed Svelte compiler and real browser runtimes. Chrome is the default. `AXYLO_ENGINE=firefox` selects an already installed Playwright Firefox for an additional check.
+
+The smoke scope is one production line chart per adapter and a standalone controller. It checks an SVG, accessible label change, preserved figure and removal from the retained host. The [peer list](../apps/docs/pages/frameworks.md) identifies exact versions. Source snippet tests still use peer declaration fixtures. Before graduating bindings, run separate clean packed apps at the minimum and current versions of each intended major, compile real consumer types and templates, and exercise framework-specific lifecycle replay, SSR and hydration where supported. Narrow unsupported peer declarations or fix failures, then review the evidence and version each binding separately.
+
+## Cutting the release
+
+1. Have the coordinator commit the reviewed candidate. Verify version alignment and internal peers in manifests, the lockfile, both dist fixtures and install examples. Keep `1.0.0-alpha.1` bindings out of the three-package cut.
+2. Run the manual candidate workflow and cross-platform CI on that exact commit. Review the packed file lists, MIT licences, notices, size receipt, docs, and benchmark protocol results. Record the commit and tarball integrity for each package. Rebuild and requalify after any change.
+3. Resolve the [legacy evidence blocker](status.md#outstanding-acceptance-and-ownership) with the owner. Follow the [strict acceptance procedure](../acceptance/README.md) and obtain independent review before a stable tag. A green candidate run alone cannot authorize release.
+4. Confirm control of `axylo` and the `@axylo` scope, public access, registry destination and publishing identity. Get explicit owner approval for tagging, pushing and publishing. Tagging `v1.0.0` triggers both evidence workflows. Check both outcomes before publishing.
+5. For an approved release, use only the verified tarballs, core first and then SSR and Web Components. Compare registry integrity with the reviewed files, install from the registry in a clean application and smoke-test the documented imports. Update registry instructions and release notes only after that succeeds.
 
 ## Recoverable archive
 

@@ -12,7 +12,7 @@ npm run test:dist:browser        # browser tests, system Chrome (in CI: AXYLO_BR
 npm run size -- --check           # generate bench/size-latest.json; enforce all current packed caps
 ```
 
-The config's global setup runs `scripts/pack.mjs --no-build` first: `npm pack` for `packages/axylo` into
+The config's global setup runs `scripts/pack.mjs --no-build` first: `npm pack` for core, SSR and Web Components into
 `.packed/`, then `npm install --offline` in each fixture from its own `package.json` (the tarball through its
 `file:` specifier, nothing else, nothing linked; no registry is asked). Set `AXYLO_DIST_BUILD=1` to run the
 root build first; `node scripts/pack.mjs` alone builds by default.
@@ -49,7 +49,7 @@ unguarded, resolves into the workspace.
 | `side-effects.test.ts` | Importing the package and using nothing bundles to 0 bytes; `sideEffects` marks only the stylesheet, and `import 'axylo/axylo.css'` survives bundling. |
 | `tree-shaking.test.ts` | Every vNext JavaScript export of the packed package, imported for its effects with side-effect hints ignored, bundles to 0 B; everything each capped entry exports stays under the phase M3 gzip-9 caps (line 12 KiB, donut/pie 10 KiB, treemap/sunburst 16 KiB, charts/cartesian 20 KiB, candlestick/heatmap/bubble 15 KiB, everything 60 KiB, stats/sync/export 3.5 KiB). |
 | `node.test.ts` | DX8 in plain Node: importing `axylo` (both conditions) needs no DOM globals and adds none; `validate()` reports the Phase 1 `dirty` fixture as spec 3.5 says. |
-| `licence.test.ts` | DX11: MIT in the `package.json` and the shipped `LICENSE`; no runtime or peer dependencies; the shipped JavaScript imports nothing; the release inventory in `THIRD-PARTY-NOTICES.md` lists exactly the tarball's files, and each origin it claims holds (bundle inputs only from the package's `src`, the stylesheet equal to the string its module exports, declaration sources present); every licence or copyright header found in source or shipped files is quoted in its notices. |
+| `licence.test.ts` | DX11: MIT in the `package.json` and the shipped `LICENSE`; no runtime dependencies. Only SSR and Web Components may import the core peer; the release inventory in `THIRD-PARTY-NOTICES.md` lists exactly the tarball's files, and each origin it claims holds (bundle inputs only from the package's `src`, the stylesheet equal to the string its module exports, declaration sources present); every licence or copyright header found in source or shipped files is quoted in its notices. |
 | `snippets.test.ts` | DX1, static: each `examples/first-chart` file is at most ten non-blank lines, passes only data, fields and the title, and is copied verbatim into its fixture and the package README. |
 | `size.test.ts` | `size.mjs --check` compares integer bytes with `targetKiB × 1024`. |
 | `first-chart.browser.test.ts` | DX1 in Chrome, the two CI tests: the npm snippet (production and development conditions) and the script-tag snippet (CDN URLs answered from the packed files) each draw a named figure with series marks, with no console error or warning, and each still draws without its title, raising only AX140. Importing the package leaves the document untouched. |
@@ -81,7 +81,7 @@ dirty-input note, with the other templates left built in.
 ## What they cannot show
 
 - Other browsers: only system Chrome runs here. Firefox and Safari (spec: real Safari is checked by hand at M8) are not covered.
-- A real registry install: the tarball is installed by `npm install` from a local file, so `npm publish` itself and registry resolution of the package are not exercised. Version `0.0.0` is never published.
+- A real registry install: the tarball is installed by `npm install` from a local file, so `npm publish` itself and registry resolution of the package are not exercised. The `1.0.0` tarballs are unpublished candidates.
 - Other bundlers and versions: esbuild builds the browser-test bundles; `bundlers.test.ts` adds Rollup 4, webpack 5 and Vite at the versions the root lockfile pins, in Node, without running their output in a browser. Other bundlers (Parcel, rspack, a standalone rolldown) and other major versions are not tested. webpack runs with its minifier off, so the pruning it shows is its `sideEffects` and used-exports analysis, not Terser's.
 - DX10 beyond the first chart: the other documentation examples are not rendered from the packed files by these tests.
 - Third-party code copied into `packages/*/src` without any header would not be detected (see `THIRD-PARTY-NOTICES.md`).

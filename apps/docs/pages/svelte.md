@@ -1,6 +1,6 @@
 # Svelte
 
-`@axylo/svelte` is a source-preview adapter (declared peer Svelte ≥ 4). It uses actions, not framework chart components. See [source build and peer packages](frameworks.md#source-build-and-local-packages).
+`@axylo/svelte` is an experimental adapter (declared peer Svelte ≥ 4). It uses actions, not framework chart components. See [source build and peer packages](frameworks.md#source-build-and-local-packages).
 
 ## Mount a line chart
 

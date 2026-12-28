@@ -43,7 +43,9 @@ if (fresh) {
   fs.mkdirSync(path.join(packages, 'dist'), { recursive: true });
   const links = [];
   for (const [name, pkg] of Object.entries(manifest.packages)) {
-    if (path.basename(pkg.tarball) !== pkg.tarball) throw new Error('invalid tarball filename');
+    const expected = name.replace('@', '').replace('/', '-') + '-' + pkg.version + '.tgz';
+    if (path.basename(pkg.tarball) !== pkg.tarball || pkg.tarball !== expected || pkg.version !== manifest.packages.axylo.version)
+      throw new Error(`inconsistent preview tarball: ${name}`);
     const data = fs.readFileSync(path.join(packed, pkg.tarball));
     const integrity = 'sha512-' + createHash('sha512').update(data).digest('base64');
     if (integrity !== pkg.integrity) throw new Error(`preview tarball failed integrity: ${name}`);
@@ -52,7 +54,7 @@ if (fresh) {
   }
   fs.copyFileSync(path.join(packed, 'manifest.json'), path.join(packages, 'manifest.json'));
   for (const file of ['style.css', 'axylo.iife.min.js']) fs.copyFileSync(path.join(root, 'tests/dist/fixtures/npm/node_modules/axylo/dist', file), path.join(packages, 'dist', file));
-  preview = `<h2>Try this exact source preview</h2><p>The three packed-test packages are available from this deployment. The version is 0.0.0; these preview URLs follow the current Pages revision, not an immutable npm release. Framework adapters are not included.</p><pre><code>npm install https://gqsnt.github.io/axylo/packages/${escape(manifest.packages.axylo.tarball)}</code></pre><ul>${links.join('')}<li><a href="../packages/manifest.json">Package file lists and SHA-512 integrity</a></li></ul><p>Script-tag assets: <a href="../packages/dist/axylo.iife.min.js">JavaScript</a> · <a href="../packages/dist/style.css">stylesheet</a>.</p>`;
+  preview = `<h2>Try this exact source preview</h2><p>The three packed-test packages are available from this deployment. These ${escape(manifest.packages.axylo.version)} candidates follow the current Pages revision. They are unpublished and these URLs can change. Framework adapters are not included.</p><pre><code>npm install https://gqsnt.github.io/axylo/packages/${escape(manifest.packages.axylo.tarball)}</code></pre><ul>${links.join('')}<li><a href="../packages/manifest.json">Package file lists and SHA-512 integrity</a></li></ul><p>Script-tag assets: <a href="../packages/dist/axylo.iife.min.js">JavaScript</a> · <a href="../packages/dist/style.css">stylesheet</a>.</p>`;
 }
 const rows = fresh ? receipt.rows.map(r => {
   const size = n => Number.isFinite(n) ? (n / 1024).toFixed(2) + ' KiB' : '—';

@@ -12,11 +12,11 @@ import { installed, manifest, packedJson, repo } from './paths';
 // @ts-expect-error scripts/build.mjs is plain JavaScript without declarations
 import { joinLayers, joinSiblings, linkedBaseCss, tightenCss } from '../../scripts/build.mjs';
 
-type Name = 'axylo';
-const NAMES: Name[] = ['axylo'];
-/** What the shipped JavaScript may import: nothing (spec DX7, zero runtime dependencies). */
-const ALLOWED_IMPORTS: Record<Name, string[]> = { axylo: [] };
-const SOURCE: Record<Name, string> = { axylo: 'packages/axylo/src' };
+type Name = import('./paths').PackedName;
+const NAMES: Name[] = ['axylo', '@axylo/ssr', '@axylo/web-components'];
+/** What the shipped JavaScript may import: only the core peer for satellites. */
+const ALLOWED_IMPORTS: Record<Name, string[]> = { axylo: [], '@axylo/ssr': ['axylo'], '@axylo/web-components': ['axylo'] };
+const SOURCE: Record<Name, string> = { axylo: 'packages/axylo/src', '@axylo/ssr': 'packages/ssr/src', '@axylo/web-components': 'packages/web-components/src' };
 
 // The standard MIT text (opensource.org/license/mit): its grant and its warranty disclaimer.
 const MIT_GRANT = 'Permission is hereby granted, free of charge, to any person obtaining a copy';
@@ -41,7 +41,7 @@ describe.each(NAMES)('%s', name => {
     expect(Object.keys(pkg.peerDependencies ?? {}).sort()).toEqual(ALLOWED_IMPORTS[name]);
   });
 
-  it('ships JavaScript that imports nothing', async () => {
+  async function checkImports() {
     const files = manifest().packages[name].files.filter(f => f.endsWith('.js'));
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
@@ -64,12 +64,16 @@ describe.each(NAMES)('%s', name => {
         expect(inputs, `${file} pulls in other files`).toHaveLength(1);
       }
     }
-  });
+  }
+
+  if (name === 'axylo') it('ships JavaScript that imports nothing', checkImports);
+  else it('imports only its core peer and local chunks', checkImports);
 
   it('is built from its own source only: no node_modules input when its entry is bundled as the release build does', async () => {
     const src = path.join(repo, SOURCE[name]);
     const r = await build({
-      entryPoints: [path.join(src, 'index.ts')], bundle: true, write: false, metafile: true, format: 'esm', target: 'es2022',
+      entryPoints: (name === '@axylo/ssr' ? ['index.ts', 'client.ts'] : ['index.ts']).map(file => path.join(src, file)),
+      external: ALLOWED_IMPORTS[name], outdir: 'dist', bundle: true, write: false, metafile: true, format: 'esm', target: 'es2022',
       minify: true, define: { __DEV__: 'false' }, legalComments: 'none', logLevel: 'silent', absWorkingDir: repo,
     });
     const inputs = Object.keys(r.metafile.inputs).map(p => path.resolve(repo, p));

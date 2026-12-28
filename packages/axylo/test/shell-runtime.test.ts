@@ -476,6 +476,9 @@ describe('shell focus, streaming and lookup repairs', () => {
 
   it('queued declined deltas replay FIFO, each through its own options, pausing for each fallback render', async () => {
     const doc = new FakeDocument();
+    // Two fallback frames can outlast a fixed sleep on a busy runner.
+    const frames: (() => void)[] = [];
+    doc.defaultView.requestAnimationFrame = (run: () => void) => frames.push(run);
     const { driver, calls } = makeDriver(doc, { patchFast: () => false });
     let h!: ShellHost<Opts, number, number>;
     const chart = mount(host(doc), driver, { options: { values: [1] }, features: [{ id: 'grab', setup: (x: ShellHost<Opts, number, number>) => { h = x; } }] });
@@ -486,7 +489,13 @@ describe('shell focus, streaming and lookup repairs', () => {
     await chart.ready;
     // The first submission's own options are adopted; replay of the second waits for that fallback render.
     expect(first).toHaveBeenCalledTimes(1);
-    await settle();
+    expect(last).not.toHaveBeenCalled();
+    expect(frames).toHaveLength(1);
+    frames.shift()!();
+    expect((h.element as unknown as FakeNode).find('p')[0]!.textContent).toBe('2 points, last 2');
+    expect(frames).toHaveLength(1);
+    frames.shift()!();
+    expect(calls.render).toBe(3);
     expect(last).toHaveBeenCalledTimes(1);
     expect(calls.prepare).toBe(3);
     expect((h.element as unknown as FakeNode).find('p')[0]!.textContent).toBe('3 points, last 3');

@@ -1,8 +1,20 @@
 {
   "name": "axylo",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Everyday charts that are faithful to the data, readable everywhere and accessible by default.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gqsnt/axylo.git",
+    "directory": "packages/axylo"
+  },
+  "homepage": "https://gqsnt.github.io/axylo/docs/",
+  "bugs": {
+    "url": "https://github.com/gqsnt/axylo/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"

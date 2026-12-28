@@ -1,6 +1,8 @@
 # `@axylo/web-components`
 
-Standards-based, zero-dependency, strict-CSP Custom Element (`<axylo-chart>`) wrapper for [`axylo`](../axylo).
+Standards-based, zero-dependency, strict-CSP Custom Element (`<axylo-chart>`) wrapper for [`axylo`](https://gqsnt.github.io/axylo/docs/).
+
+This unpublished ESM candidate requires the core peer. Install both local tarballs together with `npm install ./axylo-1.0.0.tgz ./axylo-web-components-1.0.0.tgz`. Load `axylo/style.css` on the client.
 
 ## Highlights
 

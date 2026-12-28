@@ -11,7 +11,10 @@ import type {
   Diagnostic, LineOptions, LinePoint, RowColumns, ShellChart, ShellChartBase,
 } from 'axylo';
 
-import { line as leanLine } from 'axylo/charts/line';
+import { renderToString } from '@axylo/ssr';
+import { hydrate } from '@axylo/ssr/client';
+import { registerAxyloChart } from '@axylo/web-components';
+import { line as leanLine, lineDriver } from 'axylo/charts/line';
 import { annotations, caption, interactive, legend, sync, title } from 'axylo/features/external-css';
 import type { SyncGroup } from 'axylo/sync';
 
@@ -19,6 +22,14 @@ const host = document.createElement('div');
 const lineData = { x: [1, 2, 3], series: [{ name: 'Direct', values: [31713, 30211, 32400] }] };
 
 const options: LineOptions = { label: 'Daily sessions', data: lineData };
+const markup: string = renderToString(lineDriver, options, { width: 640, height: 360 }).html;
+const adopted = hydrate(host, lineDriver, { options });
+adopted.destroy();
+const ElementClass = registerAxyloChart();
+const element = new ElementClass();
+element.options = options;
+void markup;
+
 const chart = line(host, options, { features: [tooltip(), zoom(), stream()] as const });
 // update takes the full driver options (strict rollback keeps the previous chart on rejection).
 chart.update({ ...options, label: 'Sessions' });

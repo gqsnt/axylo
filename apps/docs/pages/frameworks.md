@@ -4,7 +4,7 @@ Axylo owns the contents of a chart's host element. Your application framework ow
 
 ## Choose your integration
 
-| Environment | Source-preview adapter | Peer range declared |
+| Environment | Package | Peer range declared |
 | --- | --- | --- |
 | [React](react.md) | `@axylo/react` | React ≥ 18 |
 | [Vue](vue.md) | `@axylo/vue` | Vue ≥ 3.3 |
@@ -15,9 +15,11 @@ Axylo owns the contents of a chart's host element. Your application framework ow
 | [Custom element](ssr-web-components.md#web-components) | `@axylo/web-components` | Axylo core; browser Custom Elements |
 | Any other framework | `axylo` | Standard browser APIs |
 
-**Preview status.** All workspace packages currently use version `0.0.0`. The [Pages preview](https://gqsnt.github.io/axylo/benchmarks/) exposes the core, SSR and Web Components tarballs built by the packed-distribution test path. The five framework adapters and `@axylo/framework-core` are developed in this repository but are not published to npm or included in those tarballs. The peer ranges in this table are manifest declarations, not a fully tested compatibility matrix. The framework adapters have source-level type and lifecycle tests; these documentation snippets illustrate their current API, not a promise of production readiness across all framework versions.
+**Release scope.** The [Pages preview](https://gqsnt.github.io/axylo/benchmarks/) covers the core, SSR and Web Components candidates at `1.0.0`. The five adapters and `@axylo/framework-core` are experimental `1.0.0-alpha.1` packages. They are not published to npm or included in those tarballs.
 
-If you only want to use Axylo in your existing app today, the core Pages preview and the manual lifecycle below need no adapter. Use the adapter-specific guides when working with a source build.
+The packed smoke test mounts a line chart, changes its options in place and disposes it using React and React DOM 19.3.1, Vue 3.5.48, Svelte 5.63.0, Solid 2.0.6 and Preact 11.3.0. It uses a compiled Svelte action and a Solid reactive owner. The declared peer ranges are broader. Other versions, framework hydration, JSX transforms and every wrapper combination remain unqualified. See [release evidence](../../../docs/status.md).
+
+The core lifecycle works without an adapter. Use it when your app needs only the candidate packages.
 
 ## One chart, two ways to mount
 
@@ -109,9 +111,19 @@ npm ci
 npm run build
 ```
 
-The adapters declare peers for `axylo` and `@axylo/framework-core`; framework core in turn requires the matching `@axylo/ssr` for client hydration. Your application must supply its real framework runtime. The workspace uses peer declarations and test fixtures, not a vendored copy of all five runtimes.
+For example, build the local tarballs for a React application from the same checkout.
 
-For local experimentation with a separate application, use your bundler's workspace resolution or create local tarballs from the matching built packages (core, SSR, framework core, and one adapter). These are source builds: do not assume that `npm install @axylo/react` from the registry will find this preview. For example, after building, `npm pack ./packages/react` packages the React adapter locally; it does not publish it. The adapter distribution path is not yet part of the three-package Pages preview verification.
+```sh
+npm pack ./packages/axylo ./packages/ssr ./packages/framework-core ./packages/react
+```
+
+Copy all four tarballs to the application directory. In an app that already provides React and React DOM, run
+
+```sh
+npm install ./axylo-1.0.0.tgz ./axylo-ssr-1.0.0.tgz ./axylo-framework-core-1.0.0-alpha.1.tgz ./axylo-react-1.0.0-alpha.1.tgz
+```
+
+For another framework replace `react` in the package path and tarball name with `vue`, `svelte`, `solid` or `preact`. Supply the corresponding runtime (`solid-js` for Solid). Keep the shared controller and adapter at the same prerelease version. Both the shared controller and Svelte action use the SSR client entry.
 
 ## When you need a custom integration
 

@@ -1,6 +1,6 @@
 # `@axylo/solid`
 
-> Source preview: this adapter is developed in the Axylo workspace and is not published to npm. Build it from this checkout; its separate peer-package release is still pending.
+> Experimental ESM package `1.0.0-alpha.1`, unpublished. Use [matching local packages](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages). Peer ranges extend beyond the versions exercised by the packed smoke test.
 
 The package exports `AxyloChart` and `createAxyloChart` for use with a chart
 driver, plus `createSolidChart` to bind a driver to a component. The named
@@ -12,27 +12,17 @@ The package also exports the types `SolidChartProps` and `AxyloSolidProps`.
 `AxyloSolidProps` is an alias of `AxyloFrameworkProps` from
 `@axylo/framework-core`.
 
-For manual lifecycle control, mount a chart through the shared controller and
-track its options in a Solid effect.
+To own the host directly, use the adapter helper. It tracks options and disposes the controller with the Solid owner.
 
 ```tsx
-import { createEffect, onCleanup, onMount } from 'solid-js';
-import { createAxyloController } from '@axylo/framework-core';
+import { createAxyloChart } from '@axylo/solid';
 import { lineDriver, type LineOptions } from 'axylo/charts/line';
 import 'axylo/style.css';
 
 export function RevenueChart(props: { options: LineOptions }) {
-  let host!: HTMLDivElement;
-
-  onMount(() => {
-    const config = () => ({ driver: lineDriver, options: props.options });
-    const controller = createAxyloController(host, config());
-
-    createEffect(() => controller.update(config()));
-    onCleanup(() => controller.destroy());
-  });
-
-  return <div ref={host} />;
+  const host = document.createElement('div');
+  createAxyloChart(() => host, () => ({ driver: lineDriver, options: props.options }));
+  return host;
 }
 ```
 

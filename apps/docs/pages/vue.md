@@ -1,6 +1,6 @@
 # Vue
 
-`@axylo/vue` is a source-preview adapter for Vue (declared peer Vue ≥ 3.3). It is not published to the registry. See [source build and peer packages](frameworks.md#source-build-and-local-packages).
+`@axylo/vue` is an experimental adapter for Vue (declared peer Vue ≥ 3.3). It is not published to the registry. See [source build and peer packages](frameworks.md#source-build-and-local-packages).
 
 ## Mount a line chart
 

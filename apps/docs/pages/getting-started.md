@@ -1,18 +1,20 @@
 # Getting started
 
-**Source preview.** Axylo is not yet a stable npm release. Try the packed core built from the public revision in a test application:
+**Unpublished v1 candidate.** Use the [Pages package list](https://gqsnt.github.io/axylo/benchmarks/) to check the deployed commit and integrity. If it lists the `1.0.0` build, install directly in a test application.
 
 ```sh
-npm install https://gqsnt.github.io/axylo/packages/axylo-0.0.0.tgz
+npm install https://gqsnt.github.io/axylo/packages/axylo-1.0.0.tgz
 ```
 
-The URL follows the current Pages preview; it is not an immutable versioned registry release. For the matching commit and package integrity, see [bundle evidence](https://gqsnt.github.io/axylo/benchmarks/).
+Pages URLs follow the current deployment. To pin a local copy, use Node.js 24 in the candidate checkout and run `npm ci`, `npm run build` and `npm pack ./packages/axylo`. Copy the tarball into your application and run `npm install ./axylo-1.0.0.tgz`.
 
-A chart needs an HTML element, its data and a label. In this workspace, run `npm run build` to build the packages. In an application using the packed `axylo` package, run the following modules through your bundler after the host element exists.
+Use an ESM bundler and run the module after the host exists. The script-tag example below also works without a bundler.
 
 ## The first chart
 
-Add `<div id="chart"></div>` to the page. Give it a width and a height in your application stylesheet, for example `#chart { width: 100%; height: 280px; }`. Copy the package's `dist/style.css` to your public assets and link it in the document head. `dist/axylo.css` is the same complete stylesheet. When you link no feature styles yourself, the smaller `dist/base.css` (`axylo/base.css`) holds only the chart's base styles; features then add their own CSS when they mount.
+Add `<div id="chart"></div>` to the page. Give it a width and a height in your application stylesheet, for example `#chart { width: 100%; height: 280px; }`. Import `axylo/style.css` once if your bundler handles CSS, or copy `dist/style.css` to your public assets and link it in the document head. `dist/axylo.css` is the same complete stylesheet. When you link no feature styles yourself, the smaller `dist/base.css` (`axylo/base.css`) holds only the chart's base styles; features then add their own CSS when they mount.
+
+If TypeScript checks side-effect imports and your bundler supplies no CSS types, add `declare module "axylo/style.css";` to an application `.d.ts` file or use a stylesheet link.
 
 [example: line-defaults](../examples/line-defaults.ts)
 
@@ -66,7 +68,7 @@ The adoption code lives in `axylo/shell/adopt`. `@axylo/ssr/client` imports it f
 
 ## Using Axylo in a framework
 
-Mount when the host exists, update it with the complete next options, and destroy the chart when the component unmounts. The core library works with any framework; the source-preview adapters manage this lifecycle for you.
+Mount when the host exists, update it with the complete next options, and destroy the chart when the component unmounts. The core library works with any framework; the experimental adapters manage this lifecycle for you.
 
 [Framework integration overview](frameworks.md) · [React](react.md) · [Vue](vue.md) · [Svelte](svelte.md) · [Solid](solid.md) · [Preact](preact.md) · [SSR and Web Components](ssr-web-components.md)
 

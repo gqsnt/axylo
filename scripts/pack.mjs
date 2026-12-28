@@ -19,6 +19,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { tmpdir } from 'node:os';
 
 const root = path.resolve(import.meta.dirname, '..');
 const distTests = path.join(root, 'tests/dist');
@@ -37,8 +38,22 @@ export const FIXTURES = { npm: ['npm.ts'], script: ['script.html'] };
 // npm run, npx and Vitest started through them pass their own settings down as npm_config_* variables
 // (one of them, allow-scripts, makes a project install refuse to run); the fixtures install with defaults.
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^npm_/i.test(k)));
-const run = (command, args, options = {}) =>
-  execFileSync(windows ? `${command}.cmd` : command, args, { cwd: root, encoding: 'utf8', shell: windows, env, ...options });
+// Capture npm's large JSON inventory in a regular file, as the docs consumer does.
+export function runNpm(cwd, args, cache = process.env.npm_config_cache) {
+  const temp = fs.mkdtempSync(path.join(tmpdir(), 'axylo-npm-'));
+  const output = path.join(temp, 'stdout');
+  const fd = fs.openSync(output, 'w');
+  try {
+    const cli = process.env.npm_execpath;
+    execFileSync(cli ? process.execPath : windows ? 'npm.cmd' : 'npm', cli ? [cli, ...args] : args, {
+      cwd, shell: windows && !cli, env: { ...env, npm_config_cache: cache }, stdio: ['ignore', fd, 'inherit'],
+    });
+    return fs.readFileSync(output, 'utf8');
+  } finally {
+    fs.closeSync(fd);
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+}
 
 const inside = (parent, child) => {
   const relative = path.relative(parent, child);
@@ -75,16 +90,18 @@ export function fixtureGuard(roots) {
 }
 
 export function pack({ build = true, log = console.log } = {}) {
-  if (build) run('npm', ['run', 'build'], { stdio: 'inherit' });
+  if (build) log(runNpm(root, ['run', 'build']));
+  const cache = path.join(distTests, '.out/npm-cache');
   fs.rmSync(packed, { recursive: true, force: true });
   fs.mkdirSync(packed, { recursive: true });
 
   const manifest = { packedAt: new Date().toISOString(), packages: {} };
   for (const [name, dir] of Object.entries(PACKAGES)) {
-    const out = run('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', packed], { cwd: path.join(root, dir) });
+    const out = runNpm(path.join(root, dir), ['pack', '--json', '--offline', '--ignore-scripts', '--pack-destination', packed], cache);
     const [report] = JSON.parse(out);
     manifest.packages[name] = {
       directory: dir,
+      version: report.version,
       tarball: report.filename,
       integrity: report.integrity,
       size: report.size,
@@ -97,7 +114,7 @@ export function pack({ build = true, log = console.log } = {}) {
   for (const [fixture, examples] of Object.entries(FIXTURES)) {
     const dir = path.join(distTests, 'fixtures', fixture);
     for (const generated of ['node_modules', 'example', '.out']) fs.rmSync(path.join(dir, generated), { recursive: true, force: true });
-    run('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--no-package-lock', '--loglevel=error'], { cwd: dir, stdio: 'pipe' });
+    runNpm(dir, ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--no-package-lock', '--loglevel=error'], cache);
     const declared = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
     for (const name of Object.keys(declared.dependencies ?? {}).filter(n => n in PACKAGES)) {
       const at = path.join(dir, 'node_modules', name);

@@ -8,13 +8,17 @@ Keyboard navigation, a frame-1 accessible summary, a live readout, an on-demand 
 and forced-colors theming, and automatic resizing are built in. Data that cannot be drawn as given is reported
 with a coded diagnostic, never silently guessed.
 
-## Install the source preview
+## Install the candidate
 
-This is an unpublished source preview at version 0.0.0, not a stable registry release. Install the current packed core from GitHub Pages in a test application, or build and pack this checkout locally.
+This unpublished `1.0.0` candidate ships ESM and TypeScript declarations. Get the tarball from the [Pages package list](https://gqsnt.github.io/axylo/benchmarks/) when available, or run `npm pack ./packages/axylo` in a built checkout. In your application directory run
 
 ```sh
-npm install https://gqsnt.github.io/axylo/packages/axylo-0.0.0.tgz
+npm install ./axylo-1.0.0.tgz
 ```
+
+Use a bundler with CSS imports or copy `dist/style.css` to a public asset and link it once. Give the host a height such as `#chart { height: 280px; }`. There is no CommonJS build. The script-tag example follows the current Pages deployment.
+
+If TypeScript checks side-effect imports and your bundler supplies no CSS types, add `declare module "axylo/style.css";` to an application `.d.ts` file or use a stylesheet link.
 
 ## First chart
 
