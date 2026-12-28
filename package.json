@@ -16,7 +16,8 @@
     "test:dist": "vitest run --config tests/dist/vitest.config.ts",
     "test:dist:browser": "AXYLO_BROWSER=1 vitest run --config tests/dist/vitest.config.ts",
     "check": "npm run build && npm run typecheck && npm test && npm run test:browser && npm run test:dist && npm run test:dist:browser && npm run size -- --check",
-    "test:consumer": "node tests/release/consumer.mjs"
+    "test:consumer": "node tests/release/consumer.mjs",
+    "test:graph-perf": "node scripts/check-graph-performance.mjs"
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^16.0.3",

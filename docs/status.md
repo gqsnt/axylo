@@ -21,6 +21,14 @@ The public boundary is the documented exports, subject to the [stability notes](
 
 The [bundle receipt](https://gqsnt.github.io/axylo/benchmarks/) identifies the deployed commit. [C100 timings and memory](https://gqsnt.github.io/axylo/performance/) remain historical measurements at their recorded revision. The protocol checks produce no new timing claim.
 
+## Reference-machine graph timing
+
+The unchanged 2,000-node/4,000-edge Barnes–Hut holdout runs five complete prepare + fake-SVG-render samples after one untimed prepare. All five runs must reproduce the warm layout bit for bit. Ordinary hosted unit CI reports every sample and the median; the independent K3 test retains finite positions, monotonic edge-length relaxation, deterministic layout, and its coarse prepare budget. On the reference machine, **`npm run test:graph-perf` is a required release gate**: it runs the same test file with one worker and enforces the original median strictly below 100 ms. Its command, runtime environment and output must be recorded before release; a failing reference measurement blocks release.
+
+On candidate `387352d`, a shared Windows runner measured 105.2639 ms while the full Ubuntu and macOS jobs passed (no graph-source change from the previous main). Wall time from a heterogeneous runner does not establish a regression or substitute for reference-machine evidence. The K7 Chrome ready/script timings and historic benchmark evidence are unchanged and are not this Node fake-SVG check.
+
+The local reference command for this test-policy correction passed on 2026-12-28 (Node 24.21.0, Linux x64, Intel Core i5-13600K; load averages 4.40, 3.59, 3.05): samples **27.32, 23.54, 23.30, 29.32, 28.99 ms**, median **27.32 ms** (<100 ms). The ordinary focused test also passed with a reported median of 26.10 ms. These timings describe this local Node test, not a cross-host speedup or a new Chrome benchmark.
+
 ## Numeric and size correction before v1
 
 The exact opposite finite extrema in a full line chart previously produced invalid SVG without diagnostics. The current gate checks drawable X and Y extrema (including constant/singleton cases), finite geometry and shared lookup at known pixel positions, as well as consistent blank labels across the readout, summary, table and SVG for null or omitted JavaScript labels. The ordinary finite projection path and public types are unchanged. Linear tick selection at an overflowing extent may omit ticks; values remain available in chart readouts and the data table. This covers automatic line-domain render and aligned lookup, not arbitrary-precision arithmetic, explicit narrow viewports with off-screen outlier neighbors, or the full extreme-span brush/zoom/annotation/streaming feature matrix.
