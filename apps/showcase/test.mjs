@@ -33,6 +33,15 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/axylo/`);
   await page.locator("#hero-chart figure").waitFor();
   assert.equal(await page.locator("#pulse-count [data-count='24']").isDisabled(), true, "Offscreen lazy controls cannot swallow clicks");
+  // Check initial accessibility before any lazy examples are activated.
+  assert.equal(await page.locator("#stage-code").innerText(), "", "Evolution source starts lazy");
+  await page.addScriptTag({path: require.resolve("axe-core")});
+  const audit = async label => {
+    const violations = await page.evaluate(async () => (await window.axe.run({ runOnly: {type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]} })).violations.map(v => ({id:v.id, nodes:v.nodes.map(n => ({target:n.target,summary:n.failureSummary}))})));
+    console.log("axe " + label + ":", JSON.stringify(violations));
+    assert.deepEqual(violations, [], "WCAG A/AA axe violations");
+  };
+  await audit("initial load");
   if (process.env.AXYLO_SHOWCASE_SCREENSHOT) await page.screenshot({path: path.join(root, "desktop.png")});
   await page.locator("#theme").click();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
@@ -70,16 +79,13 @@ try {
   await page.locator("#stage-buttons [data-stage='0']").click();
   await page.locator("#stage-chart figure").waitFor();
   assert.deepEqual(errors, [], "No page errors or failed resources");
-  await page.addScriptTag({path: require.resolve("axe-core")});
   for (const width of [1440, 400, 320]) {
     await page.setViewportSize({ width, height: 850 });
     await page.waitForTimeout(200);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     assert.equal(overflow, false, `Page must fit viewport ${width}px`);
     if (width !== 320) {
-      const violations = await page.evaluate(async () => (await window.axe.run({ runOnly: {type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]} })).violations.map(v => ({id:v.id, nodes:v.nodes.map(n => ({target:n.target,summary:n.failureSummary}))})));
-      console.log("axe " + width + "px:", JSON.stringify(violations));
-      assert.deepEqual(violations, [], "WCAG A/AA axe violations");
+      await audit(width + "px");
     }
     if (process.env.AXYLO_SHOWCASE_SCREENSHOT && width === 400) { await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"})); await page.screenshot({path: path.join(root, "mobile.png")}); }
   }
