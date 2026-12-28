@@ -6,6 +6,7 @@ import type { LineState } from "./line.js";
 import { foregrounds, setAttr, svgNode, updateSvg } from "../shell/runtime.js";
 import type { ColumnReading } from "../shell/runtime.js";
 import { formatSig6 } from "../format/fast.js";
+import { interpolate } from "../stats/numeric.js";
 import { isRegularX, type RegularX } from "../features/regular-x.js";
 import type {
   DiagnosticSink,
@@ -259,9 +260,13 @@ export function niceDomain(min: number, max: number, count: number): [number, nu
   // Values a few rounding steps apart (0.7 + 0.2 + 0.1 against 1) have a step below the spacing of doubles
   // there, so the lattice cannot move and would leave a datum outside a zero-width domain, which projects
   // every mark to NaN. Such a range is one value for drawing purposes and is padded like one.
-  if (lo <= min && hi >= max) return [lo, hi];
-  const pad = Math.abs(min) * 0.1 || 1;
-  return [min - pad, max + pad];
+  if (!(lo <= min && hi >= max)) {
+    const pad = Math.abs(min) * 0.1 || 1;
+    lo = min - pad;
+    hi = max + pad;
+  }
+  // Neither rounding the lattice nor padding may create an infinite endpoint.
+  return [lo === -Infinity ? min : lo, hi === Infinity ? max : hi];
 }
 
 export function linearTicks(min: number, max: number, count: number): number[] {
@@ -365,7 +370,9 @@ function lineWindow(
   const end = hi + Number(hi > 0 && hi < n);
   const scale = dpr > 1 && dpr < Infinity ? dpr : 1;
   const kx = width / (x1 - x0);
-  const projectedX = (k: number) => left + (readX(k) - x0) * kx;
+  const projectedX = kx && 1 / kx
+    ? (k: number) => left + (readX(k) - x0) * kx
+    : (k: number) => project(readX(k), [x0, x1], left, width);
   // Zero selects the sparse encoder; a bucketed view carries its device columns per CSS pixel.
   return {
     lo,
@@ -946,10 +953,13 @@ export function createAlignedLookup(
   plot: Plot,
 ): LookupIndex {
   const kx = plot.width / (xDomain[1] - xDomain[0]),
-    ky = plot.height / (yDomain[1] - yDomain[0]);
+    ky = plot.height / (yDomain[1] - yDomain[0]),
+    fastX = kx && 1 / kx, fastY = ky && 1 / ky;
   return {
     hit(px: number, py: number, mode?: LookupMode): LookupHit | null {
-      const target = xDomain[0] + (px - plot.left) / kx;
+      const target = fastX
+        ? xDomain[0] + (px - plot.left) / kx
+        : interpolate(xDomain[0], xDomain[1], (px - plot.left) / plot.width);
       const lo = nearestX(x, order, n, target);
       const i = order ? order[lo]! : lo;
       let best = -1,
@@ -957,14 +967,15 @@ export function createAlignedLookup(
       // A gap projects to NaN or Infinity, which is never nearer than the best so far; so does the missing
       // value of an empty chart, which therefore ends at the same null as a row of gaps.
       ys.forEach((y, s) => {
-        const dy = Math.abs(plot.top + plot.height - (y[i]! - yDomain[0]) * ky - py);
+        const bottom = plot.top + plot.height;
+        const dy = Math.abs((fastY ? bottom - (y[i]! - yDomain[0]) * ky : project(y[i]!, yDomain, bottom, -plot.height)) - py);
         if (dy < dist) {
           dist = dy;
           best = s;
         }
       });
       if (best < 0) return null;
-      const dx = (xAt(x, i) - target) * kx;
+      const dx = fastX ? (xAt(x, i) - target) * kx : project(xAt(x, i), xDomain, plot.left, plot.width) - px;
       // Index encodes series-major position, matching the driver's readPoint numbering.
       return { index: best * n + lo, distance: Math.hypot(dx, mode === "x" ? 0 : dist) };
     },

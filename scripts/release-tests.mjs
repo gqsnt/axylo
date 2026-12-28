@@ -36,6 +36,8 @@ export const required = {
     'packages/axylo/test/vnext-sync-export.test.ts',
     'packages/axylo/test/w7-a11y-keyboard.test.ts',
     'packages/ssr/test/adoption.test.ts',
+    'packages/ssr/test/w28-extreme-ranges.test.ts',
+    'packages/ssr/test/conformance-missing-labels.test.ts',
     'packages/web-components/test/web-components.test.ts',
     'apps/docs/test/compile-examples.test.ts',
     'apps/docs/test/examples-ssr.test.ts',

@@ -22,6 +22,7 @@ function linePoints(values: readonly number[]): { x: number; y: number }[] {
     { width: WIDTH, height: HEIGHT, sink: { report: (d) => heard.push(d) } },
   );
   expect(heard).toEqual([]);
+  expect(svg).not.toMatch(/NaN|Infinity/);
   const d = /<path class="axylo-line"[^>]* d="([^"]*)"/.exec(svg)?.[1];
   expect(d).toBeDefined();
   return d!
@@ -38,6 +39,11 @@ const LINE_CASES: readonly (readonly [string, readonly number[]])[] = [
   ["a span of 2e-319", [10, 22, 18, 30].map((v) => v * 1e-320)],
   ["a span of 2e-307, whose reciprocal factor overflows", [1e-307, 2.2e-307, 1.8e-307, 3e-307]],
   ["a span of 1.6e308 that overflows only after widening", [-8e307, 8e307, 0, 4e307]],
+  ["the exact finite maximum extrema", [-MAX, 0, MAX]],
+  ["near the finite maximum", [MAX * 0.99, MAX]],
+  ["near the negative finite maximum", [-MAX, -MAX * 0.99]],
+  ["constant finite maximum", [MAX, MAX]],
+  ["constant negative finite maximum", [-MAX, -MAX]],
 ];
 
 describe("@axylo/ssr: finite values at the ends of the double range", () => {
@@ -58,6 +64,32 @@ describe("@axylo/ssr: finite values at the ends of the double range", () => {
         for (let j = 0; j < values.length; j++)
           if (values[i]! > values[j]!) expect(points[i]!.y).toBeLessThan(points[j]!.y);
     });
+
+  it("line: opposite finite X and Y extrema draw in the plot", () => {
+    const options = { label: "Extreme", data: { x: [-MAX, 0, MAX], series: [{ name: "A", values: [-MAX, 0, MAX] }] } };
+    const { svg } = renderToString(lineDriver, options, { width: WIDTH, height: HEIGHT });
+    const path = /<path class="axylo-line"[^>]* d="([^"]*)"/.exec(svg)![1]!;
+    expect(path).not.toMatch(/NaN|Infinity/);
+    const points = path.slice(1).split("L").map(pair => pair.split(",").map(Number));
+    expect(points).toHaveLength(3);
+    for (let i = 0; i < points.length; i++) {
+      expect(points[i]![0]).toBeGreaterThanOrEqual(0);
+      expect(points[i]![0]).toBeLessThanOrEqual(WIDTH);
+      expect(points[i]![1]).toBeGreaterThanOrEqual(0);
+      expect(points[i]![1]).toBeLessThanOrEqual(HEIGHT);
+      if (i) {
+        expect(points[i]![0]).toBeGreaterThan(points[i - 1]![0]!);
+        expect(points[i]![1]).toBeLessThan(points[i - 1]![1]!);
+      }
+    }
+  });
+
+  it("line: singleton X at the finite maximum draws valid geometry", () => {
+    const options = { data: { x: [MAX], series: [{ name: "A", values: [1] }] } };
+    const { svg } = renderToString(lineDriver, options, { width: WIDTH, height: HEIGHT });
+    const path = /<path class="axylo-line"[^>]* d="([^"]*)"/.exec(svg)![1]!;
+    expect(path).not.toMatch(/NaN|Infinity/);
+  });
 
   it("line: an ordinary range still draws the same path (the exact branch is only for unusable factors)", () => {
     // Domain 10..30 over the default 640 x 360 box: the lowest value is on the baseline, the highest at the top,
@@ -87,9 +119,6 @@ describe("@axylo/ssr: finite values at the ends of the double range", () => {
     );
   };
 
-  // Not fixed in this round: with the data itself at -MAX_VALUE and +MAX_VALUE no step fits, niceDomain falls
-  // back to padding by 10% of the minimum, and the domain becomes -Infinity..Infinity before anything is drawn.
-  it.todo("line: values at exactly -Number.MAX_VALUE and +Number.MAX_VALUE draw inside the plot");
 
   it("funnel: values near Number.MAX_VALUE keep stage widths in proportion to the values", () => {
     // 600 px of plot times 1e307 is past Number.MAX_VALUE; the values themselves are not.
@@ -107,6 +136,17 @@ describe("@axylo/ssr: finite values at the ends of the double range", () => {
       expect(top[0]).toBeGreaterThan(0);
       expect(top[1]! / top[0]!).toBeCloseTo(0.42, 2);
       expect(top[2]! / top[0]!).toBeCloseTo(0.18, 2);
+    }
+  });
+});
+
+describe("extreme cartesian lookup", () => {
+  it("finds positions and readings across an overflowing span", async () => {
+    const { createAlignedLookup } = await import("../../axylo/src/charts/cartesian-core.js");
+    const x = [-MAX, 0, MAX];
+    const hit = createAlignedLookup(x, [x], null, 3, [-MAX, MAX], [-MAX, MAX], { left: 10, top: 20, width: 100, height: 100 }).hit;
+    for (const [index, px, py] of [[0, 10, 120], [1, 60, 70], [2, 110, 20]] as const) {
+      expect(hit(px, py)).toEqual({ index, distance: 0 });
     }
   });
 });

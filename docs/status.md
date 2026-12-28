@@ -21,6 +21,22 @@ The public boundary is the documented exports, subject to the [stability notes](
 
 The [bundle receipt](https://gqsnt.github.io/axylo/benchmarks/) identifies the deployed commit. [C100 timings and memory](https://gqsnt.github.io/axylo/performance/) remain historical measurements at their recorded revision. The protocol checks produce no new timing claim.
 
+## Numeric and size correction before v1
+
+The exact opposite finite extrema in a full line chart previously produced invalid SVG without diagnostics. The current gate checks drawable X and Y extrema (including constant/singleton cases), finite geometry and shared lookup at known pixel positions, as well as consistent blank labels across the readout, summary, table and SVG for null or omitted JavaScript labels. The ordinary finite projection path and public types are unchanged. Linear tick selection at an overflowing extent may omit ticks; values remain available in chart readouts and the data table. This is not a promise of arbitrary-precision arithmetic.
+
+The correctness change warrants a one-time, explicit exception to the fixed-size caps for exactly five packed artifacts; no new runtime dependency or comparative timing claim is introduced. Packed gzip-9 bytes on the same local build environment, before `b48be4a` and after the numeric/label fix; new ceilings are the first multiple of 64 B above the latter measurement.
+
+| Packed artifact | Before | Old cap | After | New cap |
+|---|---:|---:|---:|---:|
+| Root line | 25,251 | 25,280 | 25,376 | 25,408 |
+| Complete bundle | 119,596 | 119,616 | 119,735 | 119,744 |
+| Lean line | 14,139 | 14,144 | 14,259 | 14,272 |
+| Bubble | 15,089 | 15,104 | 15,107 | 15,168 |
+| Script-tag JS plus CSS | 122,933 | 123,072 | 123,086 | 123,136 |
+
+All other existing caps stay fixed. These are bundle measurements, not historical C100 CPU/memory data; no historical evidence was changed. The prior caps and measurements are retained here and at `b48be4a`. The current receipt and full test results must be produced from the final clean candidate.
+
 ## Outstanding acceptance and ownership
 
 **Stable sign-off remains blocked.** The [original release plan](03-plan-typescript-release.md) requires the acceptance matrix and independent review. The [legacy diagnostic workflow](../.github/workflows/release-evidence.yml) still fails on pre-vNext paths such as `packages/axylo/test/browser/acceptance/l-legibility.browser.test.ts` and missing diagnostic citations. Its static check alone cannot certify release. The [strict checker](../acceptance/README.md) still needs migrated criterion and journey evidence, current clean provenance, cross-engine results and review of outstanding measurements, gaps and rehearsals. No criterion has been waived by the current checks. The [criterion-by-criterion migration ledger](evidence/v1-legacy-mapping.md) identifies current direct evidence, explicit changed contracts, unqualified claims and historical-only results for all 98 original criteria and 16 journeys; it is not a legacy strict pass.

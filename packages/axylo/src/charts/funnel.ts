@@ -70,8 +70,8 @@ const validNeck = (value: unknown): value is number =>
 
 export function prepareFunnel(options: FunnelOptions, sink: DiagnosticSink): FunnelState | null {
   const stages: FunnelStage[] = options.stages
-    ? [...options.stages]
-    : (options.categories ?? []).map((name, i) => ({ name, value: options.values?.[i] ?? NaN }));
+    ? options.stages.map(stage => stage.name == null ? { ...stage, name: "" } : stage)
+    : (options.categories ?? []).map((name, i) => ({ name: name ?? "", value: options.values?.[i] ?? NaN }));
   for (let i = 0; i < stages.length; i++) {
     const v = stages[i]!.value;
     const invalid = !Number.isFinite(v);

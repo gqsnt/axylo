@@ -119,7 +119,7 @@ export interface LineState {
 const sameDomain = (a: Domain, b: Domain) => a[0] === b[0] && a[1] === b[1];
 
 function xRange(first: number, last: number, n: number): Domain {
-  return n > 1 ? [first, last] : [first - 1, first + 1];
+  return n > 1 ? [first, last] : first - 1 < first + 1 ? [first - 1, first + 1] : niceDomain(first, first, 5);
 }
 
 function reportGaps(sink: DiagnosticSink, count: number): void {

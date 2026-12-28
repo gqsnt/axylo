@@ -11,7 +11,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { ChartDriver } from "axylo/shell";
-import { barDriver, dumbbellDriver, heatmapDriver, lollipopDriver, parallelDriver, slopeDriver } from "axylo";
+import { barDriver, dumbbellDriver, heatmapDriver, lollipopDriver, parallelDriver, slopeDriver, polarBarDriver, funnelDriver, waterfallDriver, radarDriver, donutDriver } from "axylo";
 import { renderTableHtml, renderToString } from "../src/index.js";
 
 type Label = string | undefined | null;
@@ -94,6 +94,36 @@ const DRIVERS: readonly LabelledDriver[] = [
       names: ["Alpha", "Beta"],
       dimensions: labels.map((label, i) => ({ label, values: [1 + i, 4 - i] })),
     }),
+  },
+  ...(["radial", "rose", "stacked"] as const).map(mode => ({
+    name: "polar bar " + mode,
+    driver: polarBarDriver,
+    options: (categories: readonly Label[]) => ({ label: "Ranking", categories, mode, values: [95, 88, 99] }),
+  })),
+  {
+    name: "funnel stages",
+    driver: funnelDriver,
+    options: (labels) => ({ label: "Ranking", stages: labels.map((name, i) => ({ name, value: 100 - i * 10 })) }),
+  },
+  {
+    name: "funnel categories",
+    driver: funnelDriver,
+    options: (categories) => ({ label: "Ranking", categories, values: [100, 90, 80] }),
+  },
+  {
+    name: "waterfall categories",
+    driver: waterfallDriver,
+    options: (categories) => ({ label: "Ranking", categories, values: [95, 88, 99] }),
+  },
+  {
+    name: "radar axes",
+    driver: radarDriver,
+    options: (axes) => ({ label: "Ranking", axes, series: [{ name: "Score", values: [95, 88, 99] }] }),
+  },
+  {
+    name: "donut slices",
+    driver: donutDriver,
+    options: (labels) => ({ label: "Ranking", data: labels.map((label, i) => ({ label, value: 100 - i * 10 })) }),
   },
 ];
 
@@ -180,6 +210,4 @@ describe("a missing label is never printed as `undefined` or `null`, on any surf
     }
   });
 
-  // Same contract, fixes queued in other clones; move each into DRIVERS when its patch lands.
-  it.todo("polarBar, funnel, waterfall, radar, donut (queued: lab-w34-axis-dx-sre)");
 });

@@ -117,7 +117,7 @@ export function polarBarMarks(
 
 function pointOf(s: PolarBarState, index: number): PolarBarPoint {
   const m = s.series.length, category = (index / m) | 0, series = index % m;
-  return { index, category, series, categoryName: s.options.categories[category]!, seriesName: nameOf(s.series[series]!.name, series), value: valueAt(s, series, category) };
+  return { index, category, series, categoryName: s.options.categories[category] ?? "", seriesName: nameOf(s.series[series]!.name, series), value: valueAt(s, series, category) };
 }
 const text = (s: PolarBarState, p: PolarBarPoint): string =>
   `${s.series.length > 1 ? `${p.seriesName}, ` : ""}${p.categoryName}: ${p.value === null ? "No data" : s.values.format(p.value)}`;
@@ -174,7 +174,7 @@ export const polarBarNavigate = (s: PolarBarState, index: number, key: Navigatio
   navigateIndex(s.options.categories.length * s.series.length, index, key);
 export function polarBarTable(s: PolarBarState, page: number, size: number, format?: NumberText): TablePage {
   return pageOf(["Category", ...s.series.map((x, k) => nameOf(x.name, k))], s.options.categories.length, page, size, (c) => [
-    s.options.categories[c]!,
+    s.options.categories[c] ?? "",
     ...s.series.map((_, k) => {
       const v = valueAt(s, k, c);
       return v === null ? (format ? "" : "No data") : format ? format(v) : s.values.format(v);
@@ -223,7 +223,7 @@ export const polarBarDriver: TableDriver<PolarBarOptions, PolarBarState, PolarBa
     });
     return out;
   },
-  keyOf: (s, index) => (inRange(index, s.options.categories.length * s.series.length) ? s.options.categories[(index / s.series.length) | 0]! : null),
+  keyOf: (s, index) => (inRange(index, s.options.categories.length * s.series.length) ? (s.options.categories[(index / s.series.length) | 0] ?? null) : null),
   resolveKey(s, key, seriesIndex) {
     const m = s.series.length, cat = resolveLabel(s.options.categories, key);
     return m && cat >= 0 ? cat * m + clampSeries(m, seriesIndex) : -1;
