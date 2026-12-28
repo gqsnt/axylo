@@ -45,7 +45,10 @@ it("checks the framework documentation scripts and component props against the p
   }
   try {
     expect(JSON.parse(fs.readFileSync(path.join(root, 'packages/axylo/package.json'), 'utf8')).exports['./style.css']).toBeDefined();
-    write("css.d.ts", 'declare module "axylo/style.css" {}');
+    // A hidden CSS shim would let the examples pass while a fresh TypeScript app fails.
+    const declaration = read("pages/frameworks.md").match(/`(declare module "axylo\/style\.css";)`/)?.[1];
+    expect(declaration, "CSS declaration in the framework guide").toBeDefined();
+    write("css.d.ts", declaration!);
     for (const page of ["frameworks", ...packages, "ssr-web-components"]) {
       const source = read("pages/" + page + ".md");
       let i = 0;
@@ -82,7 +85,7 @@ it("checks the framework documentation scripts and component props against the p
           target: "ES2022", module: "ESNext", moduleResolution: "Bundler",
           jsx: "react-jsx", ...(page === "preact" ? { jsxImportSource: "preact" } : {}),
           lib: ["ES2022", "DOM", "DOM.Iterable"], types: [],
-          strict: true, noUncheckedIndexedAccess: true, skipLibCheck: false, noEmit: true,
+          strict: true, noUncheckedSideEffectImports: true, noUncheckedIndexedAccess: true, skipLibCheck: false, noEmit: true,
         },
         files: [path.join(dir, "css.d.ts"), ...snippets], include: [],
       }));

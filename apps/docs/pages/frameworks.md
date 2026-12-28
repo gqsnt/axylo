@@ -66,7 +66,7 @@ Pass `orders` initially and `nextOrders` as a new options prop when your applica
 
 ## Styles and sizing
 
-Use the complete stylesheet once for your application. A bundler with CSS imports can resolve `import "axylo/style.css"`; alternatively copy the package's `dist/style.css` to a same-origin public asset and link it from the document head.
+If your bundler handles CSS, use `import "axylo/style.css"` once. If TypeScript reports TS2882 on that import, add `declare module "axylo/style.css";` to an application `.d.ts` file. Alternatively, omit the import and link a same-origin copy of `node_modules/axylo/dist/style.css` in the document head.
 
 ```css
 .plot {

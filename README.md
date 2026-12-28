@@ -44,7 +44,7 @@ Install the packed core in your application. Download `axylo-1.0.0.tgz` from [Pa
 npm install ./axylo-1.0.0.tgz
 ```
 
-Use an ESM bundler. For CSS imports, use `import "axylo/style.css"` once and omit the link below. Otherwise copy `node_modules/axylo/dist/style.css` to `/assets/axylo.css` on the same origin. Give the host a height in your application stylesheet, for example `#chart { height: 280px; }`. Add this markup before the bundled module runs.
+Use an ESM bundler. For [CSS imports](apps/docs/pages/getting-started.md#the-first-chart), use `import "axylo/style.css"` once and omit the link below. Otherwise copy `node_modules/axylo/dist/style.css` to `/assets/axylo.css` on the same origin. Give the host a height in your application stylesheet, for example `#chart { height: 280px; }`. Add this markup before the bundled module runs.
 
 ```html
 <link rel="stylesheet" href="/assets/axylo.css">
