@@ -11,7 +11,7 @@ import { AxyloLine as PreactLine } from '@axylo/preact';
 import { mount, unmount } from 'svelte';
 import SvelteLine from './Chart.js';
 import { createRoot as solidRoot, createSignal, createMemo } from 'solid-js';
-import { AxyloLine as SolidLine } from '@axylo/solid';
+import { AxyloLine as SolidLine, createAxyloChart } from '@axylo/solid';
 
 const bindings = {
   controller(host, options) {
@@ -38,6 +38,15 @@ const bindings = {
   svelte(host, options) {
     const chart = mount(SvelteLine, { target: host, props: { options } });
     return [next => chart.replace(next), () => unmount(chart)];
+  },
+  "solid-late-ref"(host, options) {
+    return solidRoot(dispose => {
+      const [current, update] = createSignal(options);
+      let ref;
+      createAxyloChart(() => ref, () => ({ driver: lineDriver, options: current() }));
+      ref = host;
+      return [update, dispose];
+    });
   },
   solid(host, options) {
     return solidRoot(dispose => {

@@ -4,9 +4,9 @@
 
 ## Mount a line chart
 
-Pass the [shared line options](frameworks.md#use-the-same-chart-options) as reactive props. Read `props.options` inside the JSX expression rather than destructuring and losing reactive access.
+Pass the [shared line options](frameworks.md#use-the-same-chart-options) as reactive props. The following client component creates its host directly inside a Solid owner, without depending on a JSX compiler.
 
-```tsx
+```ts
 import { AxyloLine } from "@axylo/solid";
 import type { LineOptions } from "axylo/charts/line";
 import { interactive, legend } from "axylo/features/external-css";
@@ -14,23 +14,20 @@ import "axylo/style.css";
 
 export function OrdersChart(props: { options: LineOptions }) {
   const features = [...interactive(), legend()];
-
-  return (
-    <div class="plot">
-      <AxyloLine options={props.options} features={features} />
-    </div>
-  );
+  const host = AxyloLine({
+    get options() { return props.options; },
+    features,
+  });
+  host.className = "plot";
+  return host;
 }
 ```
 
-The Solid wrapper creates its internal host directly; it does not expose a `class` prop on the controller configuration. Size the outer and inner elements in your application stylesheet:
-
 ```css
 .plot { width: 100%; height: 280px; min-width: 0; }
-.plot > div { height: 100%; min-width: 0; }
 ```
 
-In a parent, pass the current value of your options signal, for example `<OrdersChart options={options()} />`. Set the signal to a fresh options object when data changes. The adapter's effect tracks config changes and updates the chart; disposing the owner destroys the controller. Create the feature array once per component owner.
+Pass reactive options from a parent Solid owner. Set a fresh options object when data changes. The adapter tracks config changes and updates the chart; disposing the owner destroys the controller. Create the feature array once per component owner. The tested contract is the client owner lifecycle, not every JSX compiler combination.
 
 ## Own the host or bind another driver
 

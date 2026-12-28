@@ -18,18 +18,19 @@ export function createAxyloChart<Options, State, Point, Delta = never>(
   // Snapshot before applying so a computed prop getter is evaluated in the compute phase.
   const compute = () => {
     const nextContainer = getContainer();
-    if (!nextContainer) return { container: nextContainer, config: undefined };
     const config = { ...getConfig() };
     if (config.size) config.size = { width: config.size.width, height: config.size.height };
     return { container: nextContainer, config };
   };
-  const apply = ({ container: nextContainer, config }: ReturnType<typeof compute>) => {
+  const apply = ({ config }: ReturnType<typeof compute>) => {
+    // A plain ref may be assigned after initial compute but before effects apply.
+    const nextContainer = getContainer();
     if (container !== nextContainer) {
       controller?.destroy();
       controller = undefined;
       container = nextContainer;
     }
-    if (!nextContainer || !config) return;
+    if (!nextContainer) return;
     if (controller) controller.update(config);
     else controller = createAxyloController(nextContainer, config);
   };

@@ -169,7 +169,7 @@ async function checkFrameworkOrigins(cwd) {
   console.log('All nine packed notice inventories and framework source/peer origins passed');
 }
 
-async function checkPeers(cwd, mode, names = ['controller', ...adapters]) {
+async function checkPeers(cwd, mode, names = ['controller', ...adapters, 'solid-late-ref']) {
   // Compile a real use: directive with the same Svelte installed in the isolated application.
   runNode(cwd, `
     import { compile } from 'svelte/compiler';
@@ -186,7 +186,7 @@ async function checkPeers(cwd, mode, names = ['controller', ...adapters]) {
   `);
   const result = await build({
     absWorkingDir: cwd, bundle: true, write: false, platform: 'browser', outdir: 'out', minify: mode === 'production',
-    conditions: [mode], define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
+    conditions: [mode], define: { 'process.env.NODE_ENV': JSON.stringify(mode), __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false' },
     stdin: { contents: fs.readFileSync(path.join(import.meta.dirname, 'mount.js'), 'utf8'), resolveDir: cwd },
     plugins: [fixtureGuard([cwd])],
   });
@@ -198,6 +198,7 @@ async function checkPeers(cwd, mode, names = ['controller', ...adapters]) {
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (['warning', 'error'].includes(message.type())) errors.push(message.text()); });
     await page.setContent('<style>div {width:480px;height:280px}</style><main></main>');
     for (const file of result.outputFiles) {
       if (file.path.endsWith('.css')) await page.addStyleTag({ content: file.text });
@@ -260,8 +261,8 @@ try {
   await checkPeers(current, 'development');
   const solid1 = install('frameworks-solid1', { ...all }, true, true);
   checkTypes(solid1);
-  await checkPeers(solid1, 'production', ['solid']);
-  await checkPeers(solid1, 'development', ['solid']);
+  await checkPeers(solid1, 'production', ['solid', 'solid-late-ref']);
+  await checkPeers(solid1, 'development', ['solid', 'solid-late-ref']);
   console.log('Packed framework types, geometry updates, lifecycles and both Solid majors passed');
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });

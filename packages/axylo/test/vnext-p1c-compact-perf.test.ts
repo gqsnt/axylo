@@ -89,6 +89,24 @@ class FakeDoc {
 }
 
 describe("P1-C: compact() / sparkline() hot-path performance & DOM reuse", () => {
+  it("supports a 24×16 fixed compact host and defaults an unsized host to 120×32", () => {
+    const doc = new FakeDoc();
+    const host = doc.createElement("div", 0, 0);
+    const fixed = compact(host as unknown as HTMLElement, { values: [1, 2, 1], width: 24, height: 16 });
+    expect(host.children[0]!.getAttribute("viewBox")).toBe("0 0 24 16");
+    expect(host.children[0]!.getAttribute("role")).toBe("img");
+    expect(host.count()).toBe(2);
+    expect(doc.resizeObservers).toBe(0);
+    fixed.destroy();
+    expect(host.count()).toBe(0);
+    const auto = compact(host as unknown as HTMLElement, { values: [1, 2, 1] });
+    expect(host.children[0]!.getAttribute("viewBox")).toBe("0 0 120 32");
+    expect(host.count()).toBe(2);
+    auto.destroy();
+    expect(host.count()).toBe(0);
+    expect(doc.resizeObservers).toBe(0);
+  });
+
   it("reuses <svg> and <path> in place on update() and resize() with minimal attribute writes", () => {
     expect(sparkline).toBe(compact);
     const doc = new FakeDoc(2);

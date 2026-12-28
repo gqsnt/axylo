@@ -41,6 +41,7 @@ type Fixture = {
   index?: number;
   count?: number;
   rejects?: string;
+  fallback?: string;
 };
 
 const inputs = diagnostics.flatMap((entry) =>
@@ -101,7 +102,7 @@ describe("packed browser diagnostics match the reference", () => {
                 sink: { report: (diagnostic) => heard.push(diagnostic) },
               });
               await chart.ready;
-              return { rejected: false, heard, stored: chart.diagnostics() };
+              return { rejected: false, heard, stored: chart.diagnostics(), svgText: target.querySelector("svg")?.textContent };
             } catch (error) {
               if (!(error instanceof Error) || !error.message.startsWith("axylo/shell: options rejected"))
                 throw error;
@@ -116,6 +117,7 @@ describe("packed browser diagnostics match the reference", () => {
 
         const rejected = fixture.rejects === "always" || (strict && fixture.rejects === "strict");
         expect(run.rejected, `strict=${strict}`).toBe(rejected);
+        if (fixture.fallback && !rejected) expect(run.svgText).toContain(fixture.fallback);
         const matching = run.heard.filter(
           (d) =>
             d.code === code &&

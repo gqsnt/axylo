@@ -122,7 +122,7 @@ export const diagnostics = [
     code: "AX130",
     level: "warning",
     title: "More than eight series",
-    condition: "A bar chart has more than eight series.",
+    condition: "An area, bar or scatter chart has more than eight series.",
     drawn: "All series are kept.",
     fix: "Filter the series or split them across charts when readers need to compare individual series.",
     driver: "barDriver",
@@ -132,6 +132,22 @@ export const diagnostics = [
 }`,
     count: 9,
     rejects: "strict",
+    cases: [
+      {
+        label: "area",
+        driver: "areaDriver",
+        options: `{ data: { x: [1, 2], series: Array.from({ length: 9 }, (_, i) => ({ name: 'Group ' + i, values: [i + 1, i + 2] })) } }`,
+        count: 9,
+        rejects: "strict",
+      },
+      {
+        label: "scatter",
+        driver: "scatterDriver",
+        options: `{ series: Array.from({ length: 9 }, (_, i) => ({ name: 'Group ' + i, x: [1, 2], y: [i + 1, i + 2] })) }`,
+        count: 9,
+        rejects: "strict",
+      },
+    ],
   },
   {
     code: "AX132",
@@ -177,6 +193,15 @@ export const diagnostics = [
   series: [{ name: 'Orders', values: [12, 15] }],
 }`,
     size: { width: 50, height: 100 },
+    cases: [
+      {
+        label: "mixed Cartesian",
+        driver: "cartesianDriver",
+        options: `{ layers: [{ kind: 'line', x: [1, 2], y: [3, 5] }] }`,
+        size: { width: 150, height: 100 },
+        fallback: "View the data in the table.",
+      },
+    ],
   },
   {
     code: "AX143",

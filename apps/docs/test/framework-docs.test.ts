@@ -31,7 +31,7 @@ it("documents only named wrappers actually exported by each framework barrel", (
 });
 
 it("checks the framework documentation scripts and component props against the public adapter types", () => {
-  // The workspace supplies peer type fixtures, not the complete framework runtimes or SFC compilers.
+  // Compile each integration independently with real installed peer declarations.
   // Compile the actual TS/TSX snippets. For Vue and Svelte, compile the script and check the wrapper
   // config used by the template; full framework template compilation/runtime remains a separate test.
   const cache = path.join(docs, ".cache");
@@ -45,7 +45,7 @@ it("checks the framework documentation scripts and component props against the p
   }
   try {
     expect(JSON.parse(fs.readFileSync(path.join(root, 'packages/axylo/package.json'), 'utf8')).exports['./style.css']).toBeDefined();
-    write("jsx.d.ts", 'declare module "axylo/style.css" {} declare namespace JSX { interface Element {} type ElementType = string | ((props: never) => unknown); interface IntrinsicElements { div: { ref?: unknown; className?: string; class?: string; children?: unknown } } }');
+    write("css.d.ts", 'declare module "axylo/style.css" {}');
     for (const page of ["frameworks", ...packages, "ssr-web-components"]) {
       const source = read("pages/" + page + ".md");
       let i = 0;
@@ -70,31 +70,24 @@ it("checks the framework documentation scripts and component props against the p
         }
       }
     }
-    const src = (name: string, file = "index.ts") => path.join(root, "packages", name, "src", file);
-    const paths = {
-      axylo: [src("axylo")],
-      "axylo/*": [src("axylo", "*.ts")],
-      "@axylo/ssr": [src("ssr")],
-      "@axylo/ssr/client": [src("ssr", "client.ts")],
-      "@axylo/web-components": [src("web-components")],
-      "@axylo/framework-core": [src("framework-core")],
-      ...Object.fromEntries(packages.map(name => ["@axylo/" + name, [src(name)]])),
-    };
-    const peerDeclarations = ["react", "vue", "solid", "preact"].map(name => src(name, "peer-" + name + ".d.ts"));
-    const project = path.join(dir, "tsconfig.json");
-    fs.writeFileSync(project, JSON.stringify({
-      compilerOptions: {
-        target: "ES2022", module: "ESNext", moduleResolution: "Bundler",
-        jsx: "preserve", lib: ["ES2022", "DOM", "DOM.Iterable"], types: [],
-        strict: true, noUncheckedIndexedAccess: true, skipLibCheck: true, noEmit: true, paths,
-      },
-      files: [...files, src("axylo", "core/globals.d.ts"), ...peerDeclarations],
-      include: [],
-    }));
     expect(files.length).toBeGreaterThanOrEqual(10);
     const typescript = require.resolve("typescript/package.json");
     const compiler = path.resolve(path.dirname(typescript), require(typescript).bin.tsc);
-    execFileSync(process.execPath, [compiler, "-p", project, "--noEmit"], { stdio: ["ignore", "inherit", "inherit"] });
+    for (const page of ["frameworks", ...packages, "ssr-web-components"]) {
+      const snippets = files.filter(file => path.basename(file).startsWith(page + "-"));
+      if (!snippets.length) continue;
+      const project = path.join(dir, page + ".json");
+      fs.writeFileSync(project, JSON.stringify({
+        compilerOptions: {
+          target: "ES2022", module: "ESNext", moduleResolution: "Bundler",
+          jsx: "react-jsx", ...(page === "preact" ? { jsxImportSource: "preact" } : {}),
+          lib: ["ES2022", "DOM", "DOM.Iterable"], types: [],
+          strict: true, noUncheckedIndexedAccess: true, skipLibCheck: false, noEmit: true,
+        },
+        files: [path.join(dir, "css.d.ts"), ...snippets], include: [],
+      }));
+      execFileSync(process.execPath, [compiler, "-p", project, "--noEmit"], { stdio: ["ignore", "inherit", "inherit"] });
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

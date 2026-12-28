@@ -15,7 +15,7 @@ Axylo owns the contents of a chart's host element. Your application framework ow
 | [Custom element](ssr-web-components.md#web-components) | `@axylo/web-components` | Axylo core; browser Custom Elements |
 | Any other framework | `axylo` | Standard browser APIs |
 
-**Release scope.** All nine packages (core, SSR, Web Components, shared controller and five adapters) are unpublished `1.0.0` candidates. The [Pages preview](https://gqsnt.github.io/axylo/benchmarks/) currently exposes just the core, SSR and Web Components tarballs. For the other six packages use the matching local package instructions below.
+**Release scope.** All nine packages (core, SSR, Web Components, shared controller and five adapters) are unpublished `1.0.0` candidates. The [Pages preview](https://gqsnt.github.io/axylo/benchmarks/) currently exposes just the core, SSR and Web Components tarballs. The framework packages are not published to npm or included in those tarballs. Solid’s npm peer expression is `^1.9.21 || ^2.0.6`. For the other six packages use the matching local package instructions below.
 
 The current packed-consumer gate checks the client lifecycle (line mount, in-place options and geometry update, disposal) in production and development bundles: React and React DOM 19.3.1 including StrictMode, Vue 3.5.48, Svelte 5.63.0 with its compiled action, Solid 1.9.21 and 2.0.6 with real reactive owners, and Preact 11.3.0. It also checks TypeScript strict consumer imports and malformed options against actual peer types in Bundler and NodeNext resolution. These are the exact tested versions, not a claim that every later semver-compatible version, every wrapper, framework-native server rendering/hydration path or every compiler/JSX/template combination has been tested. The declared peer bounds intentionally exclude older/unverified major versions. Use the independent SSR API or client-only mount where needed. See [release evidence](../../../docs/status.md).
 
@@ -76,7 +76,7 @@ Use the complete stylesheet once for your application. A bundler with CSS import
 }
 ```
 
-When a wrapper accepts a host class (React, Vue, Preact), apply `plot` directly. Svelte actions attach to your own host. For Solid's driver-bound component, use a sized outer container and let the component's generated host fill it (see [Solid](solid.md)). Pass an explicit `size: { width: 640, height: 360 }` when deterministic dimensions are useful, including an SSR match.
+When a wrapper accepts a host class (React, Vue, Preact), apply `plot` directly. Svelte actions attach to your own host. For Solid, size the host directly (see [Solid](solid.md)). Pass an explicit `size: { width: 640, height: 360 }` when deterministic dimensions are useful, including an SSR match.
 
 The stylesheet follows the page's color scheme and inherits CSS tokens. Set tokens from your application stylesheet or a theme class; do not rebuild chart options just to toggle dark mode. With a strict `style-src 'self'` policy, link same-origin CSS and use features from `axylo/features/external-css` rather than inline host styling.
 

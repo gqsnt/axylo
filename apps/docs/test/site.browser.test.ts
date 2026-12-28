@@ -39,7 +39,7 @@ const all = [
 
 describe('site pages', () => {
   it.each(all)('%s', async file => {
-    for (const [width, scheme] of [[390, 'dark'], [1280, 'light']] as const) {
+    for (const [width, scheme] of [[320, 'dark'], [1280, 'light']] as const) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, locale: 'en-US' });
       const page = await context.newPage();
       const errors: string[] = [];

@@ -30,6 +30,7 @@ export const required = {
     'packages/axylo/test/shell-contracts.test.ts',
     'packages/axylo/test/shell-runtime.test.ts',
     'packages/axylo/test/vnext-line.test.ts',
+    'packages/axylo/test/vnext-p1c-compact-perf.test.ts',
     'packages/axylo/test/c15-four-charts.test.ts',
     'packages/axylo/test/vnext-k4-delta-stream.test.ts',
     'packages/axylo/test/vnext-sync-export.test.ts',

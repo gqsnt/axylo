@@ -4,7 +4,7 @@
  * accessible name, marks drawn, no console errors or warnings. Diagnostics of level error or warning print with
  * console.warn in every build (spec 3.5), so a clean console also means no error diagnostics; the error state
  * is checked as well. Also: the title is not required by either route (without it the chart still draws, with
- * a generated name, and raises only AX140), and importing the package changes nothing in the document (the
+ * a generated name, and raises no diagnostic), and importing the package changes nothing in the document (the
  * `sideEffects` claim).
  *
  * Scope (DX1): the documented first chart is a line chart; these tests establish DX1 for that chart by npm

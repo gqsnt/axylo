@@ -6,7 +6,7 @@ The package exports `AxyloChart` and `createAxyloChart` for use with a chart
 driver, plus `createSolidChart` to bind a driver to a component. The named
 components come with their drivers bound: `AxyloArea`, `AxyloBar`, `AxyloDonut`,
 `AxyloHistogram`, `AxyloLine`, `AxyloPie`, `AxyloScatter`, and `AxyloWaterfall`.
-Pass reactive options as `<AxyloLine options={options()} />`.
+Inside a client Solid owner, pass reactive options with `AxyloLine({ get options() { return options() } })`; the result is an HTMLDivElement.
 
 The package also exports the types `SolidChartProps` and `AxyloSolidProps`.
 `AxyloSolidProps` is an alias of `AxyloFrameworkProps` from
@@ -14,7 +14,7 @@ The package also exports the types `SolidChartProps` and `AxyloSolidProps`.
 
 To own the host directly, use the adapter helper. It tracks options and disposes the controller with the Solid owner.
 
-```tsx
+```ts
 import { createAxyloChart } from '@axylo/solid';
 import { lineDriver, type LineOptions } from 'axylo/charts/line';
 import 'axylo/style.css';
@@ -26,6 +26,6 @@ export function RevenueChart(props: { options: LineOptions }) {
 }
 ```
 
-Pass a signal value as `<RevenueChart options={options()} />`. Set a new options
+Pass reactive props from a Solid owner. Set a new options
 object to update the existing chart in place. Keep the driver and any feature
 array stable to avoid remounting.
