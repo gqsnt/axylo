@@ -14,25 +14,30 @@ export function createAxyloChart<Options, State, Point, Delta = never>(
   let container: HTMLElement | null | undefined;
   let controller: AxyloController<Options, Point> | undefined;
 
-  // Solid 2 split createEffect into compute and apply. Its tracked effect retains the single-callback API.
-  const track = "createTrackedEffect" in solid && typeof solid.createTrackedEffect === "function"
-    ? solid.createTrackedEffect
-    : solid.createEffect;
-  track(() => {
+  // Solid 2 separates reactive reads from imperative writes. Solid 1 uses one tracked effect.
+  // Snapshot before applying so a computed prop getter is evaluated in the compute phase.
+  const compute = () => {
     const nextContainer = getContainer();
+    if (!nextContainer) return { container: nextContainer, config: undefined };
+    const config = { ...getConfig() };
+    if (config.size) config.size = { width: config.size.width, height: config.size.height };
+    return { container: nextContainer, config };
+  };
+  const apply = ({ container: nextContainer, config }: ReturnType<typeof compute>) => {
     if (container !== nextContainer) {
       controller?.destroy();
       controller = undefined;
       container = nextContainer;
     }
-    if (!nextContainer) return;
-
-    // Read reactive props here and give the controller a snapshot to compare on the next run.
-    const config = { ...getConfig() };
-    if (config.size) config.size = { width: config.size.width, height: config.size.height };
+    if (!nextContainer || !config) return;
     if (controller) controller.update(config);
     else controller = createAxyloController(nextContainer, config);
-  });
+  };
+  if ("createTrackedEffect" in solid && typeof solid.createTrackedEffect === "function") {
+    solid.createEffect(compute, apply);
+  } else {
+    solid.createEffect(() => apply(compute()));
+  }
 
   solid.onCleanup(() => controller?.destroy());
 }

@@ -10,7 +10,7 @@ const root = path.resolve(docs, "../..");
 const read = (file: string) => fs.readFileSync(path.join(docs, file), "utf8");
 const packages = ["react", "vue", "svelte", "solid", "preact"] as const;
 
-it("documents only named wrappers actually exported by each source-preview barrel", () => {
+it("documents only named wrappers actually exported by each framework barrel", () => {
   const overview = read("pages/frameworks.md");
   for (const name of packages) {
     const source = fs.readFileSync(path.join(root, "packages", name, "src/index.ts"), "utf8");

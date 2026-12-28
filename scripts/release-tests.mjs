@@ -7,8 +7,26 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const required = {
+export const required = {
   unit: [
+    'packages/axylo/test/animate.test.ts',
+    'packages/axylo/test/c4-cartesian-feel.test.ts',
+    'packages/axylo/test/c4-defaults-entries.test.ts',
+    'packages/axylo/test/c44-compact-isolated-samples.test.ts',
+    'packages/axylo/test/c55-text-legibility.test.ts',
+    'packages/axylo/test/vnext-c7-w1a-device-columns.test.ts',
+    'packages/axylo/test/vnext-c7-w1b-tooltip.test.ts',
+    'packages/axylo/test/vnext-cartesian.test.ts',
+    'packages/axylo/test/vnext-core-charts.test.ts',
+    'packages/axylo/test/vnext-k2a-format-donut.test.ts',
+    'packages/axylo/test/vnext-k2cd-theme-alloc.test.ts',
+    'packages/axylo/test/vnext-k3a-line-zoom.test.ts',
+    'packages/axylo/test/vnext-k3b-scatter-bubble.test.ts',
+    'packages/axylo/test/vnext-s1a-ux-chrome.test.ts',
+    'packages/axylo/test/w11-a11y-highcontrast.test.ts',
+    'packages/axylo/test/w12-time-axis-dates.test.ts',
+    'packages/axylo/test/w27-shown-number-noise.test.ts',
+    'packages/axylo/test/w6-cartesian-bar-baseline.test.ts',
     'packages/axylo/test/shell-contracts.test.ts',
     'packages/axylo/test/shell-runtime.test.ts',
     'packages/axylo/test/vnext-line.test.ts',
@@ -23,11 +41,13 @@ const required = {
     'apps/docs/test/framework-docs.test.ts',
   ],
   browser: [
+    'apps/docs/test/node.browser.test.ts',
     'apps/docs/test/examples.browser.test.ts',
     'apps/docs/test/site.browser.test.ts',
     'apps/docs/test/diagnostics.browser.test.ts',
   ],
   dist: [
+    'tests/dist/node.test.ts',
     'tests/dist/package-contents.test.ts',
     'tests/dist/licence.test.ts',
     'tests/dist/satellites.test.ts',

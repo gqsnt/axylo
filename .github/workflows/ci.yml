@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -43,6 +44,8 @@ jobs:
       - run: npx vitest run --config tests/dist/vitest.config.ts
         env:
           AXYLO_BROWSER: 1
+      - run: npm run test:consumer
+        if: runner.os == 'Linux'
       # Enforce the existing gzip-9 ceilings on packed consumer bundles.
       - run: npm run size -- --check
       # Current Bench v3 protocol and worktree fixtures are Linux-oriented.

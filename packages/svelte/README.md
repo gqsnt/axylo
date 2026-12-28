@@ -1,8 +1,8 @@
 # `@axylo/svelte`
 
-> Experimental ESM package `1.0.0-alpha.1`, unpublished. Use [matching local packages](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages). Peer ranges extend beyond the versions exercised by the packed smoke test.
+> Unpublished ESM `1.0.0` candidate. Use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages). The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
 
-Mount an Axylo chart in Svelte 4 or later with the `use:axylo` action.
+Mount an Axylo chart in Svelte `^5.63.0` with the `use:axylo` action.
 
 ```svelte
 <script>

@@ -1,6 +1,6 @@
 # Third-party notices
 
-The `axylo`, `@axylo/ssr` and `@axylo/web-components` candidates contain no third-party code.
+The nine Axylo release-candidate packages contain no bundled third-party code.
 Each ships this repository's own source builds and package metadata under the MIT
 license in the package's `LICENSE` file.
 
@@ -241,11 +241,65 @@ license in the package's `LICENSE` file.
 | `@axylo/web-components` | `dist/element.d.ts` | emitted from `packages/web-components/src/element.ts` | MIT |
 | `@axylo/web-components` | `dist/index.d.ts` | emitted from `packages/web-components/src/index.ts` | MIT |
 | `@axylo/web-components` | `dist/prod/index.js` | built from `packages/web-components/src` | MIT |
+| `@axylo/framework-core` | `package.json` | package metadata | MIT |
+| `@axylo/framework-core` | `README.md` | package metadata | MIT |
+| `@axylo/framework-core` | `LICENSE` | package metadata | MIT |
+| `@axylo/framework-core` | `dist/controller.d.ts` | emitted from `packages/framework-core/src/controller.ts` | MIT |
+| `@axylo/framework-core` | `dist/dev/index.js` | built from `packages/framework-core/src` | MIT |
+| `@axylo/framework-core` | `dist/events.d.ts` | emitted from `packages/framework-core/src/events.ts` | MIT |
+| `@axylo/framework-core` | `dist/index.d.ts` | emitted from `packages/framework-core/src/index.ts` | MIT |
+| `@axylo/framework-core` | `dist/presets.d.ts` | emitted from `packages/framework-core/src/presets.ts` | MIT |
+| `@axylo/framework-core` | `dist/prod/index.js` | built from `packages/framework-core/src` | MIT |
+| `@axylo/framework-core` | `dist/resize.d.ts` | emitted from `packages/framework-core/src/resize.ts` | MIT |
+| `@axylo/framework-core` | `dist/ssr.d.ts` | emitted from `packages/framework-core/src/ssr.ts` | MIT |
+| `@axylo/react` | `package.json` | package metadata | MIT |
+| `@axylo/react` | `README.md` | package metadata | MIT |
+| `@axylo/react` | `LICENSE` | package metadata | MIT |
+| `@axylo/react` | `dist/charts.d.ts` | emitted from `packages/react/src/charts.ts` | MIT |
+| `@axylo/react` | `dist/component.d.ts` | emitted from `packages/react/src/component.ts` | MIT |
+| `@axylo/react` | `dist/dev/index.js` | built from `packages/react/src` | MIT |
+| `@axylo/react` | `dist/hook.d.ts` | emitted from `packages/react/src/hook.ts` | MIT |
+| `@axylo/react` | `dist/index.d.ts` | emitted from `packages/react/src/index.ts` | MIT |
+| `@axylo/react` | `dist/prod/index.js` | built from `packages/react/src` | MIT |
+| `@axylo/vue` | `package.json` | package metadata | MIT |
+| `@axylo/vue` | `README.md` | package metadata | MIT |
+| `@axylo/vue` | `LICENSE` | package metadata | MIT |
+| `@axylo/vue` | `dist/charts.d.ts` | emitted from `packages/vue/src/charts.ts` | MIT |
+| `@axylo/vue` | `dist/component.d.ts` | emitted from `packages/vue/src/component.ts` | MIT |
+| `@axylo/vue` | `dist/composable.d.ts` | emitted from `packages/vue/src/composable.ts` | MIT |
+| `@axylo/vue` | `dist/dev/index.js` | built from `packages/vue/src` | MIT |
+| `@axylo/vue` | `dist/index.d.ts` | emitted from `packages/vue/src/index.ts` | MIT |
+| `@axylo/vue` | `dist/prod/index.js` | built from `packages/vue/src` | MIT |
+| `@axylo/preact` | `package.json` | package metadata | MIT |
+| `@axylo/preact` | `README.md` | package metadata | MIT |
+| `@axylo/preact` | `LICENSE` | package metadata | MIT |
+| `@axylo/preact` | `dist/charts.d.ts` | emitted from `packages/preact/src/charts.ts` | MIT |
+| `@axylo/preact` | `dist/component.d.ts` | emitted from `packages/preact/src/component.ts` | MIT |
+| `@axylo/preact` | `dist/dev/index.js` | built from `packages/preact/src` | MIT |
+| `@axylo/preact` | `dist/index.d.ts` | emitted from `packages/preact/src/index.ts` | MIT |
+| `@axylo/preact` | `dist/prod/index.js` | built from `packages/preact/src` | MIT |
+| `@axylo/svelte` | `package.json` | package metadata | MIT |
+| `@axylo/svelte` | `README.md` | package metadata | MIT |
+| `@axylo/svelte` | `LICENSE` | package metadata | MIT |
+| `@axylo/svelte` | `dist/action.d.ts` | emitted from `packages/svelte/src/action.ts` | MIT |
+| `@axylo/svelte` | `dist/charts.d.ts` | emitted from `packages/svelte/src/charts.ts` | MIT |
+| `@axylo/svelte` | `dist/controller.d.ts` | emitted from `packages/svelte/src/controller.ts` | MIT |
+| `@axylo/svelte` | `dist/dev/index.js` | built from `packages/svelte/src` | MIT |
+| `@axylo/svelte` | `dist/index.d.ts` | emitted from `packages/svelte/src/index.ts` | MIT |
+| `@axylo/svelte` | `dist/prod/index.js` | built from `packages/svelte/src` | MIT |
+| `@axylo/solid` | `package.json` | package metadata | MIT |
+| `@axylo/solid` | `README.md` | package metadata | MIT |
+| `@axylo/solid` | `LICENSE` | package metadata | MIT |
+| `@axylo/solid` | `dist/charts.d.ts` | emitted from `packages/solid/src/charts.ts` | MIT |
+| `@axylo/solid` | `dist/component.d.ts` | emitted from `packages/solid/src/component.ts` | MIT |
+| `@axylo/solid` | `dist/dev/index.js` | built from `packages/solid/src` | MIT |
+| `@axylo/solid` | `dist/index.d.ts` | emitted from `packages/solid/src/index.ts` | MIT |
+| `@axylo/solid` | `dist/prod/index.js` | built from `packages/solid/src` | MIT |
 
-How the origins are checked, by `tests/dist/licence.test.ts` on the packed tarball:
+How the origins are checked, by `tests/dist/licence.test.ts` (core and satellites) and `tests/release/consumer.mjs` (all nine inventory paths and framework origins) on the packed tarballs:
 
 - the `package.json` declares no `dependencies`, `optionalDependencies`, `bundleDependencies` or `bundledDependencies`;
-- only the two satellite packages may import a peer, `axylo`;
+- core imports no external dependency; SSR, Web Components, the shared controller and adapters may import only their declared peers;
 - "built from": bundling the package's entry with the release build's settings reads only files under the
   package's own `src` directory, so no `node_modules` code is compiled into the bundles;
 - "generated from" verifies each shipped stylesheet byte for byte against its minified source, including the linked base stylesheet adjustments in `scripts/build.mjs`.

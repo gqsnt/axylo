@@ -1,7 +1,7 @@
 {
   "name": "@axylo/react",
-  "version": "1.0.0-alpha.1",
-  "description": "Experimental React bindings for Axylo.",
+  "version": "1.0.0",
+  "description": "React bindings for Axylo.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -13,8 +13,7 @@
     "url": "https://github.com/gqsnt/axylo/issues"
   },
   "publishConfig": {
-    "access": "public",
-    "tag": "experimental"
+    "access": "public"
   },
   "files": [
     "dist"
@@ -29,8 +28,8 @@
     }
   },
   "peerDependencies": {
-    "@axylo/framework-core": "1.0.0-alpha.1",
+    "@axylo/framework-core": "^1.0.0",
     "axylo": "^1.0.0",
-    "react": ">=18"
+    "react": "^19.3.1"
   }
 }

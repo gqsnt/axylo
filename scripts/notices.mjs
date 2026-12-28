@@ -21,6 +21,12 @@ export const PACKAGES = {
   axylo: { dir: 'packages/axylo', src: 'packages/axylo/src' },
   '@axylo/ssr': { dir: 'packages/ssr', src: 'packages/ssr/src' },
   '@axylo/web-components': { dir: 'packages/web-components', src: 'packages/web-components/src' },
+  '@axylo/framework-core': { dir: 'packages/framework-core', src: 'packages/framework-core/src' },
+  '@axylo/react': { dir: 'packages/react', src: 'packages/react/src' },
+  '@axylo/vue': { dir: 'packages/vue', src: 'packages/vue/src' },
+  '@axylo/preact': { dir: 'packages/preact', src: 'packages/preact/src' },
+  '@axylo/svelte': { dir: 'packages/svelte', src: 'packages/svelte/src' },
+  '@axylo/solid': { dir: 'packages/solid', src: 'packages/solid/src' },
 };
 
 /** What npm packs whatever "files" says, when present. */
@@ -238,7 +244,7 @@ export function rewriteInventory(options = {}) {
  * The command line as a function, returning the exit code.
  *
  * @param {string[]} args the arguments after the script name
- * @param {{ log?: (line: string) => void, error?: (line: string) => void, packages?: typeof PACKAGES, noticesPath?: string, packages?: Record<string, { dir: string, src: string }>, repoRoot?: string }} [io]
+ * @param {{ log?: (line: string) => void, error?: (line: string) => void, noticesPath?: string, packages?: Record<string, { dir: string, src: string }>, repoRoot?: string }} [io]
  * @returns {0 | 1}
  */
 export function runCli(args, io = {}) {
@@ -249,7 +255,7 @@ export function runCli(args, io = {}) {
     error('usage: node scripts/notices.mjs [--check | --write]');
     return 1;
   }
-  const options = { packages: io.packages, noticesPath: io.noticesPath, packages: io.packages, repoRoot: io.repoRoot };
+  const options = { noticesPath: io.noticesPath, packages: io.packages, repoRoot: io.repoRoot };
   if (args.includes('--write')) {
     const w = rewriteInventory(options);
     if (w.text === null) {

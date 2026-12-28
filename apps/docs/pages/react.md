@@ -1,6 +1,6 @@
 # React
 
-`@axylo/react` is an experimental adapter for React (declared peer React ≥ 18). It is not a registry release. See [source build and peer packages](frameworks.md#source-build-and-local-packages) before importing the adapter.
+`@axylo/react` is an unpublished `1.0.0` candidate for React `^19.3.1`. See [source build and peer packages](frameworks.md#source-build-and-local-packages) before importing the adapter.
 
 ## Mount a line chart
 

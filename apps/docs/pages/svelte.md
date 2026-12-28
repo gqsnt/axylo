@@ -1,6 +1,6 @@
 # Svelte
 
-`@axylo/svelte` is an experimental adapter (declared peer Svelte ≥ 4). It uses actions, not framework chart components. See [source build and peer packages](frameworks.md#source-build-and-local-packages).
+`@axylo/svelte` is an unpublished `1.0.0` candidate for Svelte `^5.63.0`. It uses actions, not framework chart components. See [source build and peer packages](frameworks.md#source-build-and-local-packages).
 
 ## Mount a line chart
 
@@ -20,7 +20,7 @@ A Svelte component receives the [shared line options](frameworks.md#use-the-same
 <div class="plot" use:axyloLine={{ options, features }}></div>
 ```
 
-This example uses the legacy `export let` component prop form supported in Svelte 4 and compatible legacy-mode Svelte 5 components. In a runes-mode component read reactive props from `$props()` instead.
+This example uses the legacy `export let` component prop form supported by Svelte 5 in legacy mode. In a runes-mode component read reactive props from `$props()` instead.
 
 Use the [shared plot stylesheet](frameworks.md#styles-and-sizing). The action receives updated parameters when the parent replaces `options`. The chart updates in place, an explicit size change resizes it, and Svelte calls the action's destroy method when the host disappears.
 

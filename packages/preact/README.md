@@ -1,8 +1,8 @@
 # `@axylo/preact`
 
-> Experimental ESM package `1.0.0-alpha.1`, unpublished. Use [matching local packages](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages). Peer ranges extend beyond the versions exercised by the packed smoke test.
+> Unpublished ESM `1.0.0` candidate. Use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages). The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
 
-A lightweight chart wrapper for Preact 10 or later. `<AxyloChart>` renders a
+A lightweight chart wrapper for Preact `^11.3.0`. `<AxyloChart>` renders a
 single host `div` and delegates chart rendering to the Axylo driver you supply.
 
 ```tsx

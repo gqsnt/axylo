@@ -1,7 +1,7 @@
 import 'axylo/style.css';
 import { lineDriver } from 'axylo/charts/line';
 import { createAxyloController } from '@axylo/framework-core';
-import { createElement } from 'react';
+import { createElement, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AxyloLine as ReactLine } from '@axylo/react';
 import { createApp, h, shallowRef } from 'vue';
@@ -10,7 +10,7 @@ import { h as preact, render } from 'preact';
 import { AxyloLine as PreactLine } from '@axylo/preact';
 import { mount, unmount } from 'svelte';
 import SvelteLine from './Chart.js';
-import { createRoot as solidRoot, createSignal } from 'solid-js';
+import { createRoot as solidRoot, createSignal, createMemo } from 'solid-js';
 import { AxyloLine as SolidLine } from '@axylo/solid';
 
 const bindings = {
@@ -20,7 +20,7 @@ const bindings = {
   },
   react(host, options) {
     const root = createRoot(host);
-    const draw = options => root.render(createElement(ReactLine, { options }));
+    const draw = options => root.render(createElement(StrictMode, null, createElement(ReactLine, { options })));
     draw(options);
     return [draw, () => root.unmount()];
   },
@@ -42,7 +42,8 @@ const bindings = {
   solid(host, options) {
     return solidRoot(dispose => {
       const [current, update] = createSignal(options);
-      host.append(SolidLine({ get options() { return current(); } }));
+      const derived = createMemo(() => current());
+      host.append(SolidLine({ get options() { return derived().label === 'Orders' ? current() : derived(); } }));
       return [update, dispose];
     });
   },

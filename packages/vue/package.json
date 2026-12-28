@@ -1,7 +1,7 @@
 {
   "name": "@axylo/vue",
-  "version": "1.0.0-alpha.1",
-  "description": "Experimental Vue bindings for Axylo.",
+  "version": "1.0.0",
+  "description": "Vue bindings for Axylo.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -13,8 +13,7 @@
     "url": "https://github.com/gqsnt/axylo/issues"
   },
   "publishConfig": {
-    "access": "public",
-    "tag": "experimental"
+    "access": "public"
   },
   "files": [
     "dist"
@@ -29,8 +28,8 @@
     }
   },
   "peerDependencies": {
-    "@axylo/framework-core": "1.0.0-alpha.1",
+    "@axylo/framework-core": "^1.0.0",
     "axylo": "^1.0.0",
-    "vue": ">=3.3"
+    "vue": "^3.5.48"
   }
 }

@@ -62,7 +62,7 @@ describe('npm: examples/first-chart/npm.ts bundled with esbuild from the npm fix
     });
   }
 
-  it('does not require the title: without it the chart draws, with a generated name, and raises only AX140', async () => {
+  it('draws without an explicit label and supplies a fallback accessible name', async () => {
     const code = fs.readFileSync(fixture('npm', 'example/npm.ts'), 'utf8');
     const untitled = code.replace("label: 'Monthly visitors',\n", '');
     expect(untitled).not.toBe(code);
@@ -72,6 +72,8 @@ describe('npm: examples/first-chart/npm.ts bundled with esbuild from the npm fix
     await w.page.goto(`${server.origin}/first/npm-untitled.html`);
     const state = await drawn(w.page, '#chart');
     expect(state.marks).toBeGreaterThan(0);
+    expect(await figureName(w.page, '#chart')).toMatch(/^- (group|figure|img) "[^"]+"/);
+    expect(problems(w)).toEqual([]);
     await w.context.close();
   });
 

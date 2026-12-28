@@ -1,12 +1,12 @@
 # Getting started
 
-**Unpublished v1 candidate.** Use the [Pages package list](https://gqsnt.github.io/axylo/benchmarks/) to check the deployed commit and integrity. If it lists the `1.0.0` build, install directly in a test application.
+**Unpublished v1 candidate.** Get the `1.0.0` core tarball from the [Pages package list](https://gqsnt.github.io/axylo/benchmarks/) when it lists the matching version and integrity. Pages URLs follow the current deployment, not an immutable versioned registry release. Download the file and keep that local copy, rather than putting the changeable URL into a package lockfile.
+
+Alternatively use Node.js 24 in the candidate checkout, run `npm ci`, `npm run build` and `npm pack ./packages/axylo`. Copy the tarball into your application directory and install it:
 
 ```sh
-npm install https://gqsnt.github.io/axylo/packages/axylo-1.0.0.tgz
+npm install ./axylo-1.0.0.tgz
 ```
-
-Pages URLs follow the current deployment. To pin a local copy, use Node.js 24 in the candidate checkout and run `npm ci`, `npm run build` and `npm pack ./packages/axylo`. Copy the tarball into your application and run `npm install ./axylo-1.0.0.tgz`.
 
 Use an ESM bundler and run the module after the host exists. The script-tag example below also works without a bundler.
 
@@ -68,7 +68,7 @@ The adoption code lives in `axylo/shell/adopt`. `@axylo/ssr/client` imports it f
 
 ## Using Axylo in a framework
 
-Mount when the host exists, update it with the complete next options, and destroy the chart when the component unmounts. The core library works with any framework; the experimental adapters manage this lifecycle for you.
+Mount when the host exists, update it with the complete next options, and destroy the chart when the component unmounts. The core library works with any framework; the framework adapters manage this lifecycle for you.
 
 [Framework integration overview](frameworks.md) · [React](react.md) · [Vue](vue.md) · [Svelte](svelte.md) · [Solid](solid.md) · [Preact](preact.md) · [SSR and Web Components](ssr-web-components.md)
 

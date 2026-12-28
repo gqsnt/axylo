@@ -47,7 +47,7 @@ The returned handle is the ordinary client chart. When compatible, hydration ret
 
 ## Framework host ownership
 
-An SSR-aware application may render the server chart inside a specific host, then arrange for the client framework to leave those children alone. The shared framework controller attempts adoption by default. Use `hydrate: false` for a fresh client mount. A wrapper that renders an empty DOM element does not automatically produce chart SVG on the server. In particular, Solid's experimental wrapper creates its DOM element directly and requires a client boundary.
+An SSR-aware application may render the server chart inside a specific host, then arrange for the client framework to leave those children alone. The shared framework controller attempts adoption by default. Use `hydrate: false` for a fresh client mount. A wrapper that renders an empty DOM element does not automatically produce chart SVG on the server. In particular, Solid's wrapper creates its DOM element directly and requires a client boundary.
 
 The chart owns its figure, event listeners and data table. Avoid reconciling its children as ordinary framework-rendered elements; keep the rest of the app UI outside this host. Always destroy the chart when its owning component is torn down.
 

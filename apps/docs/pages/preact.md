@@ -1,6 +1,6 @@
 # Preact
 
-`@axylo/preact` is an experimental adapter (declared peer Preact ≥ 10). It is not published to the registry. See [source build and peer packages](frameworks.md#source-build-and-local-packages).
+`@axylo/preact` is an unpublished `1.0.0` candidate for Preact `^11.3.0`. See [source build and peer packages](frameworks.md#source-build-and-local-packages).
 
 ## Mount a line chart
 

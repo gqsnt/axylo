@@ -4,22 +4,22 @@ Axylo owns the contents of a chart's host element. Your application framework ow
 
 ## Choose your integration
 
-| Environment | Package | Peer range declared |
+| Environment | Package | Compatible peer ranges (npm semver) |
 | --- | --- | --- |
-| [React](react.md) | `@axylo/react` | React ≥ 18 |
-| [Vue](vue.md) | `@axylo/vue` | Vue ≥ 3.3 |
-| [Svelte](svelte.md) | `@axylo/svelte` | Svelte ≥ 4 |
-| [Solid](solid.md) | `@axylo/solid` | Solid ≥ 1.8 |
-| [Preact](preact.md) | `@axylo/preact` | Preact ≥ 10 |
+| [React](react.md) | `@axylo/react` | React `^19.3.1` |
+| [Vue](vue.md) | `@axylo/vue` | Vue `^3.5.48` |
+| [Svelte](svelte.md) | `@axylo/svelte` | Svelte `^5.63.0` |
+| [Solid](solid.md) | `@axylo/solid` | Solid `^1.9.21` or `^2.0.6` |
+| [Preact](preact.md) | `@axylo/preact` | Preact `^11.3.0` |
 | [Server rendering](ssr-web-components.md#server-rendering) | `@axylo/ssr` | Axylo core |
 | [Custom element](ssr-web-components.md#web-components) | `@axylo/web-components` | Axylo core; browser Custom Elements |
 | Any other framework | `axylo` | Standard browser APIs |
 
-**Release scope.** The [Pages preview](https://gqsnt.github.io/axylo/benchmarks/) covers the core, SSR and Web Components candidates at `1.0.0`. The five adapters and `@axylo/framework-core` are experimental `1.0.0-alpha.1` packages. They are not published to npm or included in those tarballs.
+**Release scope.** All nine packages (core, SSR, Web Components, shared controller and five adapters) are unpublished `1.0.0` candidates. The [Pages preview](https://gqsnt.github.io/axylo/benchmarks/) currently exposes just the core, SSR and Web Components tarballs. For the other six packages use the matching local package instructions below.
 
-The packed smoke test mounts a line chart, changes its options in place and disposes it using React and React DOM 19.3.1, Vue 3.5.48, Svelte 5.63.0, Solid 2.0.6 and Preact 11.3.0. It uses a compiled Svelte action and a Solid reactive owner. The declared peer ranges are broader. Other versions, framework hydration, JSX transforms and every wrapper combination remain unqualified. See [release evidence](../../../docs/status.md).
+The current packed-consumer gate checks the client lifecycle (line mount, in-place options and geometry update, disposal) in production and development bundles: React and React DOM 19.3.1 including StrictMode, Vue 3.5.48, Svelte 5.63.0 with its compiled action, Solid 1.9.21 and 2.0.6 with real reactive owners, and Preact 11.3.0. It also checks TypeScript strict consumer imports and malformed options against actual peer types in Bundler and NodeNext resolution. These are the exact tested versions, not a claim that every later semver-compatible version, every wrapper, framework-native server rendering/hydration path or every compiler/JSX/template combination has been tested. The declared peer bounds intentionally exclude older/unverified major versions. Use the independent SSR API or client-only mount where needed. See [release evidence](../../../docs/status.md).
 
-The core lifecycle works without an adapter. Use it when your app needs only the candidate packages.
+The core lifecycle works without any adapter.
 
 ## One chart, two ways to mount
 
@@ -120,10 +120,10 @@ npm pack ./packages/axylo ./packages/ssr ./packages/framework-core ./packages/re
 Copy all four tarballs to the application directory. In an app that already provides React and React DOM, run
 
 ```sh
-npm install ./axylo-1.0.0.tgz ./axylo-ssr-1.0.0.tgz ./axylo-framework-core-1.0.0-alpha.1.tgz ./axylo-react-1.0.0-alpha.1.tgz
+npm install ./axylo-1.0.0.tgz ./axylo-ssr-1.0.0.tgz ./axylo-framework-core-1.0.0.tgz ./axylo-react-1.0.0.tgz
 ```
 
-For another framework replace `react` in the package path and tarball name with `vue`, `svelte`, `solid` or `preact`. Supply the corresponding runtime (`solid-js` for Solid). Keep the shared controller and adapter at the same prerelease version. Both the shared controller and Svelte action use the SSR client entry.
+For another framework replace `react` in the package path and tarball name with `vue`, `svelte`, `solid` or `preact`. Supply the corresponding runtime (`solid-js` for Solid). Keep the shared controller and adapter at the same compatible v1 release. Both the shared controller and Svelte action use the SSR client entry.
 
 ## When you need a custom integration
 

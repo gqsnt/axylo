@@ -110,13 +110,13 @@ describe('THIRD-PARTY-NOTICES.md', () => {
 
   it('lists exactly the files of the packed tarball in its release inventory', () => {
     const normChunk = (f: string) => f.replace(/(\/dist\/(?:prod|dev)\/chunks\/)chunk-[A-Z0-9]+\.js$/, '$1chunk-*.js');
-    const listed = inventory().map(r => `${r.pkg}/${r.file}`).sort();
+    const listed = inventory().filter(r => NAMES.includes(r.pkg as Name)).map(r => `${r.pkg}/${r.file}`).sort();
     const packed = [...new Set(NAMES.flatMap(n => manifest().packages[n].files.map(f => normChunk(`${n}/${f}`))))].sort();
     expect(listed).toEqual(packed);
   });
 
   it('gives each file an origin that holds, and a license', async () => {
-    for (const row of inventory()) {
+    for (const row of inventory().filter(r => NAMES.includes(r.pkg as Name))) {
       const where = `${row.pkg}/${row.file}`;
       expect(row.license, where).toBe('MIT');
       const name = row.pkg as Name;

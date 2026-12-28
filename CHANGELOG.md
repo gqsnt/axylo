@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased · 1.0.0 candidate for core, SSR and Web Components
+## Unreleased · 1.0.0 candidate
 
 - SVG-first, modular chart library with zero core runtime dependencies and accessible everyday chart defaults.
 - Chart families, composable features, export, streaming, synchronization, SSR and Web Components.
-- Experimental 1.0.0-alpha.1 adapters for React, Vue, Svelte, Solid and Preact, with dedicated integration guides.
+- Coordinated 1.0.0 adapters for React, Vue, Svelte, Solid and Preact, with bounded peer ranges, dedicated integration guides and isolated packed runtime/type checks.
 - Public interactive examples and benchmark evidence using the actual production build.
 - Current packed consumer size receipts, checksummed C100 performance reports, and cross-platform verification workflows.
 - A single public repository with obsolete implementations and campaign records archived without losing their history.
