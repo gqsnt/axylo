@@ -7,7 +7,7 @@
 - Coordinated 1.0.0 adapters for React, Vue, Svelte, Solid and Preact, with bounded peer ranges, dedicated integration guides and isolated packed runtime/type checks.
 - Public interactive examples and benchmark evidence using the actual production build.
 - Current packed consumer size receipts, checksummed C100 performance reports, and cross-platform verification workflows.
-- Finite extreme line domains and lookup remain drawable without invalid geometry; omitted JavaScript labels are blank instead of literal hole text in tested drivers. A small documented bundle-cap adjustment preserves correctness.
+- Automatically derived extreme finite line domains and lookup remain drawable without invalid geometry; omitted JavaScript labels are blank instead of literal hole text in tested drivers. A small documented bundle-cap adjustment preserves correctness.
 - A single public repository with obsolete implementations and campaign records archived without losing their history.
 
 No stable npm release has been published. See [current status](docs/status.md).

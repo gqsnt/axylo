@@ -25,7 +25,15 @@ function reference(
   const end = Math.min(x.length, hi + 1);
   const kx = plot.width / (xd[1] - xd[0]);
   const ky = plot.height / (yd[1] - yd[0]);
-  const px = (i: number) => plot.left + (x[i]! - xd[0]) * kx;
+  // The published linear projection has exact forward-factor rounding on the normal path.
+  // If that factor is unusable, normalize the domain first; half scaling keeps an
+  // opposite-sign span finite, while direct division preserves subnormal intervals.
+  const scale = Number.isFinite(xd[1] - xd[0]) ? 1 : 0.5;
+  const px = (i: number) => {
+    if (kx && Number.isFinite(kx)) return plot.left + (x[i]! - xd[0]) * kx;
+    const fraction = (x[i]! * scale - xd[0] * scale) / (xd[1] * scale - xd[0] * scale);
+    return plot.left + fraction * plot.width;
+  };
   const fragments: string[] = [];
   let pen = "M";
   let run: number[] = [];
@@ -148,7 +156,10 @@ describe("line envelope", () => {
       const kx = width / (x1 - x0);
       const xs = new Set([x0, x1, adjacent(x0, true), adjacent(x1, false)]);
       for (let j = -3; j <= 15; j++) {
-        const candidate = x0 + (Math.floor(left) + j - left) / kx;
+        const fraction = (Math.floor(left) + j - left) / width;
+        const candidate = kx && Number.isFinite(kx)
+          ? x0 + (Math.floor(left) + j - left) / kx
+          : (1 - fraction) * x0 + fraction * x1;
         if (Number.isFinite(candidate)) {
           xs.add(candidate);
           xs.add(adjacent(candidate, false));
@@ -157,7 +168,13 @@ describe("line envelope", () => {
       }
       const x = Float64Array.from([...xs].filter(Number.isFinite).sort((a, b) => a - b));
       const y = Float64Array.from(x, (_, i) => (i % 7) - 3);
-      compare(x, y, null, [x0, x1], [-3, 3], { left, top: -55, width, height: 20 });
+      const plot = { left, top: -55, width, height: 20 };
+      const path = reference(x, y, null, [x0, x1], [-3, 3], plot);
+      expect(path).not.toMatch(/NaN|Infinity/);
+      // The end knots of the full viewport project to its literal left and right edges.
+      expect(encodeLinePath([x0, x1], [-3, 3], null, 2, x0, x1, -3, 3, plot))
+        .toBe(`M${Math.round(left * 10) / 10},-35L${Math.round((left + width) * 10) / 10},-55`);
+      compare(x, y, null, [x0, x1], [-3, 3], plot);
     }
   });
 

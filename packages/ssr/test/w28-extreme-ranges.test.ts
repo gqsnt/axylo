@@ -66,12 +66,15 @@ describe("@axylo/ssr: finite values at the ends of the double range", () => {
     });
 
   it("line: opposite finite X and Y extrema draw in the plot", () => {
-    const options = { label: "Extreme", data: { x: [-MAX, 0, MAX], series: [{ name: "A", values: [-MAX, 0, MAX] }] } };
-    const { svg } = renderToString(lineDriver, options, { width: WIDTH, height: HEIGHT });
+    const values = [-MAX, -MAX / 2, 0, MAX / 2, MAX];
+    const options = { label: "Extreme", data: { x: values, series: [{ name: "A", values }] } };
+    const heard: Diagnostic[] = [];
+    const { svg } = renderToString(lineDriver, options, { width: WIDTH, height: HEIGHT, sink: { report: d => heard.push(d) } });
+    expect(heard).toEqual([]);
     const path = /<path class="axylo-line"[^>]* d="([^"]*)"/.exec(svg)![1]!;
     expect(path).not.toMatch(/NaN|Infinity/);
     const points = path.slice(1).split("L").map(pair => pair.split(",").map(Number));
-    expect(points).toHaveLength(3);
+    expect(points).toHaveLength(5);
     for (let i = 0; i < points.length; i++) {
       expect(points[i]![0]).toBeGreaterThanOrEqual(0);
       expect(points[i]![0]).toBeLessThanOrEqual(WIDTH);
@@ -81,12 +84,18 @@ describe("@axylo/ssr: finite values at the ends of the double range", () => {
         expect(points[i]![0]).toBeGreaterThan(points[i - 1]![0]!);
         expect(points[i]![1]).toBeLessThan(points[i - 1]![1]!);
       }
+      // Independently known equal quarter fractions across both full domains.
+      const [x0, y0] = points[0]!, [x1, y1] = points[4]!;
+      expect((points[i]![0]! - x0!) / (x1! - x0!)).toBeCloseTo(i / 4, 3);
+      expect((y0! - points[i]![1]!) / (y0! - y1!)).toBeCloseTo(i / 4, 3);
     }
   });
 
   it("line: singleton X at the finite maximum draws valid geometry", () => {
     const options = { data: { x: [MAX], series: [{ name: "A", values: [1] }] } };
-    const { svg } = renderToString(lineDriver, options, { width: WIDTH, height: HEIGHT });
+    const heard: Diagnostic[] = [];
+    const { svg } = renderToString(lineDriver, options, { width: WIDTH, height: HEIGHT, sink: { report: d => heard.push(d) } });
+    expect(heard).toEqual([]);
     const path = /<path class="axylo-line"[^>]* d="([^"]*)"/.exec(svg)![1]!;
     expect(path).not.toMatch(/NaN|Infinity/);
   });
@@ -143,9 +152,9 @@ describe("@axylo/ssr: finite values at the ends of the double range", () => {
 describe("extreme cartesian lookup", () => {
   it("finds positions and readings across an overflowing span", async () => {
     const { createAlignedLookup } = await import("../../axylo/src/charts/cartesian-core.js");
-    const x = [-MAX, 0, MAX];
-    const hit = createAlignedLookup(x, [x], null, 3, [-MAX, MAX], [-MAX, MAX], { left: 10, top: 20, width: 100, height: 100 }).hit;
-    for (const [index, px, py] of [[0, 10, 120], [1, 60, 70], [2, 110, 20]] as const) {
+    const x = [-MAX, -MAX / 2, 0, MAX / 2, MAX];
+    const hit = createAlignedLookup(x, [x], null, 5, [-MAX, MAX], [-MAX, MAX], { left: 10, top: 20, width: 100, height: 100 }).hit;
+    for (const [index, px, py] of [[0, 10, 120], [1, 35, 95], [2, 60, 70], [3, 85, 45], [4, 110, 20]] as const) {
       expect(hit(px, py)).toEqual({ index, distance: 0 });
     }
   });
