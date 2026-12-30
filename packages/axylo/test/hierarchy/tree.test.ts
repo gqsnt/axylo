@@ -1,11 +1,11 @@
 /**
- * The shared hierarchy model (N9b): nested and flat input, bottom-up rollup, shares and paths, and the
- * AX190–AX192 diagnostics. Expected values are worked out by hand from the fixtures and the brief.
+ * The shared hierarchy model: nested and flat input, bottom-up rollup, shares and paths, and the
+ * AX190–AX192 diagnostics. Expected values are worked out by hand from the fixtures.
  */
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { arbTree } from './fixtures';
-import { DiagnosticCollector } from './collector';
+import { arbTree } from '../support/hierarchies';
+import { DiagnosticCollector } from '../support/collector';
 import {
   buildHierarchy, childAt, childCount, isPositive, pathOf, shareOfParent, shareOfRoot, subtreeEnd, type HierarchyModel, type HierarchyNode,
 } from '../../src/hierarchy/tree';
@@ -69,8 +69,8 @@ describe('rollup and shares', () => {
     expect(shareOfRoot(m, 2)).toBe(0.75);
   });
 
-  // W4 integration: the reader pages the table 100 rows at a time (spec A4); the model still holds every node.
-  it('the five-column table holds every node, 100 rows per page, and agrees with the shares (spec A4)', () => {
+  // integration: the reader pages the table 100 rows at a time; the model still holds every node.
+  it('the five-column table holds every node, 100 rows per page, and agrees with the shares', () => {
     const { m } = build(NESTED);
     const t = reader(m).table;
     expect(t.headers).toEqual(['Path', 'Depth', 'Value', '% of Parent', '% of Root']);
@@ -224,7 +224,7 @@ describe('deep trees', () => {
   });
 });
 
-describe('subtree-local scaled totals (review finding 3)', () => {
+describe('subtree-local scaled totals', () => {
   // R: big = 1e200, small = { s1: 1e-200, s2: 2e-200 }. Pre-order: R0 big1 small2 s1 3 s2 4.
   const DATA = { label: 'R', children: [
     { label: 'big', value: 1e200 },
@@ -277,7 +277,7 @@ describe('subtree-local scaled totals (review finding 3)', () => {
   });
 });
 
-describe('diagnostic fields and rows (review finding 6)', () => {
+describe('diagnostic fields and rows', () => {
   it('AX190 names `value` with the caller rows; flat AX191 names `parent` for orphans and cycles and `id` for duplicates', () => {
     const { sink } = build([
       { id: 'r', parent: null }, { id: 'a', parent: 'r', value: -1 }, { id: 'o', parent: 'gone', value: 1 },
@@ -304,7 +304,7 @@ describe('diagnostic fields and rows (review finding 6)', () => {
   });
 });
 
-describe('unique nested ids (review finding 7)', () => {
+describe('unique nested ids', () => {
   it('duplicate sibling labels, separators in labels and explicit ids never collide', () => {
     const { m } = build({ label: 'R', children: [
       { label: 'Ops', value: 1 },
@@ -314,7 +314,7 @@ describe('unique nested ids (review finding 7)', () => {
       { label: 'Ops#2', value: 5 },
     ] });
     expect(new Set(m.ids).size).toBe(m.count);
-    // Repair round 3: an explicit id used once in the tree is the node's id on its own ('Ops'); label-only
+    // An explicit id used once in the tree is the node's id on its own ('Ops'); label-only
     // nodes keep their paths, numbered among themselves. Pre-order: Ops(label), Ops(label, branch), its x,
     // 'Ops/x', Explicit, 'Ops#2'.
     expect(m.ids).toEqual(['R', 'R/Ops', 'R/Ops#2', 'R/Ops#2/x', 'R/Ops\\/x', 'Ops', 'R/Ops\\#2']);
@@ -329,7 +329,7 @@ describe('unique nested ids (review finding 7)', () => {
   });
 });
 
-describe('linear construction (review finding 8)', () => {
+describe('linear construction', () => {
   it('a 200,000-node nested chain and a 200,000-node wide tree build in linear time', () => {
     let node: HierarchyNode = { label: 'leaf', value: 1 };
     for (let i = 0; i < 200000; i++) node = { label: 'n', children: [node] };

@@ -1,4 +1,4 @@
-// Shared vNext hierarchy driver helpers on axylo/shell. Pure at import: DOM is only touched inside render.
+// Shared hierarchy driver helpers on axylo/shell. Pure at import: DOM is only touched inside render.
 import type {
   ChartGeometry,
   Diagnostic,
@@ -104,7 +104,7 @@ export const COMPOUND_THRESHOLD = 200;
 const COLOR_SLOTS = 6;
 export const PALETTE = { length: COLOR_SLOTS } as const;
 export const ROOT_FILL = "var(--axylo-surface-muted, var(--axylo-default-grid, #f3f4f6))";
-// The documented fallback chain (apps/docs/data/tokens.mjs); the stylesheet these drivers install defines the default.
+// The documented fallback chain (website/data/tokens.mjs); the stylesheet these drivers install defines the default.
 export const SEPARATOR =
   "var(--axylo-background, var(--axylo-backdrop, var(--axylo-default-background)))";
 const EMPTY_TEXT = "No data to show.";

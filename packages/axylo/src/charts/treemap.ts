@@ -1,4 +1,4 @@
-// axylo/charts/treemap: the vNext treemap driver on axylo/shell; shares the typed-array hierarchy engine.
+// axylo/charts/treemap: the treemap driver on axylo/shell; shares the typed-array hierarchy engine.
 import type {
   AnyFeature,
   CapabilitiesOf,

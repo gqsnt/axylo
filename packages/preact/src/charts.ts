@@ -1,9 +1,11 @@
 import { areaDriver } from "axylo/charts/area";
 import { barDriver } from "axylo/charts/bar";
 import { donutDriver } from "axylo/charts/donut";
+import { gaugeDriver } from "axylo/charts/gauge";
 import { histogramDriver } from "axylo/charts/histogram";
 import { lineDriver } from "axylo/charts/line";
 import { pieDriver } from "axylo/charts/pie";
+import { radarDriver } from "axylo/charts/radar";
 import { scatterDriver } from "axylo/charts/scatter";
 import { waterfallDriver } from "axylo/charts/waterfall";
 import type { ChartDriver } from "axylo/shell";
@@ -25,3 +27,5 @@ export const AxyloArea = /* @__PURE__ */ createPreactChart(areaDriver);
 export const AxyloHistogram = /* @__PURE__ */ createPreactChart(histogramDriver);
 export const AxyloPie = /* @__PURE__ */ createPreactChart(pieDriver);
 export const AxyloWaterfall = /* @__PURE__ */ createPreactChart(waterfallDriver);
+export const AxyloGauge = /* @__PURE__ */ createPreactChart(gaugeDriver);
+export const AxyloRadar = /* @__PURE__ */ createPreactChart(radarDriver);

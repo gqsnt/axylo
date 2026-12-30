@@ -1,35 +1,48 @@
 {
   "name": "@axylo/preact",
   "version": "1.0.0",
-  "description": "Preact bindings for Axylo.",
+  "description": "Preact components and a hook for Axylo charts.",
+  "keywords": [
+    "axylo",
+    "charts",
+    "data-visualization",
+    "preact",
+    "hooks"
+  ],
   "license": "MIT",
+  "homepage": "https://gqsnt.github.io/axylo/",
+  "bugs": {
+    "url": "https://github.com/gqsnt/axylo/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gqsnt/axylo.git",
     "directory": "packages/preact"
   },
-  "homepage": "https://gqsnt.github.io/axylo/docs/",
-  "bugs": {
-    "url": "https://github.com/gqsnt/axylo/issues"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
+  "type": "module",
+  "sideEffects": false,
   "files": [
     "dist"
   ],
-  "type": "module",
-  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "development": "./dist/dev/index.js",
       "default": "./dist/prod/index.js"
-    }
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@axylo/framework-core": "^1.0.0"
   },
   "peerDependencies": {
-    "@axylo/framework-core": "^1.0.0",
     "axylo": "^1.0.0",
+    "preact": "^10.19.0 || ^11.0.0"
+  },
+  "devDependencies": {
     "preact": "^11.3.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

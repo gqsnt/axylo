@@ -146,7 +146,7 @@ export function createSyncGroup(
         if (peerIdx >= 0) {
           apply(peerInner, peerIdx);
         } else if (!peerInner.hasKeys && peerInner.readable(index)) {
-          // Peer is a legacy/custom driver without keyOf/resolveKey: fall back gracefully to ordinal index.
+          // Peer is a custom driver without keyOf/resolveKey: fall back gracefully to ordinal index.
           apply(peerInner, index);
         } else if (isHover) {
           // A key this peer lacks must not leave the previous datum highlighted there.

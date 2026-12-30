@@ -1,4 +1,4 @@
-// axylo/charts/sunburst: the vNext sunburst driver on axylo/shell; shares the typed-array hierarchy engine.
+// axylo/charts/sunburst: the sunburst driver on axylo/shell; shares the typed-array hierarchy engine.
 import type {
   AnyFeature,
   CapabilitiesOf,

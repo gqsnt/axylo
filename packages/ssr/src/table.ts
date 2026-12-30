@@ -57,7 +57,7 @@ export function serializeTable<O, S, P, D>(
 /**
  * Prepares the options and hands the state to `draw`, with one outcome for everything that can go wrong.
  *
- * Spec 3.5 AX199: a request body is untrusted, so options the driver cannot even read (a null column, rows
+ * AX199: a request body is untrusted, so options the driver cannot even read (a null column, rows
  * where an object was expected) must end as the same named rejection as any other, not a bare TypeError. The
  * draw runs under the same guard because `prepare` accepts rows whose draw, summary or table then throws (one
  * `label: null` among valid rows): that left as a TypeError from deep inside a driver, with the sink told nothing.

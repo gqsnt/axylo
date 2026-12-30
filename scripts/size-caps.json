@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "units": "Integer gzip9Bytes. Bare imports must produce zero raw bytes. An empty bundle counts as 0 B.",
-    "ratchet": "Seed a new packed cap with measured bytes plus the greater of 1% or 64 B, rounded up to a multiple of 64 B. Keep existing caps fixed and lower them deliberately after measured reductions.",
-    "stylesheet": "axylo/axylo.css and axylo/style.css ship the same base and feature CSS and share one cap. axylo/base.css ships base CSS with its own cap.",
-    "tests": "sourceGzip9Bytes covers source recipes with different build settings. testGzip9Bytes covers test-specific combinations and the minimum external CSS savings. Matching source and packed budgets use gzip9Bytes."
+    "units": "gzip level 9 bytes. A bare import must be empty: 0 raw bytes.",
+    "ratchet": "A new cap is the measured size plus the greater of 1% or 64 B, rounded up to a multiple of 64 B. Raise a cap only on purpose; lower it after a measured reduction.",
+    "stylesheet": "axylo/style.css and axylo/axylo.css are the same file and share one cap.",
+    "tests": "gzip9Bytes caps the packed entries (scripts/size.mjs). sourceGzip9Bytes caps bundles the unit tests build from source, and testGzip9Bytes caps particular combinations."
   },
   "gzip9Bytes": {
     "root:line": 25408,
@@ -75,7 +75,19 @@
     "bare:axylo/charts/horizon": 0,
     "script-tag": 123136,
     "axylo/axylo.css": 2768,
-    "axylo/base.css": 1150
+    "axylo/base.css": 1150,
+    "@axylo/framework-core": 1536,
+    "@axylo/react:line": 16640,
+    "@axylo/vue:line": 16896,
+    "@axylo/solid:line": 16576,
+    "@axylo/preact:line": 16640,
+    "@axylo/svelte:line": 16384,
+    "bare:@axylo/framework-core": 0,
+    "bare:@axylo/react": 0,
+    "bare:@axylo/vue": 0,
+    "bare:@axylo/svelte": 0,
+    "bare:@axylo/solid": 0,
+    "bare:@axylo/preact": 0
   },
   "sourceGzip9Bytes": {
     "base-css": 1568,

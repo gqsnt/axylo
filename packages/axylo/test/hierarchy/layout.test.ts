@@ -1,16 +1,16 @@
 /**
- * Treemap and sunburst geometry (N9b). Squarified tiles conserve every branch's inner area, never overlap and
+ * Treemap and sunburst geometry. Squarified tiles conserve every branch's inner area, never overlap and
  * stay inside their parent; sunburst arcs conserve the full turn and every parent's span, are proportional to
  * value, start at 12 o'clock and go clockwise, and rings grow with depth.
  */
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { DiagnosticCollector } from './collector';
+import { DiagnosticCollector } from '../support/collector';
 import { buildHierarchy, childAt, childCount, isPositive, shareOfParent, subtreeEnd, type HierarchyModel, type HierarchyNode } from '../../src/hierarchy/tree';
 import { layoutTreemap, pickTreemap } from '../../src/hierarchy/treemap/layout';
 import { inSector, layoutSunburst, pickSunburst, polar, sectorPath, TURN } from '../../src/hierarchy/sunburst/layout';
 import { fitLabel } from '../../src/hierarchy/draw';
-import { arbTree } from './fixtures';
+import { arbTree } from '../support/hierarchies';
 
 const model = (data: unknown): HierarchyModel => buildHierarchy(data, 'All', new DiagnosticCollector());
 const flatTree = (values: readonly number[]): HierarchyNode => ({ label: 'R', children: values.map((value, i) => ({ label: `c${i}`, value })) });
@@ -204,7 +204,7 @@ describe('label fitting', () => {
   });
 });
 
-describe('disparate magnitudes (review finding 3)', () => {
+describe('disparate magnitudes', () => {
   // R0 big1 (1e200) small2 { s1 3 (1e-200), s2 4 (2e-200) }.
   const m = model({ label: 'R', children: [
     { label: 'big', value: 1e200 },

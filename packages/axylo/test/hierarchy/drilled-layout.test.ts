@@ -6,9 +6,9 @@ import { layoutRings, pickSunburst } from "../../src/hierarchy/sunburst/layout";
 import { buildHierarchy, subtreeEnd } from "../../src/hierarchy/tree";
 import { layoutTiles, pickTreemap } from "../../src/hierarchy/treemap/layout";
 import type { RenderEnv } from "../../src/shell/contracts";
-import { DiagnosticCollector } from "./collector";
-import { FakeDocument } from "./fake-dom";
-import { arbTree } from "./fixtures";
+import { DiagnosticCollector } from "../support/collector";
+import { FakeDocument } from "../support/fake-dom";
+import { arbTree } from "../support/hierarchies";
 
 const model = (data: unknown) => buildHierarchy(data, "", new DiagnosticCollector());
 const tileOptions = { header: 16, padding: 2 };

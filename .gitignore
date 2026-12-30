@@ -1,28 +1,16 @@
 node_modules/
 dist/
-!/tests/dist/
-/tests/dist/.packed/
-/tests/dist/.out/
-/tests/dist/fixtures/*/node_modules/
-/tests/dist/fixtures/*/example/
-/tests/dist/fixtures/*/.out/
 *.tsbuildinfo
+*.log
+.DS_Store
 .vite/
-coverage/
-playwright-report/
-test-results/
-preview.log
-packages/axylo/test/browser/.out/
-.gallery/
-acceptance/results/
-apps/docs/.cache/
-apps/docs/.scratch/
-.prism-cache/
+.cache/
+.out/
+.packed/
 
-# Generated benchmark and legacy acceptance outputs; committed regression fixtures live under bench/test.
-/bench/history/
-/bench/decision/
-/bench/results/
-/acceptance/report.md
+# Copies of tests/packed/first-chart, made when the tarballs are installed into the fixtures.
+/tests/packed/fixtures/*/example/
 
-/bench/size-latest.json
+# Examples are templates: they resolve the newest versions their package.json allows.
+/examples/*/package-lock.json
+/examples/*/bun.lock

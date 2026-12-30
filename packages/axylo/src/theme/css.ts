@@ -58,7 +58,7 @@ export const AXYLO_BASE_CSS = `/* Axylo default stylesheet */
   /* Sentinel that lets a page or dev check tell that this sheet is loaded. */
   :root { --axylo-stylesheet: 1; }
 
-  /* Private defaults that follow the chart's used colour scheme (spec L4), so a scheme change needs no redraw. */
+  /* Private defaults that follow the chart's used colour scheme, so a scheme change needs no redraw. */
   .axylo {
 ${following(LIGHT, DARK)}
   }
@@ -90,7 +90,7 @@ ${forced}
     line-height: var(--axylo-line-height, inherit); font-variant-numeric: tabular-nums; margin: 0; padding: 0; height: 100%; min-width: 0; min-height: 0;
   }
   /*
-   * The stage's content is a spacer that is 16:9 of its width, clamped to 160–480 px (spec L3): that is its
+   * The stage's content is a spacer that is 16:9 of its width, clamped to 160–480 px: that is its
    * height when the container has none of its own, and only its starting size when it does.
    */
   .axylo-stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; flex: auto; }
@@ -98,8 +98,7 @@ ${forced}
 
   .axylo {
     /*
-     * The svg keeps native pointer input: tooltip, brush and pick listen on it directly. The legacy shell set
-     * pointer-events: none here and re-enabled it inline per chart; vNext needs neither.
+     * The svg keeps native pointer input: tooltip, brush and pick listen on it directly.
      */
     /*
      * SVG text otherwise falls back to black, unreadable on a dark page. Set on the svg and inherited, so every
@@ -114,11 +113,11 @@ ${forced}
     }
     [hidden] { display: none !important; }
   }
-  /* A dashed mark carries both patterns as custom properties (spec A5), so contrast needs no redraw. */
+  /* A dashed mark carries both patterns as custom properties, so contrast needs no redraw. */
   @media (prefers-contrast: more), (forced-colors: active) {
     .axylo .axylo-svg .axylo-dashed { stroke-dasharray: var(--axylo-dash-contrast, none) !important; }
   }
-  /* vNext redraws without CSS motion; this keeps any page-added transition off the interactive parts. */
+  /* Charts redraw without CSS motion; this keeps any page-added transition off the interactive parts. */
   @media (prefers-reduced-motion: reduce) {
     .axylo :is(.axylo-svg, .axylo-tooltip) { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   }

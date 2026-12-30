@@ -1,4 +1,4 @@
-// Lean cartesian engine for vNext charts: pure column scans, linear ticks, envelope decimation and an
+// Lean cartesian engine for charts: pure column scans, linear ticks, envelope decimation and an
 // in-place SVG frame. Node-safe; the DOM is only touched through the svg root passed to the frame renderer.
 import { report, type Domain } from "./basic-core.js";
 import type { AlignedState } from "./aligned-core.js";

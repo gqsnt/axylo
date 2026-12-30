@@ -37,7 +37,7 @@ export function createAxyloChart<Options, State, Point, Delta = never>(
   if ("createTrackedEffect" in solid && typeof solid.createTrackedEffect === "function") {
     solid.createEffect(compute, apply);
   } else {
-    solid.createEffect(() => apply(compute()));
+    (solid.createEffect as unknown as (effect: () => void) => void)(() => apply(compute()));
   }
 
   solid.onCleanup(() => controller?.destroy());

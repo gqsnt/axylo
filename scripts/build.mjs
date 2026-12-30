@@ -1,13 +1,13 @@
-// Builds packages/axylo/dist: ESM (production and development flavours), script-tag files, CSS and type declarations.
+// Builds packages/*/dist: ESM (production and development flavours), type declarations and, for the core package,
+// the script-tag files and the stylesheets.
 //
 // Importing this file builds nothing: it exports what another build of the library from source needs to
-// reproduce these files (bench/build.mjs): `stylesheets()` and `stylesheetPlugin(text)`, and the `define`
-// objects. Run directly (`node scripts/build.mjs`, `npm run build`), it builds.
+// reproduce these files (the website's live examples, the tests): `stylesheets()`, `stylesheetPlugin(text)`
+// and the `define` objects. Run directly (`node scripts/build.mjs`, `npm run build`), it builds.
 import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { declarationSpecifiers } from './check-dist-closure.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = path.join(root, 'packages/axylo');
@@ -151,26 +151,23 @@ export function stylesheetPlugin(text) {
   };
 }
 
-/**
- * Build-time constants. __BENCH__ carries the benchmark instrumentation (src/core/instrument.ts): false in every
- * shipped file (the development files have it through __DEV__); a benchmark build sets it true.
- */
-export const PRODUCTION = { __DEV__: 'false', __BENCH__: 'false' };
-export const DEVELOPMENT = { __DEV__: 'true', __BENCH__: 'false' };
+/** Build-time constants, one set per flavour. */
+export const PRODUCTION = { __DEV__: 'false' };
+export const DEVELOPMENT = { __DEV__: 'true' };
 
-/** Strips AX190-AX192 remediation prose from tree.ts in the vNext production build only, keeping all metadata. */
-export function vnextTreeProdPlugin() {
+/** Strips AX190-AX192 remediation prose from tree.ts in the production build only, keeping all metadata. */
+export function hierarchyMessagesPlugin() {
   const module = path.join(pkg, 'src/hierarchy/tree.ts');
   const pattern = /const at = rows\?\.length[\s\S]*?const message = details\.detail \?\? \([\s\S]*?\);/;
   const overflowDetailPattern = /detail:\s*`The hierarchy has \$\{overflow\}[^`]*`,/;
   return {
-    name: 'axylo-vnext-tree-prod',
+    name: 'axylo-hierarchy-messages',
     setup(b) {
       b.onLoad({ filter: /[\\/]hierarchy[\\/]tree\.ts$/ }, args => {
         if (path.resolve(args.path) !== module) return undefined;
         const src = fs.readFileSync(args.path, 'utf8');
-        if (!pattern.test(src)) throw new Error('vnextTreeProdPlugin: createHierarchyDiagnostic message block not found');
-        if (!overflowDetailPattern.test(src)) throw new Error('vnextTreeProdPlugin: AX190 overflow detail template not found');
+        if (!pattern.test(src)) throw new Error('hierarchyMessagesPlugin: createHierarchyDiagnostic message block not found');
+        if (!overflowDetailPattern.test(src)) throw new Error('hierarchyMessagesPlugin: AX190 overflow detail template not found');
         return {
           contents: src.replace(pattern, "const message = '';").replace(overflowDetailPattern, ''),
           loader: 'ts',
@@ -185,10 +182,10 @@ export const TOP_ENTRIES = Object.fromEntries(['index', 'cartesian', 'finance', 
   .map(n => [n, `packages/axylo/src/${n}.ts`]));
 
 /** Every ESM entry, built as one shared chunk graph per flavour so the subpaths share code instead of copying it. */
-export const VNEXT_ENTRIES = { ...TOP_ENTRIES, shell: 'packages/axylo/src/shell/index.ts', 'shell/adopt': 'packages/axylo/src/shell/adopt.ts', 'features/styles': 'packages/axylo/src/features/styles.ts',
+export const ESM_ENTRIES = { ...TOP_ENTRIES, shell: 'packages/axylo/src/shell/index.ts', 'shell/adopt': 'packages/axylo/src/shell/adopt.ts', 'features/styles': 'packages/axylo/src/features/styles.ts',
   ...Object.fromEntries(['charts/line', 'charts/treemap', 'charts/sunburst', 'charts/area', 'charts/bar', 'charts/histogram', 'charts/scatter', 'charts/donut', 'charts/pie', 'charts/cartesian', 'charts/candlestick', 'charts/heatmap', 'charts/bubble', 'charts/waterfall', 'charts/lollipop', 'charts/dumbbell', 'charts/slope', 'charts/calendar', 'charts/radar', 'charts/polar-bar', 'charts/gauge', 'charts/bullet', 'charts/funnel', 'charts/sankey', 'charts/chord', 'charts/tree', 'charts/graph', 'charts/parallel', 'charts/boxplot', 'charts/violin', 'charts/ridgeline', 'charts/horizon', 'charts/compact', 'charts/line-base', 'features/regular-x', 'features/tooltip', 'features/crosshair', 'features/animate', 'features/interactive', 'features/zoom', 'features/brush', 'features/chrome', 'features/external-css', 'features/stream', 'features/time', 'features/rows'].map(n => [n, `packages/axylo/src/${n}.ts`])) };
 
-const SATELLITES = [
+const COMPANIONS = [
   {
     dir: 'packages/ssr',
     entries: Object.fromEntries(['index', 'client'].map(n => [n, `packages/ssr/src/${n}.ts`])),
@@ -234,7 +231,7 @@ const SATELLITES = [
   },
 ];
 
-/** Retain public type entries and the declarations their consumers need to resolve them. */
+/** Deletes the declarations no public `types` entry reaches, so dist holds only what consumers can resolve. */
 function pruneDeclarations(dist) {
   const manifest = JSON.parse(fs.readFileSync(path.join(pkg, 'package.json'), 'utf8'));
   const entries = [manifest.types, ...Object.values(manifest.exports).map(entry => entry.types)];
@@ -244,8 +241,9 @@ function pruneDeclarations(dist) {
     const file = pending.pop();
     if (retained.has(file)) continue;
     retained.add(file);
-    for (const spec of declarationSpecifiers(fs.readFileSync(file, 'utf8'))) {
-      if (spec.startsWith('.')) pending.push(path.resolve(path.dirname(file), spec.replace(/\.js$/, '.d.ts')));
+    for (const [, specifier] of fs.readFileSync(file, 'utf8').matchAll(/\b(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)) {
+      const target = path.resolve(path.dirname(file), specifier.replace(/\.js$/, ''));
+      pending.push(fs.existsSync(`${target}.d.ts`) ? `${target}.d.ts` : path.join(target, 'index.d.ts'));
     }
   }
   for (const file of fs.readdirSync(dist, { recursive: true })) {
@@ -264,12 +262,12 @@ async function main() {
   await Promise.all([
     // Script-tag files: the root entry as one global, for pages without a bundler.
     build({ ...script, define: DEVELOPMENT, plugins: [stylesheetPlugin(readable)], outfile: path.join(dist, 'axylo.iife.js') }),
-    build({ ...script, define: PRODUCTION, plugins: [stylesheetPlugin(minified), vnextTreeProdPlugin()], minify: true, outfile: path.join(dist, 'axylo.iife.min.js') }),
+    build({ ...script, define: PRODUCTION, plugins: [stylesheetPlugin(minified), hierarchyMessagesPlugin()], minify: true, outfile: path.join(dist, 'axylo.iife.min.js') }),
     ...[
-      { outdir: path.join(dist, 'prod'), minify: true, define: PRODUCTION, plugins: [stylesheetPlugin(minified), vnextTreeProdPlugin()] },
+      { outdir: path.join(dist, 'prod'), minify: true, define: PRODUCTION, plugins: [stylesheetPlugin(minified), hierarchyMessagesPlugin()] },
       { outdir: path.join(dist, 'dev'), define: DEVELOPMENT, plugins: [stylesheetPlugin(readable)] },
     ].map(flavour => build({
-      ...common, entryPoints: VNEXT_ENTRIES, splitting: true, format: 'esm', chunkNames: 'chunks/[name]-[hash]', ...flavour,
+      ...common, entryPoints: ESM_ENTRIES, splitting: true, format: 'esm', chunkNames: 'chunks/[name]-[hash]', ...flavour,
     })),
   ]);
   // For pages that prefer to load the stylesheet themselves, for example under a strict Content Security Policy;
@@ -278,31 +276,33 @@ async function main() {
   fs.writeFileSync(path.join(dist, 'axylo.css'), minifiedCombined);
   fs.writeFileSync(path.join(dist, 'style.css'), minifiedCombined);
   execFileSync(process.execPath, [path.join(root, 'node_modules/typescript/bin/tsc'), '-p', path.join(pkg, 'tsconfig.build.json')], { stdio: 'inherit', cwd: root });
+  // `import 'axylo/style.css'` type-checks without an ambient declaration in the consumer's project.
+  fs.writeFileSync(path.join(dist, 'css.d.ts'), 'export {};\n');
   pruneDeclarations(dist);
-  // Build satellite workspace packages (@axylo/ssr, @axylo/web-components) with axylo externalized.
-  for (const sat of SATELLITES) {
-    const satPkg = path.join(root, sat.dir);
-    if (!fs.existsSync(satPkg)) continue;
-    const satDist = path.join(satPkg, 'dist');
-    fs.rmSync(satDist, { recursive: true, force: true });
+  // The other packages import axylo and each other instead of bundling them.
+  for (const spec of COMPANIONS) {
+    const companion = path.join(root, spec.dir);
+    if (!fs.existsSync(companion)) continue;
+    const companionDist = path.join(companion, 'dist');
+    fs.rmSync(companionDist, { recursive: true, force: true });
     // esbuild's whitespace minifier drops PURE comments needed by downstream bundlers.
-    const prodMinify = sat.adapter ? { minifyIdentifiers: true, minifySyntax: true } : { minify: true };
+    const prodMinify = spec.adapter ? { minifyIdentifiers: true, minifySyntax: true } : { minify: true };
     await Promise.all([
-      { outdir: path.join(satDist, 'prod'), ...prodMinify, define: PRODUCTION },
-      { outdir: path.join(satDist, 'dev'), define: DEVELOPMENT },
+      { outdir: path.join(companionDist, 'prod'), ...prodMinify, define: PRODUCTION },
+      { outdir: path.join(companionDist, 'dev'), define: DEVELOPMENT },
     ].map(flavour => build({
       ...common,
-      entryPoints: sat.entries,
-      external: sat.external ?? ['axylo', 'axylo/*'],
+      entryPoints: spec.entries,
+      external: spec.external ?? ['axylo', 'axylo/*'],
       splitting: true,
       format: 'esm',
       chunkNames: 'chunks/[name]-[hash]',
       ...flavour,
     })));
-    execFileSync(process.execPath, [path.join(root, 'node_modules/typescript/bin/tsc'), '-p', path.join(satPkg, 'tsconfig.build.json')], { stdio: 'inherit', cwd: root });
-    if (sat.adapter) {
+    execFileSync(process.execPath, [path.join(root, 'node_modules/typescript/bin/tsc'), '-p', path.join(companion, 'tsconfig.build.json')], { stdio: 'inherit', cwd: root });
+    if (spec.adapter) {
       // Inference expands AreaPoint to its private alias, which is outside the package exports.
-      const charts = path.join(satDist, 'charts.d.ts');
+      const charts = path.join(companionDist, 'charts.d.ts');
       const declarations = fs.readFileSync(charts, 'utf8');
       const publicDeclarations = declarations.replaceAll(
         'import("axylo/charts/aligned-core").AlignedPoint',

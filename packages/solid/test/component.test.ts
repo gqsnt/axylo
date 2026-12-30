@@ -43,8 +43,8 @@ test.each(["helper", "component"])("%s updates the mounted chart in place and di
   expect(container.firstElementChild).toBeNull();
   expect(createEffect).toHaveBeenCalledTimes(1);
   expect(onCleanup).toHaveBeenCalledTimes(1);
-  const [runEffect] = vi.mocked(createEffect).mock.calls[0]!;
-  const [cleanup] = vi.mocked(onCleanup).mock.calls[0]!;
+  const [runEffect] = vi.mocked(createEffect).mock.calls[0]! as unknown as [() => void];
+  const [cleanup] = vi.mocked(onCleanup).mock.calls[0]! as unknown as [() => void];
   runEffect();
   await vi.waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
   const figure = container.firstElementChild;

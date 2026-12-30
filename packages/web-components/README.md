@@ -1,105 +1,68 @@
-# `@axylo/web-components`
+# @axylo/web-components
 
-Standards-based, zero-dependency, strict-CSP Custom Element (`<axylo-chart>`) wrapper for [`axylo`](https://gqsnt.github.io/axylo/docs/).
-
-## Install
-
-This ESM package requires the core peer. For registry installation, once both 1.0.0 versions are available:
+`<axylo-chart>`: [Axylo](https://www.npmjs.com/package/axylo) charts as a custom element, for any page or framework.
 
 ```sh
-npm install axylo@1.0.0 @axylo/web-components@1.0.0
+npm install axylo @axylo/web-components
 ```
 
-For local testing before registry availability, use the matching tarballs: `npm install ./axylo-1.0.0.tgz ./axylo-web-components-1.0.0.tgz`. Load `axylo/style.css` on the client. If TypeScript checks side-effect imports and your bundler supplies no CSS types, add `declare module "axylo/style.css";` to an application `.d.ts` file or use a stylesheet link.
+```sh
+bun add axylo @axylo/web-components
+```
 
-## Highlights
-
-- **Zero import-time side effects & SSR-safe** — importing `@axylo/web-components` never touches `HTMLElement`, `window`, or `customElements`, and a bare import tree-shakes to `0 B`.
-- **Explicit registration** — call `registerAxyloChart()` (idempotent, supports custom tag names and custom registries).
-- **Tree-shaking first** — `<axylo-chart>` never imports any chart drivers; pass only the drivers and features your page uses.
-- **Strict-CSP compliant** — defaults to Light DOM for effortless CSS custom-property inheritance, with opt-in `shadow` mode adopting Axylo's stylesheet through cached per-realm Constructable Stylesheets (`adoptedStyleSheets`, zero `<style>` tags).
-- **Batched lifecycle** — synchronous property and attribute updates coalesce into a single microtask; `options` updates run in-place via `chart.update()`, `size`/`width`/`height` updates call `chart.resize()`, and synchronous DOM reparenting never tears down the chart.
-- **Follows the element across documents** — adopting `<axylo-chart>` into another document mounts the chart again there.
-- **Recovers by itself** — when the shell destroys a chart on its own (a first frame that throws, or the chart's figure removed under a connected element by a DOM morph or `replaceChildren()`), `chart` becomes `null` and the next `options` assignment or reconnect mounts again.
-
-## Usage
+```html
+<axylo-chart id="orders"></axylo-chart>
+```
 
 ```ts
-import { registerAxyloChart, type AxyloChartElement } from '@axylo/web-components';
-import { lineDriver } from 'axylo/charts/line';
-import { tooltip } from 'axylo/features/tooltip';
-import 'axylo/style.css';
+import { registerAxyloChart, type AxyloChartElement } from "@axylo/web-components";
+import { lineDriver } from "axylo/charts/line";
+import { interactive } from "axylo/features/interactive";
+import "axylo/style.css";
 
 registerAxyloChart();
 
-const el = document.querySelector('axylo-chart') as AxyloChartElement;
-el.driver = lineDriver;
-el.options = {
-  label: 'Monthly revenue',
-  data: { x: [1, 2, 3], series: [{ name: 'Revenue', values: [10, 24, 19] }] },
+const chart = document.querySelector("axylo-chart") as AxyloChartElement;
+chart.driver = lineDriver;
+chart.features = [...interactive()];
+chart.options = {
+  label: "Orders by day",
+  data: { x: [1, 2, 3], series: [{ name: "Orders", values: [4, 7, 5] }] },
 };
-el.features = [tooltip()];
-
-el.addEventListener('axylo-focus', (event) => {
-  console.log('focused point:', event.detail);
-});
-
-await el.ready;
 ```
-
-### Sizing the element
-
-A custom element is `display: inline` until a stylesheet says otherwise, and an inline box ignores CSS `width`, `height` and `aspect-ratio`. In light DOM (the default) give the element a box before sizing it in CSS:
 
 ```css
-axylo-chart { display: block; height: 320px; }
+axylo-chart {
+  display: block;
+  height: 280px;
+}
 ```
 
-Without that rule the chart still fills the width of the surrounding block and takes its 16:9 default height, but a height set on `<axylo-chart>` itself does nothing. The development build reports this once per document as an `axylo-diagnostic` hint (`AX199`). The `width` and `height` attributes (or `size`) fix the chart size without any CSS, and `shadow` mode makes the host a block by itself (and keeps the `hidden` attribute working).
+Importing the package defines nothing and is safe on a server. `registerAxyloChart(name?, registry?)` defines the element, under another name if you like. It contains no charts: your page ships the drivers you assign.
 
-### Opt-in Shadow DOM (Strict CSP)
+## Properties
 
-```html
-<axylo-chart shadow width="640" height="360"></axylo-chart>
-```
+| Property | Attribute | |
+|---|---|---|
+| `driver` | | The chart to draw. `null` removes it |
+| `options` | | Its options. A new object updates the chart in place |
+| `features` | | The features to add |
+| `size` | `width`, `height` | A fixed size, instead of following CSS |
+| `theme` | | The element to read theme properties from |
+| `focusable` | | `false` for a chart without keyboard reading |
+| `shadow` | `shadow` | Draw in an open shadow root with its own copy of the stylesheet |
+| `chart`, `ready` | | The current chart, and a promise for its first paint |
 
-When `shadow` is set, `<axylo-chart>` creates an open `ShadowRoot`, adopts Axylo's stylesheet via `adoptedStyleSheets` (cached once per realm), and mounts inside `<div class="axylo-wc-host">`.
+Several assignments in one task draw once. The element keeps its chart when it moves within a document and cleans up when it is removed.
 
-## API
+## Methods and events
 
-### Exports
+`openTable(page?)`, `closeTable()`, `focusPoint(index?)` and `resize(width?, height?)`.
 
-- `registerAxyloChart(tagName = 'axylo-chart', registry?, Base?)` — registers the custom element if not already defined and returns its constructor.
-- `createAxyloChartElement(Base?)` — creates the `<axylo-chart>` class without registering it.
-- Types: `AxyloChartElement`, `AxyloChartElementConstructor`, `AxyloChartEventMap`, `AxyloChartSize`.
+`axylo-focus`, `axylo-select`, `axylo-hover`, `axylo-view` and `axylo-diagnostic` bubble, cross shadow roots and carry the value in `detail`. `AxyloChartElement` types them.
 
-### Element Properties & Attributes
+[Guide](https://gqsnt.github.io/axylo/docs/ssr-web-components.html#web-components) · [Example app](https://github.com/gqsnt/axylo/tree/main/examples/web-component)
 
-| Property | Attribute | Description |
-| --- | --- | --- |
-| `driver` | — | Any Axylo `ChartDriver` (or `null` to unmount). |
-| `options` | — | Driver options object (updated in-place via `chart.update()`). |
-| `features` | — | Optional array of Axylo feature plugins. |
-| `theme` | — | Optional `Element` or `ThemeRoot` for token resolution. |
-| `focusable` | — | Set `false` for non-interactive compact charts. |
-| `size` | `width`, `height` | Fixed CSS pixel dimensions (`{ width, height }`). |
-| `shadow` | `shadow` | Boolean; defaults to `false` (Light DOM). |
-| `chart` | — | Readonly active `ShellChartBase` handle (or `null`). |
-| `ready` | — | Readonly `Promise<void>` resolving after the current mount paints. |
+## License
 
-### Methods
-
-- `openTable(page?: number)`
-- `closeTable()`
-- `focusPoint(index?: number)`
-- `resize(width?: number, height?: number)`
-
-### Events (`{ bubbles: true, composed: true, detail }`)
-
-`AxyloChartElement` types `addEventListener` / `removeEventListener` for these names through `AxyloChartEventMap`, so `event.detail` needs no cast (`axylo-diagnostic` carries a `Diagnostic`).
-
-- `axylo-focus`
-- `axylo-select`
-- `axylo-hover`
-- `axylo-view`
-- `axylo-diagnostic`
+MIT

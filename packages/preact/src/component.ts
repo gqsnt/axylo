@@ -4,7 +4,7 @@ import {
   type AxyloControllerConfig,
   type AxyloFrameworkEvents,
 } from "@axylo/framework-core";
-import { h, type RefObject, type VNode } from "preact";
+import { h, type VNode } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 
 export interface AxyloChartProps<Options, State, Point, Delta = never>
@@ -23,9 +23,9 @@ export interface AxyloChartProps<Options, State, Point, Delta = never>
 /** Returns the ref for a host whose children are owned by Axylo. */
 export function useAxyloChart<Options, State, Point, Delta = never>(
   config: AxyloControllerConfig<Options, State, Point, Delta>,
-): RefObject<HTMLDivElement> {
-  const host = useRef<HTMLDivElement>(null);
-  const controller = useRef<AxyloController<Options, Point>>(null);
+): { current: HTMLDivElement | null } {
+  const host = useRef<HTMLDivElement | null>(null);
+  const controller = useRef<AxyloController<Options, Point> | null>(null);
 
   useEffect(() => {
     if (!host.current) return;
@@ -51,7 +51,7 @@ export function AxyloChart<Options, State, Point, Delta = never>({
   class: className, style, "aria-label": ariaLabel, id,
   events, onFocus, onSelect, onHover, onView, onDiagnostic,
   ...config
-}: AxyloChartProps<Options, State, Point, Delta>): VNode {
+}: AxyloChartProps<Options, State, Point, Delta>): VNode<any> {
   const ref = useAxyloChart({
     ...config,
     events: {

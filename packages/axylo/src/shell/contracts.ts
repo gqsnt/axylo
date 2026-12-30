@@ -1,8 +1,8 @@
-// vNext module and public contracts for axylo/shell (v2 additive). Types only: this file emits no runtime code,
-// so a bare import of it costs 0 bytes. Re-frozen once S0 closes unless explicitly amended.
+// The public contracts of axylo/shell: drivers, features, options and diagnostics. Types only: this file emits
+// no runtime code, so a bare import of it costs 0 bytes.
 
 /**
- * The registered codes of spec section 3.5, core and chart-specific alike. A closed literal union, so an
+ * Every diagnostic code, for all charts and features. A closed literal union, so an
  * unregistered code is a compile error rather than a silent new diagnostic.
  */
 export type DiagnosticCode =
@@ -11,7 +11,7 @@ export type DiagnosticCode =
   | 'AX140' | 'AX141' | 'AX142' | 'AX143' | 'AX150' | 'AX151' | 'AX152' | 'AX160' | 'AX170' | 'AX171'
   | 'AX172' | 'AX173' | 'AX174' | 'AX175' | 'AX176' | 'AX180' | 'AX181' | 'AX182' | 'AX183' | 'AX184'
   | 'AX185' | 'AX186' | 'AX187' | 'AX188' | 'AX189' | 'AX190' | 'AX191' | 'AX192' | 'AX199';
-/** The same three levels as the diagnostics registry and the legacy public `level`. */
+/** How much a diagnostic matters. */
 export type DiagnosticSeverity = 'error' | 'warning' | 'hint';
 
 /**
@@ -66,7 +66,7 @@ export type FeatureId =
  *
  * Capabilities are installed directly on the chart handle under the plugin id. Policy: ids are unique per
  * mount and never one of the base handle's keys. Mount rejects both at compile time for fixed tuples of
- * literal ids; for lists whose ids are not known statically, M1 validates the same rule at runtime over the
+ * literal ids; for lists whose ids are not known statically, mount validates the same rule at runtime over the
  * whole list before any setup runs, and on a collision rejects the entire mount (reported through the sink,
  * no plugin installed). Refusing only one plugin would break the capabilities the return type promises.
  */

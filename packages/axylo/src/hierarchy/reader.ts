@@ -41,7 +41,7 @@ export const DEFAULT_HIERARCHY_MESSAGES: HierarchyMessages = {
   pageOf: 'Page {page} of {count}',
 };
 
-/** Rows per table page, as every other table (spec A4); the model itself always holds every node. */
+/** Rows per table page, as every other table; the model itself always holds every node. */
 export const TABLE_PAGE = 100;
 
 export const PATH_SEPARATOR = ' / ';
