@@ -1,35 +1,49 @@
 {
   "name": "@axylo/vue",
   "version": "1.0.0",
-  "description": "Vue bindings for Axylo.",
+  "description": "Vue 3 components and a composable for Axylo charts.",
+  "keywords": [
+    "axylo",
+    "charts",
+    "data-visualization",
+    "vue",
+    "vue3",
+    "vue-component"
+  ],
   "license": "MIT",
+  "homepage": "https://gqsnt.github.io/axylo/",
+  "bugs": {
+    "url": "https://github.com/gqsnt/axylo/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gqsnt/axylo.git",
     "directory": "packages/vue"
   },
-  "homepage": "https://gqsnt.github.io/axylo/docs/",
-  "bugs": {
-    "url": "https://github.com/gqsnt/axylo/issues"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
+  "type": "module",
+  "sideEffects": false,
   "files": [
     "dist"
   ],
-  "type": "module",
-  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "development": "./dist/dev/index.js",
       "default": "./dist/prod/index.js"
-    }
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@axylo/framework-core": "^1.0.0"
   },
   "peerDependencies": {
-    "@axylo/framework-core": "^1.0.0",
     "axylo": "^1.0.0",
+    "vue": "^3.3.0"
+  },
+  "devDependencies": {
     "vue": "^3.5.48"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

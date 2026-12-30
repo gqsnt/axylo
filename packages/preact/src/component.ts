@@ -4,7 +4,7 @@ import {
   type AxyloControllerConfig,
   type AxyloFrameworkEvents,
 } from "@axylo/framework-core";
-import { h, type RefObject, type VNode } from "preact";
+import { h, type VNode } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 
 export interface AxyloChartProps<Options, State, Point, Delta = never>
@@ -23,22 +23,26 @@ export interface AxyloChartProps<Options, State, Point, Delta = never>
 /** Returns the ref for a host whose children are owned by Axylo. */
 export function useAxyloChart<Options, State, Point, Delta = never>(
   config: AxyloControllerConfig<Options, State, Point, Delta>,
-): RefObject<HTMLDivElement> {
-  const host = useRef<HTMLDivElement>(null);
-  const controller = useRef<AxyloController<Options, Point>>(null);
+): { current: HTMLDivElement | null } {
+  const host = useRef<HTMLDivElement | null>(null);
+  const mounted = useRef<{
+    container: HTMLDivElement;
+    controller: AxyloController<Options, Point>;
+  } | null>(null);
+  const release = () => {
+    const previous = mounted.current;
+    mounted.current = null;
+    previous?.controller.destroy();
+  };
 
-  useEffect(() => {
-    if (!host.current) return;
-    const mounted = createAxyloController(host.current, config);
-    controller.current = mounted;
-    return () => {
-      controller.current = null;
-      mounted.destroy();
-    };
-  }, []);
+  useEffect(() => release, []);
 
+  // The host may appear after the first render, or be replaced, so read the ref after every one.
   useEffect(() => {
-    controller.current?.update(config);
+    const container = host.current;
+    if (mounted.current?.container !== container) release();
+    if (mounted.current) mounted.current.controller.update(config);
+    else if (container) mounted.current = { container, controller: createAxyloController(container, config) };
   });
 
   return host;
@@ -51,7 +55,7 @@ export function AxyloChart<Options, State, Point, Delta = never>({
   class: className, style, "aria-label": ariaLabel, id,
   events, onFocus, onSelect, onHover, onView, onDiagnostic,
   ...config
-}: AxyloChartProps<Options, State, Point, Delta>): VNode {
+}: AxyloChartProps<Options, State, Point, Delta>): VNode<any> {
   const ref = useAxyloChart({
     ...config,
     events: {

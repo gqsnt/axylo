@@ -4,10 +4,16 @@ import type { Diagnostic } from "axylo/shell";
 import { expect, test, vi } from "vitest";
 import type { ShallowRef } from "vue";
 import { DocumentFixture } from "../../ssr/test/hydration-dom.js";
-import { AxyloChart } from "../src/component.js";
+import type { AxyloChartProps } from "@axylo/vue";
+import { AxyloChart as component } from "../src/component.js";
 
 type Callback = () => void;
-type Props = Parameters<typeof AxyloChart.setup>[0];
+type Props = AxyloChartProps<LineOptions, any, LinePoint, any>;
+
+// The mocked defineComponent returns the options object.
+const AxyloChart = component as unknown as {
+  setup(props: Props, context: object): () => { type: string; props: Record<string, unknown> | null };
+};
 
 let lifecycle: { mount?: Callback; update?: Callback; unmount?: Callback };
 

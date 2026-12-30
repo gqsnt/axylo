@@ -3,7 +3,7 @@
  *
  * Focus & hover: by default (`mode: 'key'`), a member's `'focus'` or `'hover'` event resolves its datum key via
  * `keyOf` and maps it onto each peer via `resolveKey` (preserving `seriesIndex` when present), so heterogeneous
- * drivers (`line`, `area`, `bar`, `geo`) stay aligned even with different index layouts. Legacy or custom drivers
+ * drivers (`line`, `area`, `bar`, `geo`) stay aligned even with different index layouts. Custom drivers
  * without `keyOf`/`resolveKey` fall back gracefully to ordinal indices when readable. Setting `mode: 'index'`
  * forces ordinal index linking. Peers announce and repaint their focus without taking DOM focus.
  *

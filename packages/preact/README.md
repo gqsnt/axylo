@@ -1,45 +1,37 @@
-# `@axylo/preact`
+# @axylo/preact
 
-## Install
-
-In a Preact `^11.3.0` app, install from the registry once all matching 1.0.0 packages are available:
+Preact components and a hook for [Axylo](https://www.npmjs.com/package/axylo) charts.
 
 ```sh
-npm install axylo@1.0.0 @axylo/ssr@1.0.0 @axylo/framework-core@1.0.0 @axylo/preact@1.0.0
+npm install axylo @axylo/preact
 ```
 
-For local testing before registry availability, use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages).
+```sh
+bun add axylo @axylo/preact
+```
 
-Load `axylo/style.css` once on the client. If TypeScript checks side-effect imports and your bundler supplies no CSS types, add `declare module "axylo/style.css";` to an application `.d.ts` file or use a stylesheet link.
-
-The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
-
-A lightweight chart wrapper for Preact `^11.3.0`. `<AxyloChart>` renders a
-single host `div` and delegates chart rendering to the Axylo driver you supply.
+Preact 10.19 or later, or 11. `preact/compat` is not needed.
 
 ```tsx
-import { AxyloChart } from '@axylo/preact';
-import { lineDriver } from 'axylo/charts/line';
-import 'axylo/style.css';
+import { AxyloLine } from "@axylo/preact";
+import type { LineOptions } from "axylo/charts/line";
+import { legend } from "axylo/features/chrome";
+import { interactive } from "axylo/features/interactive";
+import "axylo/style.css";
 
-const options = {
-  label: 'Monthly revenue',
-  data: { x: [1, 2, 3], series: [{ name: 'Revenue', values: [10, 24, 19] }] },
-};
+const features = [...interactive(), legend()];
 
-export function RevenueChart() {
-  return <AxyloChart driver={lineDriver} options={options} />;
+export function OrdersChart({ options }: { options: LineOptions }) {
+  return <AxyloLine class="plot" options={options} features={features} />;
 }
 ```
 
-`AxyloChart` accepts the shared controller config, including `features`, `size`,
-`hydrate`, `events`, and `onReady`. Use `class`, `style`, `id`, and
-`aria-label` on the host. The component also accepts `onFocus`, `onSelect`,
-`onHover`, `onView`, and `onDiagnostic` as chart event callbacks.
+`AxyloLine`, `AxyloArea`, `AxyloBar`, `AxyloScatter`, `AxyloHistogram`, `AxyloWaterfall`, `AxyloPie`, `AxyloDonut`, `AxyloGauge` and `AxyloRadar` are ready to use. For any other chart, pass its driver to `AxyloChart`, as in `<AxyloChart driver={heatmapDriver} … />`, or name it once with `createPreactChart(driver)`.
 
-For a custom host, call `useAxyloChart(config)` and attach the returned
-`RefObject<HTMLDivElement>` to an empty `<div ref={ref} />`. Axylo owns the
-host's children. The hook mounts in an effect, passes new configuration to the
-controller after renders, and destroys the chart on unmount.
+The chart updates when `options` is a new object. Create `features` once, because a new array mounts the chart again. To draw into an element of your own, use the ref that `useAxyloChart(config)` returns.
 
-The package also exports the types `AxyloChartProps` and `AxyloPreactProps`.
+[Guide](https://gqsnt.github.io/axylo/docs/preact.html) · [Example app](https://github.com/gqsnt/axylo/tree/main/examples/preact) · [Every chart](https://gqsnt.github.io/axylo/gallery/)
+
+## License
+
+MIT

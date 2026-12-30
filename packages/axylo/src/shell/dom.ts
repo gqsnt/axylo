@@ -137,7 +137,7 @@ function shapeOf(value: unknown, depth: number): string {
 }
 
 /**
- * Development builds only (callers gate on `__DEV__`, so production carries none of this). Spec 3.5 AX199: a
+ * Development builds only (callers gate on `__DEV__`, so production carries none of this). AX199: a
  * driver that throws on options it cannot even read (a null column, rows where columns were expected) used to
  * surface as a bare TypeError naming a property deep inside the driver, with the sink told nothing. Here the
  * sink hears AX199 with the shape that was received, and the caller gets the same named rejection as for any

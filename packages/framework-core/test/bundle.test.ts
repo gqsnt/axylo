@@ -75,15 +75,10 @@ describe.each(adapters)("@axylo/%s built entry", (name) => {
 });
 
 test("type-checks the built adapter declarations with strict bundler resolution", () => {
-  // Use the test peers already shipped in the source tree to isolate the published Axylo types.
   execFileSync(process.execPath, [
     "node_modules/typescript/bin/tsc",
     "--noEmit", "--strict", "--module", "esnext", "--moduleResolution", "bundler", "--target", "es2022",
     "--types", "node",
     ...adapters.map(name => `packages/${name}/dist/index.d.ts`),
-    "packages/react/src/peer-react.d.ts",
-    "packages/vue/src/peer-vue.d.ts",
-    "packages/solid/src/peer-solid.d.ts",
-    "packages/preact/src/peer-preact.d.ts",
   ], { cwd: workspace, stdio: "pipe" });
 });

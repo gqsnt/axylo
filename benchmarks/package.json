@@ -1,0 +1,13 @@
+{
+  "name": "axylo-benchmarks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node run.mjs"
+  },
+  "dependencies": {
+    "chart.js": "4.6.4",
+    "echarts": "6.1.0",
+    "uplot": "1.6.32"
+  }
+}

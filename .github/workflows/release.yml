@@ -1,0 +1,78 @@
+name: Release
+
+# Started by hand only. A dry run checks everything and keeps the tarballs as an artifact; a release also waits
+# for approval in the `npm` environment.
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Check and pack, without publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.x
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:graph-perf
+      - run: npm run test:consumers
+      - run: node tests/consumers/run.mjs --pnpm vanilla react vue svelte solid preact web-component ssr
+      # The tarballs the tests above unpacked and installed are the ones to publish.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: tests/packed/.packed/*.tgz
+          include-hidden-files: true
+          if-no-files-found: error
+
+  publish:
+    needs: check
+    if: ${{ !inputs.dry-run && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # provenance
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+      # Dependencies first, so no package is ever published before one it needs. A run that stopped halfway can be
+      # repeated: versions already on npm are skipped.
+      - run: |
+          version=$(ls axylo-[0-9]*.tgz | sed 's/^axylo-\(.*\)\.tgz$/\1/')
+          for name in axylo @axylo/{ssr,framework-core,web-components,react,vue,svelte,solid,preact}; do
+            if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
+              echo "$name@$version is already published"
+              continue
+            fi
+            file=${name#@}
+            npm publish "./${file//\//-}-$version.tgz" --access public --provenance
+          done
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

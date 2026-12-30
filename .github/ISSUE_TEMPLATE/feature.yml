@@ -1,0 +1,15 @@
+name: Idea
+description: A chart, a feature or an option you miss
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to show or do?
+      description: The need helps more than the solution. Mention what you do today instead.
+    validations: { required: true }
+  - type: textarea
+    id: shape
+    attributes:
+      label: What could it look like?
+      description: Optional. A sketch, code you would like to write, or a chart you have seen elsewhere.

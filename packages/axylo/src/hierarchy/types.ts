@@ -1,5 +1,4 @@
-// Structural types shared by the kept hierarchy helpers. They lived beside the retired legacy entry
-// (hierarchy.ts, core/contracts.ts); only the shapes the helpers still read are kept.
+// Structural types shared by the hierarchy helpers.
 
 export type XValue = number | string | Date;
 
@@ -82,7 +81,7 @@ export interface HierarchyMessages {
   up: string;
   /** "more than" a value, for a total above the largest double. */
   moreThan: string;
-  /** The reader's note (spec F12) when nodes or values were left out: {count}. */
+  /** The reader's note when nodes or values were left out: {count}. */
   valuesNotShown: string;
   /** The reader's note when branch totals passed the largest double and read "more than" it: {count}. */
   totalsCapped: string;
@@ -90,7 +89,7 @@ export interface HierarchyMessages {
   formatFallback: string;
   /** Visible when the drilled node has nothing to show: {label}. */
   emptyBranch: string;
-  /** Table paging (spec A4, 100 rows per page). */
+  /** Table paging. */
   previousPage: string;
   nextPage: string;
   /** {page} of {count}. */

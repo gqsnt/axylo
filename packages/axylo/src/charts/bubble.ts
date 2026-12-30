@@ -277,7 +277,7 @@ function circles(s: BubbleState, plot: Plot, group: Element): void {
 
 /**
  * Largest bubble count drawn as individual retained circles. Above it one compound path per
- * paint run keeps the DOM small; the owner chose 200 to trade per-mark DOM identity for that.
+ * paint run keeps the DOM small, at the cost of an element per bubble.
  */
 export const BUBBLE_RETAIN_CUTOFF = 200;
 

@@ -1,4 +1,4 @@
-// axylo/shell: the vNext chart shell.
+// axylo/shell: the chart shell.
 import type {
   AnyFeature, CapabilitiesOf, ChartDriver, FeatureIdCheck, MountOptions, ShellChart, ShellHost,
 } from './contracts.js';

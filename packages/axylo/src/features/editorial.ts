@@ -1,4 +1,4 @@
-// axylo/features/editorial: C20 editorial defaults for the batteries root only; lean leaves never import this.
+// axylo/features/editorial: editorial defaults for the batteries root only; lean leaves never import this.
 import type { LineHost } from "../charts/line.js";
 import { labelRows } from "../charts/labels.js";
 import { timeTicks } from "./time.js";

@@ -1,59 +1,41 @@
-# Axylo
+<h1><img src="website/assets/icon.svg" width="36" height="36" alt="" align="top"> Axylo</h1>
+
+[![npm](https://img.shields.io/npm/v/axylo.svg)](https://www.npmjs.com/package/axylo)
+[![CI](https://github.com/gqsnt/axylo/actions/workflows/ci.yml/badge.svg)](https://github.com/gqsnt/axylo/actions/workflows/ci.yml)
+[![Node](https://img.shields.io/badge/node-%3E%3D22.18-blue.svg)](https://github.com/gqsnt/axylo/blob/main/package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/gqsnt/axylo/blob/main/LICENSE)
 
 **Good charts. Room to grow.**
 
-Axylo is an SVG-first, zero-runtime-dependency TypeScript charting library. Start with thoughtful interactive defaults, then compose only the charts and features your application needs.
+Axylo is a TypeScript charting library that draws SVG. Its charts look right with no configuration, can be read without a mouse, and only ship what you import.
 
-[**Explore the live experiences**](https://gqsnt.github.io/axylo/) · [Documentation](https://gqsnt.github.io/axylo/docs/) · [Framework integrations](https://gqsnt.github.io/axylo/docs/frameworks.html) · [Chart gallery](https://gqsnt.github.io/axylo/gallery/) · [Performance comparisons](https://gqsnt.github.io/axylo/performance/) · [Bundle evidence](https://gqsnt.github.io/axylo/benchmarks/)
+[Documentation](https://gqsnt.github.io/axylo/docs/) · [Gallery](https://gqsnt.github.io/axylo/gallery/) · [Benchmarks](https://gqsnt.github.io/axylo/benchmarks/) · [Examples](examples)
 
-| Experience | What it shows |
-|---|---|
-| **One** | A real default chart with keyboard readings and a data table, with a small API surface. |
-| **Pulse** | A dashboard that scales from 4 to 100 independent chart instances. |
-| **Observatory** | Dense historical data, streaming and linked interaction. |
-| **Evolution** | An application growing through independently measured feature combinations. |
-
-The examples run Axylo itself, using synthetic data. They are interactive demonstrations, not comparative performance claims.
-
-## Why Axylo?
-
-- **Thoughtful defaults.** Responsive SVG charts, named figures, tooltips, keyboard interaction, and on-demand tables. [Accessibility and evidence](apps/docs/pages/accessibility.md).
-- **Pay for what you use.** Convenient root imports, lean chart entries, explicit feature composition, and tree-shakable production bundles.
-- **Designed to grow.** Streaming, synchronization, export, server rendering and framework adapters live alongside everyday chart types.
-- **Evidence over slogans.** [Explore the complete C100 Bench v3 comparisons](https://gqsnt.github.io/axylo/performance/) across 30 workloads, five comparison lenses, desktop and Retina profiles, plus the SVG-floor reference. Historical CPU and memory measurements are labeled with their exact revision; the packed bundle receipt measures the current preview.
-
-At the recorded [C100 benchmark checkpoint](https://gqsnt.github.io/axylo/performance/), the 24-line-chart desktop GPU workload measured **4.29 ms** of main-thread CPU for Axylo, versus 7.68 ms for uPlot, 31.7 ms for Chart.js and 75.2 ms for ECharts. Retained JS heap was 870 KiB for Axylo, versus 1.08, 4.36 and 18.0 MiB respectively. These are historical default-lens medians from Chrome 158, not current-release timing or time-to-paint claims; the explorer includes the other lenses, competing libraries' wins, and measurement limitations.
-
-> **Unpublished v1 candidate.** Core, SSR, Web Components, the shared controller and five framework adapters are coordinated `1.0.0` candidates with documented peer bounds. See [release status and limits](docs/status.md).
-
-## Use Axylo
-
-| What you're building | Start here |
-|---|---|
-| A chart in any browser application | [Core quickstart](#quickstart) · [Data and options](https://gqsnt.github.io/axylo/docs/data.html) |
-| React, Vue, Svelte, Solid or Preact | [Framework integration guides](https://gqsnt.github.io/axylo/docs/frameworks.html) |
-| Server-rendered HTML or a custom element | [SSR and Web Components](https://gqsnt.github.io/axylo/docs/ssr-web-components.html) |
-| A dashboard or analytical app | [Interactive experiences](https://gqsnt.github.io/axylo/) · [Chart catalog](https://gqsnt.github.io/axylo/gallery/#/31) |
-| Accessibility, themes and sharing data | [Accessibility](https://gqsnt.github.io/axylo/docs/accessibility.html) · [Theming](https://gqsnt.github.io/axylo/docs/theming.html) · [Updating](https://gqsnt.github.io/axylo/docs/updating.html) |
-
-## Quickstart
-
-Install the packed core in your application. Download `axylo-1.0.0.tgz` from [Pages package evidence](https://gqsnt.github.io/axylo/benchmarks/) if that revision is deployed, or build it locally with Node.js 24 by running `npm ci`, `npm run build` and `npm pack ./packages/axylo` in this checkout. Copy the tarball to the application directory and run
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/preview-light.png">
+  <img src="docs/preview-light.png" alt="Axylo default line chart showing Team and Solo revenue with direct labels, legend, and a View data button" width="680">
+</picture>
 
 ```sh
-npm install ./axylo-1.0.0.tgz
+npm install axylo
 ```
 
-Use an ESM bundler. For [CSS imports](apps/docs/pages/getting-started.md#the-first-chart), use `import "axylo/style.css"` once and omit the link below. Otherwise copy `node_modules/axylo/dist/style.css` to `/assets/axylo.css` on the same origin. Give the host a height in your application stylesheet, for example `#chart { height: 280px; }`. Add this markup before the bundled module runs.
+```sh
+pnpm add axylo    # or: bun add axylo / yarn add axylo
+```
+
+## Quick start
+
+Give the chart an element with a height, and import the stylesheet once.
 
 ```html
-<link rel="stylesheet" href="/assets/axylo.css">
-<div id="chart"></div>
+<div id="chart" style="height: 280px"></div>
 ```
 
-### Root line with defaults
-
-The root line includes a tooltip and snapped guide. With two series it also displays a legend.
+```ts
+import "axylo/style.css";
+```
 
 ```ts
 import { line } from "axylo";
@@ -73,16 +55,18 @@ line(document.getElementById("chart")!, {
 });
 ```
 
-### Lean line with selected features
+That chart has a tooltip, a guide, a legend and direct labels. It reads with the arrow keys, describes itself, opens as a data table with `chart.openTable()`, and follows your page's font and colour scheme.
 
-Use the same host and stylesheet with this module. The lean entry starts with the chart alone. An explicit feature list also replaces the defaults on a root line. Spread `interactive()` into the list and include `legend()` to keep both when adding an annotation. Opt in with `animate()` for entry and update motion that respects reduced motion and forced colours.
+### Choose what you ship
+
+Import a chart from its own entry and list its features.
 
 ```ts
 import { line } from "axylo/charts/line";
 import { animate } from "axylo/features/animate";
-import { annotations, interactive, legend } from "axylo/features/external-css";
+import { annotations, legend } from "axylo/features/chrome";
+import { interactive } from "axylo/features/interactive";
 
-// Link axylo/style.css on the page before mounting this chart.
 const data = {
   x: [1, 2, 3, 4],
   series: [
@@ -109,36 +93,75 @@ line(
 );
 ```
 
-The external CSS factories use the host's stylesheet and support a strict `style-src 'self'` policy. Link the sheet inside each shadow root that contains a chart. Full charts provide a named figure, a summary, keyboard readings and an on-demand data table. WCAG 2.2 AA is the accessibility target. The conformance guide explains what is and is not qualified; the historical checker currently counts no per-criterion evidence for this revision. [Accessibility](apps/docs/pages/accessibility.md) · [Conformance](apps/docs/pages/conformance.md)
+A line chart this way starts at 14 KiB of JavaScript, minified and gzipped. With a tooltip, zoom and streaming it is 24 KiB. [All sizes](https://gqsnt.github.io/axylo/docs/stability.html#size)
 
-## Repository map
+## With your framework
 
-This is one monorepo, not several versions of Axylo.
+| | Install | Example app |
+|---|---|---|
+| React 18, 19 | `npm install axylo @axylo/react` | [react](examples/react) |
+| Vue 3.3+ | `npm install axylo @axylo/vue` | [vue](examples/vue) |
+| Svelte 5 | `npm install axylo @axylo/svelte` | [svelte](examples/svelte) |
+| Solid 1.8+, 2 | `npm install axylo @axylo/solid` | [solid](examples/solid) |
+| Preact 10.19+, 11 | `npm install axylo @axylo/preact` | [preact](examples/preact) |
+| Custom element | `npm install axylo @axylo/web-components` | [web-component](examples/web-component) |
+| Server rendering | `npm install axylo @axylo/ssr` | [ssr](examples/ssr) |
 
-| Directory | What's there |
-|---|---|
-| [packages/](packages/) | The charting core, SSR, Web Components and five framework adapters with their shared adapter runtime. |
-| [apps/](apps/) | The public site, documentation, performance presentation and chart gallery. |
-| [examples/](examples/) | Minimal real consumer examples, tested from the packed core package. |
-| [docs/](docs/README.md) | Contributor orientation, architecture decisions, product contracts and release status. |
-| [bench/](bench/README.md) | Current reference benchmark (v3), lower-level measurement and regression harness. |
-| [tests/](tests/) | Packed-package consumer, bundler and browser tests. |
-| [acceptance/](acceptance/README.md) | Strict historical release-evidence audit, pending migration to the current source model. |
-| [scripts/](scripts/) · [tools/](tools/) | Build, packaging, bundle measurement, site assembly and local verification. |
+```tsx
+import { AxyloLine } from "@axylo/react";
+import { interactive } from "axylo/features/interactive";
+import "axylo/style.css";
 
-Inside `packages/axylo/src`, chart drivers define the chart families, `features` compose opt-in behavior, `shell` owns the lifecycle and shared document services, and `theme` owns visual tokens. Adapters connect framework state to the same chart runtime.
+const features = [...interactive()];
 
-## Develop and verify
-
-```sh
-npm ci
-npm run build
-npm run typecheck
-npm test
-npm run test:dist
-npm run size -- --check
+<AxyloLine className="chart" options={options} features={features} />
 ```
 
-[Developer guide and archive policy](docs/maintainers.md) · [Current release status](docs/status.md) · [Changelog](CHANGELOG.md)
+Every package takes the same options, so a chart moves between frameworks unchanged. For anything else, [the lifecycle is three calls](https://gqsnt.github.io/axylo/docs/frameworks.html#without-a-package).
 
-Licensed under [MIT](LICENSE).
+## Why Axylo
+
+- **33 chart types**, from lines and bars to sankeys and treemaps, that share one set of conventions.
+- **True to the data.** A missing value is a gap, never a zero. What cannot be drawn as given is reported with a [documented code](https://gqsnt.github.io/axylo/docs/diagnostics.html).
+- **Accessible by design.** Keyboard reading, a written summary and a data table on every full chart, designed against WCAG 2.2 AA. [What is tested, and what is not yet](https://gqsnt.github.io/axylo/docs/accessibility.html).
+- **Built for real pages.** Works under a strict Content Security Policy, renders on the server, adopts that markup in the browser, and has no runtime dependencies.
+- **Fast where it adds up.** Main-thread time for the same line charts, against the libraries' own recommended settings:
+
+| | Axylo | uPlot | Chart.js | ECharts |
+|---|--:|--:|--:|--:|
+| Draw 24 charts | **15.1 ms** | 33.1 ms | 65.9 ms | 88.6 ms |
+| Update 24 charts | **6.28 ms** | 13.4 ms | 34.8 ms | 48.8 ms |
+| Append to a stream | **0.93 ms** | 2.43 ms | 3.83 ms | 4.04 ms |
+| Draw 100,000 points | 14.0 ms | **9.15 ms** | 26.0 ms | 57.0 ms |
+
+Medians of 15 runs in Chrome 159. uPlot is also smaller to download. [All results](https://gqsnt.github.io/axylo/benchmarks/), [method and harness](benchmarks).
+
+## Try it from source
+
+You need Node 22.18 or later.
+
+```sh
+git clone https://github.com/gqsnt/axylo.git
+cd axylo
+npm ci
+npm run build
+npm run example react
+```
+
+The last command installs an [example app](examples) from the packages you just built, as npm would, and starts it; run `bun run example react` to use Bun, or `node examples/run.mjs react --pnpm` for pnpm.
+
+## Packages
+
+| Package | |
+|---|---|
+| [`axylo`](packages/axylo) | The charts, their features and the shared runtime |
+| [`@axylo/react`](packages/react), [`vue`](packages/vue), [`svelte`](packages/svelte), [`solid`](packages/solid), [`preact`](packages/preact) | Components, hooks and actions |
+| [`@axylo/web-components`](packages/web-components) | The `<axylo-chart>` element |
+| [`@axylo/ssr`](packages/ssr) | Rendering on the server and adoption in the browser |
+| [`@axylo/framework-core`](packages/framework-core) | The lifecycle the framework packages share |
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) gets you from a clone to a passing test run, and [docs/design.md](docs/design.md) explains why Axylo is built the way it is.
+
+[MIT](LICENSE)

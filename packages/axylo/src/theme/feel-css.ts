@@ -25,7 +25,7 @@ const enum Feel {
   Layout = `@layer axylo {.axylo{.axylo-legend[data-align="start"] { justify-content: flex-start; }.axylo-legend[data-align="end"] { justify-content: flex-end; }&[data-legend-side] { flex-direction: row; flex-wrap: wrap; }&[data-legend-side] > .axylo-stage { flex: 1 1 50%; min-width: 0; }&[data-legend-side] > .axylo-legend { flex-direction: column; align-items: flex-start; justify-content: center; padding: 4px 8px; }&[data-legend-side]>.axylo-legend[data-align="center"]{align-items:center}&[data-legend-side]>.axylo-legend[data-align="end"]{align-items:flex-end}&[data-legend-side]>p{flex:0 0 100%}}}`,
   Title = `@layer axylo {.axylo{.axylo-title{font-weight:600}.axylo-subtitle{opacity:.75}&[data-legend-side] > .axylo-title-bar { flex: 0 0 100%; order: -1; }}}`,
   // Unlayered like the copy line() adopts, so linking dist/axylo.css keeps the same cascade as the adopted sheet.
-  // C28 craft: long words and source URLs wrap; the source keeps the 11 px floor and clears its rule; label
+  // Long words and source URLs wrap; the source keeps the 11 px floor and clears its rule; label
   // halos follow the page scheme (Canvas) without base.css and use round joins to clear sharp glyph corners.
   // Rule order is free (no two rules set one property at equal specificity); this order gzips smallest after the
   // feel sheet, which keeps the linked axylo.css under its cap.

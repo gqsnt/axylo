@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { kde, violinData, type KdeOptions } from "../../src/stats";
 
 import { densityOnGrid } from "../../src/stats/kde";
-import { pairedTimings, violinFixture } from "./violin-benchmark";
+import { pairedTimings, violinFixture } from "./violin-fixture";
 
 type Sample = readonly (number | null)[];
 type Settings = KdeOptions & { bandwidth: number };

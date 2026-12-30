@@ -1,4 +1,4 @@
-// axylo/charts/line: the vNext line chart driver on axylo/shell. Columns are borrowed, never copied.
+// axylo/charts/line: the line chart driver on axylo/shell. Columns are borrowed, never copied.
 import { clearSvg, color, nameOf, noHit, pageOf, report } from "./basic-core.js";
 import { lineCallback, takeTrustedDelta } from "./line-bridge.js";
 import { isRegularX, type RegularX } from "../features/regular-x.js";

@@ -1,36 +1,42 @@
 {
   "name": "@axylo/web-components",
   "version": "1.0.0",
-  "description": "Standards-based, zero-dependency, strict-CSP Custom Element (<axylo-chart>) wrapper for axylo.",
+  "description": "The <axylo-chart> custom element: Axylo charts in any page or framework.",
+  "keywords": [
+    "axylo",
+    "charts",
+    "data-visualization",
+    "web-components",
+    "custom-elements",
+    "custom-element"
+  ],
   "license": "MIT",
+  "homepage": "https://gqsnt.github.io/axylo/",
+  "bugs": {
+    "url": "https://github.com/gqsnt/axylo/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gqsnt/axylo.git",
     "directory": "packages/web-components"
   },
-  "homepage": "https://gqsnt.github.io/axylo/docs/",
-  "bugs": {
-    "url": "https://github.com/gqsnt/axylo/issues"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
   "type": "module",
   "sideEffects": false,
-  "peerDependencies": {
-    "axylo": "^1.0.0"
-  },
   "files": [
-    "dist/prod",
-    "dist/dev",
-    "dist/element.d.ts",
-    "dist/index.d.ts"
+    "dist"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "development": "./dist/dev/index.js",
       "default": "./dist/prod/index.js"
-    }
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "axylo": "^1.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

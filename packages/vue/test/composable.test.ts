@@ -101,3 +101,26 @@ test("can sync once the config and container become available after mount", asyn
   await handle.getChart()!.ready;
   handle.destroy();
 });
+
+test("sync moves the chart when the host element was replaced or removed", async () => {
+  const { doc, host, container } = fixture();
+  const second = doc.createElement("div");
+  doc.body.append(second);
+  const containerRef = { value: container as HTMLElement | null };
+  const handle = useAxyloChart(containerRef, () => initialConfig);
+  onMounted.mock.calls[0]![0]();
+  doc.flush();
+  const first = handle.getChart();
+
+  containerRef.value = second as unknown as HTMLElement;
+  handle.sync();
+  doc.flush();
+  await handle.getChart()!.ready;
+  expect(handle.getChart()).not.toBe(first);
+  expect([host.children.length, second.children.length]).toEqual([0, 1]);
+
+  containerRef.value = null;
+  handle.sync();
+  expect(handle.getChart()).toBeNull();
+  expect(second.children.length).toBe(0);
+});

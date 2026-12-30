@@ -1,9 +1,11 @@
 import { areaDriver } from "axylo/charts/area";
 import { barDriver } from "axylo/charts/bar";
 import { donutDriver } from "axylo/charts/donut";
+import { gaugeDriver } from "axylo/charts/gauge";
 import { histogramDriver } from "axylo/charts/histogram";
 import { lineDriver } from "axylo/charts/line";
 import { pieDriver } from "axylo/charts/pie";
+import { radarDriver } from "axylo/charts/radar";
 import { scatterDriver } from "axylo/charts/scatter";
 import { waterfallDriver } from "axylo/charts/waterfall";
 import type { ChartDriver } from "axylo/shell";
@@ -37,3 +39,5 @@ export const axyloArea = /* @__PURE__ */ createSvelteChartAction(areaDriver);
 export const axyloHistogram = /* @__PURE__ */ createSvelteChartAction(histogramDriver);
 export const axyloPie = /* @__PURE__ */ createSvelteChartAction(pieDriver);
 export const axyloWaterfall = /* @__PURE__ */ createSvelteChartAction(waterfallDriver);
+export const axyloGauge = /* @__PURE__ */ createSvelteChartAction(gaugeDriver);
+export const axyloRadar = /* @__PURE__ */ createSvelteChartAction(radarDriver);

@@ -1,4 +1,3 @@
-import type { AxyloControllerConfig } from "@axylo/framework-core";
 import type { useAxyloChart } from "./composable.js";
 
 export type { AxyloFrameworkProps as AxyloVueProps } from "@axylo/framework-core";
@@ -17,13 +16,17 @@ export {
   AxyloScatter,
   AxyloWaterfall,
   createVueChart,
-  type AxyloVueChartProps,
 } from "./charts.js";
 
-export type AxyloChartProps<Options, State, Point, Delta = never> = Omit<
-  AxyloControllerConfig<Options, State, Point, Delta>,
-  "sink" | "events" | "onReady"
->;
+export type {
+  AxyloChartExposed,
+  AxyloChartInstance,
+  AxyloChartListeners,
+  AxyloChartProps,
+  AxyloVueChart,
+  AxyloVueChartProps,
+  AxyloVueComponent,
+} from "./types.js";
 
 export type UseAxyloChartReturn<Options, State, Point, Delta = never> = ReturnType<
   typeof useAxyloChart<Options, State, Point, Delta>

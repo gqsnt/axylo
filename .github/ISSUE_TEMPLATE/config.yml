@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://gqsnt.github.io/axylo/docs/
+    about: Guides, options and the meaning of diagnostic codes
+  - name: Security
+    url: https://github.com/gqsnt/axylo/security/advisories/new
+    about: Report a vulnerability privately

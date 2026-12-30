@@ -9,7 +9,7 @@ import {
   type SunburstGeometry,
 } from "../../src/hierarchy/sunburst/layout";
 import { buildHierarchy, subtreeEnd, type HierarchyModel } from "../../src/hierarchy/tree";
-import { DiagnosticCollector } from "./collector";
+import { DiagnosticCollector } from "../support/collector";
 
 const model = (data: unknown): HierarchyModel =>
   buildHierarchy(data, "All", new DiagnosticCollector());

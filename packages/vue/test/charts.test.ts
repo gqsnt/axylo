@@ -10,6 +10,7 @@ import {
   AxyloScatter,
   AxyloWaterfall,
   createVueChart,
+  type AxyloVueChart,
 } from "@axylo/vue";
 import * as vueBarrel from "@axylo/vue";
 import { pieDriver } from "axylo/charts/pie";
@@ -50,6 +51,15 @@ beforeEach(() => {
   mountChart.mockReturnValue({ update });
 });
 
+/** The mocked defineComponent returns the options object. */
+interface Definition<Options> {
+  name: string;
+  props: Record<string, { required?: boolean }>;
+  setup(props: { options: Options; size?: object }, context: object): () => { props: Record<string, unknown> | null };
+}
+const definition = <Options, Point, Delta>(component: AxyloVueChart<Options, Point, Delta>) =>
+  component as unknown as Definition<Options>;
+
 const context = { emit: vi.fn(), expose: vi.fn() };
 const series = [{ name: "A", values: [4, 7] }];
 const lineOptions = { data: { x: [1, 2], series } };
@@ -63,11 +73,11 @@ function mount(render: () => { props: Record<string, unknown> | null }) {
 
 test("createVueChart binds the driver on mount and keeps reading updated props", () => {
   const driver = { ...lineDriver, kind: "custom" };
-  const Chart = createVueChart(driver);
+  const Chart = definition(createVueChart(driver));
   const props = { options: lineOptions, size: { width: 640, height: 360 } };
 
   expect(Chart.props).not.toHaveProperty("driver");
-  expect(Chart.props.options.required).toBe(true);
+  expect(Chart.props.options!.required).toBe(true);
   mount(Chart.setup(props, context));
   expect(mountChart).toHaveBeenCalledWith(host, expect.objectContaining(props));
   expect(mountChart.mock.calls[0]![1].driver).toBe(driver);
@@ -81,21 +91,21 @@ test("createVueChart binds the driver on mount and keeps reading updated props",
 });
 
 test.each([
-  [lineDriver, () => AxyloLine.setup({ options: lineOptions }, context)],
-  [barDriver, () => AxyloBar.setup({ options: { categories: ["A", "B"], series } }, context)],
-  [scatterDriver, () => AxyloScatter.setup({ options: { series: [{ x: [1, 2], y: [4, 7] }] } }, context)],
-  [donutDriver, () => AxyloDonut.setup({ options: { data: [{ label: "A", value: 4 }] } }, context)],
-  [areaDriver, () => AxyloArea.setup({ options: { ...lineOptions, stacked: true } }, context)],
-  [histogramDriver, () => AxyloHistogram.setup({ options: { values: [1, 2, 2, 3], bins: 3 } }, context)],
-  [pieDriver, () => AxyloPie.setup({ options: { data: [{ label: "A", value: 4 }] } }, context)],
+  [lineDriver, () => definition(AxyloLine).setup({ options: lineOptions }, context)],
+  [barDriver, () => definition(AxyloBar).setup({ options: { categories: ["A", "B"], series } }, context)],
+  [scatterDriver, () => definition(AxyloScatter).setup({ options: { series: [{ x: [1, 2], y: [4, 7] }] } }, context)],
+  [donutDriver, () => definition(AxyloDonut).setup({ options: { data: [{ label: "A", value: 4 }] } }, context)],
+  [areaDriver, () => definition(AxyloArea).setup({ options: { ...lineOptions, stacked: true } }, context)],
+  [histogramDriver, () => definition(AxyloHistogram).setup({ options: { values: [1, 2, 2, 3], bins: 3 } }, context)],
+  [pieDriver, () => definition(AxyloPie).setup({ options: { data: [{ label: "A", value: 4 }] } }, context)],
   [
     waterfallDriver,
-    () => AxyloWaterfall.setup({ options: { categories: ["A", "B"], values: [4, -2] } }, context),
+    () => definition(AxyloWaterfall).setup({ options: { categories: ["A", "B"], values: [4, -2] } }, context),
   ],
-  [gaugeDriver, () => AxyloGauge.setup({ options: { value: 42, max: 100 } }, context)],
+  [gaugeDriver, () => definition(AxyloGauge).setup({ options: { value: 42, max: 100 } }, context)],
   [
     radarDriver,
-    () => AxyloRadar.setup({ options: { axes: ["A", "B", "C"], series: [{ values: [4, 7, 2] }] } }, context),
+    () => definition(AxyloRadar).setup({ options: { axes: ["A", "B", "C"], series: [{ values: [4, 7, 2] }] } }, context),
   ],
 ] as const)("$kind wrapper mounts its chart driver", (driver, setup) => {
   mount(setup());
@@ -103,15 +113,15 @@ test.each([
 });
 
 test("pie and waterfall wrappers are named and re-exported from the barrel", () => {
-  expect(AxyloPie.name).toBe("AxyloPie");
-  expect(AxyloWaterfall.name).toBe("AxyloWaterfall");
+  expect(definition(AxyloPie).name).toBe("AxyloPie");
+  expect(definition(AxyloWaterfall).name).toBe("AxyloWaterfall");
   expect(vueBarrel.AxyloPie).toBe(vueCharts.AxyloPie);
   expect(vueBarrel.AxyloWaterfall).toBe(vueCharts.AxyloWaterfall);
 });
 
 test("gauge and radar wrappers are named and re-exported from the barrel", () => {
-  expect(AxyloGauge.name).toBe("AxyloGauge");
-  expect(AxyloRadar.name).toBe("AxyloRadar");
+  expect(definition(AxyloGauge).name).toBe("AxyloGauge");
+  expect(definition(AxyloRadar).name).toBe("AxyloRadar");
   expect(vueBarrel.AxyloGauge).toBe(vueCharts.AxyloGauge);
   expect(vueBarrel.AxyloRadar).toBe(vueCharts.AxyloRadar);
 });

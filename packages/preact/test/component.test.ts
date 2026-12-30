@@ -166,3 +166,23 @@ test.each([true, false])("the hook respects hydrate=%s and disposes its chart", 
   lifecycle.unmount();
   expect(host.children).toHaveLength(0);
 });
+
+test("the hook follows its host when it appears late, changes and goes away", async () => {
+  lifecycle = createLifecycle();
+  const doc = new DocumentFixture();
+  const hosts = [doc.createElement("div"), doc.createElement("div")];
+  doc.body.append(...hosts);
+  const render = () => lifecycle.render(() => useAxyloChart(config));
+
+  const ref = render();
+  lifecycle.commit();
+  for (const host of [...hosts, null]) {
+    ref.current = host as unknown as HTMLDivElement | null;
+    render();
+    lifecycle.commit();
+    doc.flush();
+    await Promise.resolve();
+    expect(hosts.map(({ children }) => children.length)).toEqual(hosts.map((h) => Number(h === host)));
+  }
+  lifecycle.unmount();
+});

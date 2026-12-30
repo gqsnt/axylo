@@ -1,4 +1,4 @@
-// axylo/cartesian: the multi-layer cartesian chart and the basic cartesian kinds. Pure re-exports of the vNext leaves: importing it runs nothing (0 B bare import).
+// axylo/cartesian: the multi-layer cartesian chart and the basic cartesian kinds. Pure re-exports of the leaves: importing it runs nothing (0 B bare import).
 export { cartesian, cartesianDriver } from './charts/cartesian.js';
 export type { CartesianOptions, CartesianPoint, CartesianLayer, CartesianHost } from './charts/cartesian.js';
 export { line, lineDriver } from './charts/line.js';

@@ -1,13 +1,13 @@
 /**
- * Hierarchical keyboard movement (N9b brief): ArrowLeft / ArrowRight siblings, Home / End first and last
+ * Hierarchical keyboard movement: ArrowLeft / ArrowRight siblings, Home / End first and last
  * sibling, ArrowDown first child, ArrowUp / Escape parent, Enter / Space drill into a branch or select a leaf.
  */
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { DiagnosticCollector } from './collector';
+import { DiagnosticCollector } from '../support/collector';
 import { buildHierarchy, childAt, childCount, within, type HierarchyModel } from '../../src/hierarchy/tree';
 import { activate, navigate, type HierarchyKey } from '../../src/hierarchy/nav';
-import { arbTree } from './fixtures';
+import { arbTree } from '../support/hierarchies';
 
 const model = (data: unknown): HierarchyModel => buildHierarchy(data, 'All', new DiagnosticCollector());
 const FIXTURE = { label: 'R', children: [

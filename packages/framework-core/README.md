@@ -1,41 +1,37 @@
-# `@axylo/framework-core`
+# @axylo/framework-core
 
-## Install
-
-For registry installation, once all matching 1.0.0 packages are available:
+The lifecycle behind the [Axylo](https://www.npmjs.com/package/axylo) framework packages, for writing an integration of your own. If you use React, Vue, Svelte, Solid or Preact, install that package instead.
 
 ```sh
-npm install axylo@1.0.0 @axylo/ssr@1.0.0 @axylo/framework-core@1.0.0
+npm install axylo @axylo/framework-core
 ```
 
-For local testing before registry availability, use [matching local packages and peer versions](https://gqsnt.github.io/axylo/docs/frameworks.html#source-build-and-local-packages).
+```ts
+import { createAxyloController } from "@axylo/framework-core";
+import { lineDriver, type LineOptions } from "axylo/charts/line";
 
-Load `axylo/style.css` once on the client. If TypeScript checks side-effect imports and your bundler supplies no CSS types, add `declare module "axylo/style.css";` to an application `.d.ts` file or use a stylesheet link.
+export function attach(host: HTMLElement, options: LineOptions) {
+  const controller = createAxyloController(host, { driver: lineDriver, options });
+  return {
+    update: (next: LineOptions) => controller.update({ driver: lineDriver, options: next }),
+    destroy: () => controller.destroy(),
+  };
+}
+```
 
-The compatibility bounds apply to the documented client lifecycle; tested versions and unqualified combinations are listed in the integration guide.
+A controller compares each configuration with the last one by identity. New `options` update the chart in place, a new `size` resizes it, and a new `driver`, `features`, `theme` or `focusable` mounts it again. If the element holds a chart from [`@axylo/ssr`](https://www.npmjs.com/package/@axylo/ssr), the controller adopts it, unless you pass `hydrate: false`.
 
-Shared lifecycle, event, and hydration utilities for Axylo framework adapters.
-The framework supplies an `HTMLElement`, a chart driver, and the driver's
-options.
+| Export | Purpose |
+|---|---|
+| `createAxyloController(element, config)` | `chart`, `update(config)`, `resize(width?, height?)` and `destroy()` |
+| `mountOrHydrate(element, driver, options, hydrate?)` | Mount once, adopting server markup when there is some |
+| `hasSsrFrame(element)` | Whether there is |
+| `bindFrameworkEvents(chart, getEvents)` | Forward chart events to callbacks that may change; returns an unsubscribe function |
+| `observeContainerSize(element, callback)` | Follow the size of an element |
+| `createDriverConfig(driver, config)`, `bindDriverConfig(driver, props)` | Typed configurations for one driver |
 
-- `createAxyloController(container, config)` mounts a chart or hydrates an
-  existing server frame. The controller exposes `chart`, `update(nextConfig)`,
-  `resize(width?, height?)`, and `destroy()`. Replacing the options object
-  updates the chart in place. A size change resizes it, and changing the driver,
-  features, theme, or focusability remounts it. The optional `onReady` callback
-  receives the chart after it becomes ready.
-- `bindFrameworkEvents(chart, getEvents)` forwards the events listed in
-  `SHELL_EVENTS` to the callbacks returned by `getEvents()`. That list contains
-  `focus`, `select`, `hover`, `view`, and `diagnostic`. Call the returned
-  function to unsubscribe.
-- `mountOrHydrate(container, driver, mountOptions, hydrate?)` returns the chart
-  handle. It attempts hydration when a direct child has the `data-axylo-ssr`
-  marker, which you can check with `hasSsrFrame(container)`. Pass `false` as the
-  fourth argument to mount directly. For the controller, set `hydrate: false`
-  in its config.
-- `createDriverConfig(driver, configWithoutDriver)` builds a typed
-  `AxyloControllerConfig` with types inferred from the driver.
+[Integration guide](https://gqsnt.github.io/axylo/docs/frameworks.html#without-a-package)
 
-For an adapter, create the controller when its host mounts, pass full config
-objects on updates, and call `destroy()` when the host is removed. Use the event
-and hydration helpers when managing a chart handle directly.
+## License
+
+MIT

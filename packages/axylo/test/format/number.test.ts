@@ -8,9 +8,9 @@ const norm = (s: string): string => s.replace(/[  ]/g, ' ');
 const readout = (locale: string, v: number, extra: Parameters<typeof createNumberReadout>[0] extends infer S ? Partial<S> : never = {}) =>
   norm(createNumberReadout({ locale, ...extra })(v));
 
-describe('readout format (spec F6)', () => {
+describe('readout format', () => {
   // Expected strings: CLDR conventions as Intl.NumberFormat applies them, with the F6 digit rule as clarified
-  // after review: the full integer part; the fraction to six significant digits, its leading zeros not
+  // the full integer part; the fraction to six significant digits, its leading zeros not
   // counted; trailing zeros removed.
   const cases: Array<[string, number, string, string, string]> = [
     //  what                  value          en-US           de-DE           en-IN

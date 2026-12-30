@@ -1,52 +1,37 @@
 {
   "name": "axylo",
   "version": "1.0.0",
-  "description": "Everyday charts that are faithful to the data, readable everywhere and accessible by default.",
+  "description": "Accessible SVG charts for TypeScript: line, bar, area, scatter and 29 more, with strong defaults, tree-shakeable features and no dependencies.",
+  "keywords": [
+    "charts",
+    "chart",
+    "charting",
+    "data-visualization",
+    "dataviz",
+    "svg",
+    "graph",
+    "accessible",
+    "accessibility",
+    "typescript",
+    "line-chart",
+    "bar-chart"
+  ],
   "license": "MIT",
+  "homepage": "https://gqsnt.github.io/axylo/",
+  "bugs": {
+    "url": "https://github.com/gqsnt/axylo/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gqsnt/axylo.git",
     "directory": "packages/axylo"
-  },
-  "homepage": "https://gqsnt.github.io/axylo/docs/",
-  "bugs": {
-    "url": "https://github.com/gqsnt/axylo/issues"
-  },
-  "publishConfig": {
-    "access": "public"
   },
   "type": "module",
   "sideEffects": [
     "*.css"
   ],
   "files": [
-    "dist/prod",
-    "dist/dev",
-    "dist/axylo.iife.js",
-    "dist/axylo.iife.min.js",
-    "dist/axylo.css",
-    "dist/base.css",
-    "dist/style.css",
-    "dist/index.d.ts",
-    "dist/cartesian.d.ts",
-    "dist/finance.d.ts",
-    "dist/spatial.d.ts",
-    "dist/hierarchy.d.ts",
-    "dist/stats.d.ts",
-    "dist/sync.d.ts",
-    "dist/export.d.ts",
-    "dist/polar.d.ts",
-    "dist/funnel.d.ts",
-    "dist/flow.d.ts",
-    "dist/network.d.ts",
-    "dist/parallel.d.ts",
-    "dist/shell/index.d.ts",
-    "dist/shell/contracts.d.ts",
-    "dist/shell/runtime.d.ts",
-    "dist/shell/adopt.d.ts",
-    "dist/shell/dom.d.ts",
-    "dist/charts",
-    "dist/features"
+    "dist"
   ],
   "exports": {
     ".": {
@@ -359,8 +344,23 @@
       "development": "./dist/dev/features/styles.js",
       "default": "./dist/prod/features/styles.js"
     },
-    "./style.css": "./dist/style.css",
-    "./axylo.css": "./dist/axylo.css",
-    "./base.css": "./dist/base.css"
-  }
+    "./style.css": {
+      "types": "./dist/css.d.ts",
+      "style": "./dist/style.css",
+      "default": "./dist/style.css"
+    },
+    "./axylo.css": {
+      "types": "./dist/css.d.ts",
+      "style": "./dist/axylo.css",
+      "default": "./dist/axylo.css"
+    },
+    "./base.css": {
+      "types": "./dist/css.d.ts",
+      "style": "./dist/base.css",
+      "default": "./dist/base.css"
+    },
+    "./package.json": "./package.json"
+  },
+  "jsdelivr": "./dist/axylo.iife.min.js",
+  "unpkg": "./dist/axylo.iife.min.js"
 }

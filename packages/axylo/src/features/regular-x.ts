@@ -3,7 +3,7 @@
  * regular time-series and signal data.
  *
  * Implements `ArrayLike<number>` via a lightweight Proxy so generic consumers (CSV export,
- * `Array.from`, legacy drivers) still work transparently, while cartesian fast paths detect
+ * `Array.from`, custom drivers) still work transparently, while cartesian fast paths detect
  * `isRegularX(x)` and use pure O(1) arithmetic without allocating or reading an x column.
  */
 

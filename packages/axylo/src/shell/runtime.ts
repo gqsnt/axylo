@@ -621,7 +621,7 @@ export function mountRuntime<Options, State, Point, Delta>(
     },
     // A first frame that fails settles ready and removes the partial mount; later failures keep the last paint.
     fail(error) {
-      // Spec 3.5 AX199: prepare can accept what the draw cannot read (a null label), and the sink is the channel
+      // AX199: prepare can accept what the draw cannot read (a null label), and the sink is the channel
       // an application listens on, so a draw that threw is named there. Development builds only, as for prepare
       // (shell/dom.ts); what happens to the frame is the same in both builds.
       if (__DEV__ && drawing) {

@@ -1,5 +1,5 @@
 /**
- * Opt-in statistical transforms for Axylo (`axylo/stats`, C5.1).
+ * Opt-in statistical transforms for Axylo (`axylo/stats`).
  *
  * Explicitly documented statistical conventions:
  * - Quantiles: Hyndman & Fan Type 7 (R-7 / NumPy / Excel PERCENTILE.INC default):

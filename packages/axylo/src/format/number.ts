@@ -1,5 +1,5 @@
 /**
- * Number formatting (spec F6). Readouts (tooltip, table, announcements) and ticks are formatted apart:
+ * Number formatting. Readouts (tooltip, table, announcements) and ticks are formatted apart:
  * readouts keep the full integer part and the fraction to six significant digits; ticks are as short as
  * their step allows while neighbours stay distinct.
  *
@@ -108,7 +108,7 @@ function englishReadout(value: number): string | undefined {
 
 // ───────────────────────────── readouts ─────────────────────────────
 
-/** The default readout of spec F6, without the unit. */
+/** The default readout, without the unit. */
 export function defaultReadoutNumber(v: number, locale: string, scale: ValueScale = null): string {
   const english = isPlainEnglish(locale);
   if (!scale && Number.isSafeInteger(v)) {
@@ -145,7 +145,7 @@ export function defaultReadoutNumber(v: number, locale: string, scale: ValueScal
   }
 }
 
-/** A share (0–1) as a percentage (at most one fraction digit, spec F8). */
+/** A share (0–1) as a percentage (at most one fraction digit). */
 export function shareText(ratio: number, locale: string): string {
   if (isPlainEnglish(locale) && Number.isFinite(ratio)) return englishDecimal(ratio ? toDecimal(ratio) : null, 'ratio', 1);
   const nf = numberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }, true);
