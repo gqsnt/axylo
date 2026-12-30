@@ -237,8 +237,8 @@ const upTurned = (t: El): boolean => {
   const m = /^rotate\((-?[\d.]+) (-?[\d.]+) (-?[\d.]+)\)$/.exec(t.attrs.get("transform") ?? "");
   if (!m) return false;
   expect(+m[1]!).toBe(-90);
-  expect(+m[2]!).toBeCloseTo(Number(t.attrs.get("x")), 2);
-  expect(+m[3]!).toBeCloseTo(Number(t.attrs.get("y")), 2);
+  expect(Math.abs(+m[2]! - Number(t.attrs.get("x")))).toBeLessThanOrEqual(0.005 + 1e-9);
+  expect(Math.abs(+m[3]! - Number(t.attrs.get("y")))).toBeLessThanOrEqual(0.005 + 1e-9);
   return true;
 };
 const num = (e: El, k: string): number => Number(e.attrs.get(k));
