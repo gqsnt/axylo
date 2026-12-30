@@ -19,7 +19,7 @@ npm install   # or: pnpm install / bun install / yarn install
 npm run dev
 ```
 
-Axylo is not on npm yet, so for now run an example from this repository instead:
+To run an example against a local build of this repository instead:
 
 ```sh
 npm ci

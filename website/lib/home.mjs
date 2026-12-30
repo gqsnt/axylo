@@ -48,7 +48,6 @@ export async function homePage() {
 <p class="lead">A TypeScript charting library that looks right on the first line of code, can be read without a mouse, and only ships what you import.</p>
 ${command('npm install axylo')}
 ${command('bun add axylo')}
-<p class="small">Version 1.0 is not on npm yet. <a href="docs/getting-started.html#install">Try it from source</a> until it is.</p>
 <p class="actions"><a class="button primary" href="docs/getting-started.html">Get started</a><a class="button" href="gallery/index.html">See every chart</a></p>
 </div>
 <div class="panel">

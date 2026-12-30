@@ -1,4 +1,4 @@
-// Runs one example against this checkout, for as long as the packages are not on npm.
+// Runs one example against this checkout's local build.
 //
 //   npm run example react              installs examples/react with npm and starts it
 //   bun run example react              the same with Bun

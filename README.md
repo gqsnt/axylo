@@ -1,5 +1,6 @@
 <h1><img src="website/assets/icon.svg" width="36" height="36" alt="" align="top"> Axylo</h1>
 
+[![npm](https://img.shields.io/npm/v/axylo.svg)](https://www.npmjs.com/package/axylo)
 [![CI](https://github.com/gqsnt/axylo/actions/workflows/ci.yml/badge.svg)](https://github.com/gqsnt/axylo/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.18-blue.svg)](https://github.com/gqsnt/axylo/blob/main/package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/gqsnt/axylo/blob/main/LICENSE)
@@ -23,9 +24,6 @@ npm install axylo
 ```sh
 pnpm add axylo    # or: bun add axylo / yarn add axylo
 ```
-
-> [!NOTE]
-> Version 1.0 is finished but not on npm yet. Until it is, [try it from source](#try-it-from-source).
 
 ## Quick start
 
