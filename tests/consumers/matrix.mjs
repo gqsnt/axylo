@@ -26,7 +26,7 @@ export const consumers = [
   { example: 'solid', name: 'solid 1.8', packages: ['axylo', '@axylo/solid'], versions: { 'solid-js': '1.8.0' } },
   {
     example: 'solid', name: 'solid 2', packages: ['axylo', '@axylo/solid'],
-    versions: { 'solid-js': '^2.0.0', '@solidjs/web': '^2.0.0', 'vite-plugin-solid': 'next' },
+    versions: { 'solid-js': '^2.0.0', '@solidjs/web': '^2.0.0', 'vite-plugin-solid': '3.0.0-next.27' },
     sources: [
       ['src/main.tsx', 'solid-js/web', '@solidjs/web'],
       ['tsconfig.json', '"jsxImportSource": "solid-js"', '"jsxImportSource": "@solidjs/web"'],

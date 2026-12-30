@@ -21,8 +21,9 @@ const manager = process.argv.includes('--bun') ? 'bun' : 'npm';
 const directory = path.join(import.meta.dirname, name);
 const cache = path.resolve(import.meta.dirname, '../node_modules/.cache/axylo-examples');
 
+const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^npm_/i.test(key)));
 const run = (args, env = {}) => new Promise((resolve, reject) => {
-  const child = spawn(manager, args, { cwd: directory, stdio: 'inherit', shell: process.platform === 'win32', env: { ...process.env, ...env } });
+  const child = spawn(manager, args, { cwd: directory, stdio: 'inherit', shell: process.platform === 'win32', env: { ...baseEnv, ...env } });
   child.on('exit', status => status === 0 ? resolve() : reject(new Error(`${manager} ${args.join(' ')} exited with ${status}`)));
 });
 
