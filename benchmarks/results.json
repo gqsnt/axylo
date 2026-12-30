@@ -1,0 +1,253 @@
+{
+  "date": "2026-12-30",
+  "samples": 15,
+  "environment": {
+    "browser": "Chrome 159.0.8154.112, headless",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13600K",
+    "os": "Linux 7.0.0-56-generic",
+    "node": "v24.21.0",
+    "loadAverage": 2.69,
+    "revision": "e5557df"
+  },
+  "libraries": [
+    {
+      "id": "axylo",
+      "name": "Axylo",
+      "version": "1.0.0"
+    },
+    {
+      "id": "uplot",
+      "name": "uPlot",
+      "version": "1.6.32"
+    },
+    {
+      "id": "chartjs",
+      "name": "Chart.js",
+      "version": "4.6.4"
+    },
+    {
+      "id": "echarts",
+      "name": "ECharts",
+      "version": "6.1.0"
+    }
+  ],
+  "emptyFrame": 0.306,
+  "workloads": [
+    {
+      "id": "mount",
+      "name": "Draw one chart",
+      "detail": "2 series of 1,000 points",
+      "unit": "ms",
+      "results": {
+        "axylo": {
+          "median": 8.1,
+          "low": 7.7,
+          "high": 8.67
+        },
+        "uplot": {
+          "median": 7.84,
+          "low": 7.52,
+          "high": 9.18
+        },
+        "chartjs": {
+          "median": 19,
+          "low": 18.6,
+          "high": 20.1
+        },
+        "echarts": {
+          "median": 23.9,
+          "low": 23.7,
+          "high": 24.7
+        }
+      }
+    },
+    {
+      "id": "dashboard",
+      "name": "Draw a dashboard",
+      "detail": "24 charts, 2 series of 200 points each",
+      "unit": "ms",
+      "results": {
+        "axylo": {
+          "median": 15.1,
+          "low": 14.8,
+          "high": 16.2
+        },
+        "uplot": {
+          "median": 33.1,
+          "low": 31.6,
+          "high": 34.9
+        },
+        "chartjs": {
+          "median": 65.9,
+          "low": 65,
+          "high": 67.7
+        },
+        "echarts": {
+          "median": 88.6,
+          "low": 86.1,
+          "high": 90.3
+        }
+      }
+    },
+    {
+      "id": "dense",
+      "name": "Draw dense data",
+      "detail": "1 series of 100,000 points",
+      "unit": "ms",
+      "results": {
+        "axylo": {
+          "median": 14,
+          "low": 13.7,
+          "high": 15
+        },
+        "uplot": {
+          "median": 9.15,
+          "low": 8.7,
+          "high": 9.4
+        },
+        "chartjs": {
+          "median": 26,
+          "low": 25.6,
+          "high": 26.7
+        },
+        "echarts": {
+          "median": 57,
+          "low": 55.3,
+          "high": 57.4
+        }
+      }
+    },
+    {
+      "id": "update",
+      "name": "Update a dashboard",
+      "detail": "new data for all 24 charts",
+      "unit": "ms",
+      "results": {
+        "axylo": {
+          "median": 6.28,
+          "low": 5.79,
+          "high": 7.79
+        },
+        "uplot": {
+          "median": 13.4,
+          "low": 9.4,
+          "high": 15.9
+        },
+        "chartjs": {
+          "median": 34.8,
+          "low": 30.8,
+          "high": 38.1
+        },
+        "echarts": {
+          "median": 48.8,
+          "low": 46.8,
+          "high": 51.9
+        }
+      }
+    },
+    {
+      "id": "stream",
+      "name": "Stream",
+      "detail": "per append, 2 series in a window of 1,000 points, 120 appends",
+      "unit": "ms",
+      "results": {
+        "axylo": {
+          "median": 0.932,
+          "low": 0.913,
+          "high": 0.949
+        },
+        "uplot": {
+          "median": 2.43,
+          "low": 2.26,
+          "high": 2.59
+        },
+        "chartjs": {
+          "median": 3.83,
+          "low": 3.65,
+          "high": 4.05
+        },
+        "echarts": {
+          "median": 4.04,
+          "low": 3.87,
+          "high": 4.41
+        }
+      }
+    },
+    {
+      "id": "hover",
+      "name": "Hover",
+      "detail": "per pointer move, 2 series of 1,000 points, 60 moves",
+      "unit": "ms",
+      "results": {
+        "axylo": {
+          "median": 1.42,
+          "low": 1,
+          "high": 1.6
+        },
+        "uplot": {
+          "median": 1.55,
+          "low": 0.944,
+          "high": 1.77
+        },
+        "chartjs": {
+          "median": 4.29,
+          "low": 3.3,
+          "high": 4.85
+        },
+        "echarts": {
+          "median": 3.8,
+          "low": 3.04,
+          "high": 4.63
+        }
+      }
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "detail": "JavaScript and DOM heap kept by the 24-chart dashboard",
+      "unit": "KiB",
+      "results": {
+        "axylo": {
+          "median": 2450,
+          "low": 2450,
+          "high": 2450
+        },
+        "uplot": {
+          "median": 3270,
+          "low": 3270,
+          "high": 3270
+        },
+        "chartjs": {
+          "median": 5810,
+          "low": 5810,
+          "high": 6000
+        },
+        "echarts": {
+          "median": 8710,
+          "low": 8710,
+          "high": 8710
+        }
+      }
+    },
+    {
+      "id": "size",
+      "name": "Download",
+      "detail": "this line chart with tooltip and legend, minified and gzipped, with its stylesheet",
+      "unit": "KiB",
+      "results": {
+        "axylo": {
+          "median": 27.6
+        },
+        "uplot": {
+          "median": 23.5
+        },
+        "chartjs": {
+          "median": 60.4
+        },
+        "echarts": {
+          "median": 176
+        }
+      }
+    }
+  ]
+}
