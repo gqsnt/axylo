@@ -48,7 +48,8 @@ const env = {
 const exec = promisify(execFile);
 async function run(cwd, command, args) {
   try {
-    return await exec(command, args, { cwd, env, shell: windows, maxBuffer: 1 << 26 });
+    // npm and bun are scripts on Windows, which only a shell can start. Node is not, and its path may hold spaces.
+    return await exec(command, args, { cwd, env, shell: windows && command !== process.execPath, maxBuffer: 1 << 26 });
   } catch (error) {
     throw new Error(`${command} ${args.join(' ')} failed\n${error.stdout ?? ''}${error.stderr ?? error.message}`);
   }
@@ -127,10 +128,11 @@ async function use(browser, url, example) {
     if (example === 'ssr') {
       const html = await (await fetch(url)).text();
       assert(html.includes('data-axylo-ssr') && html.includes('<path'), 'the server sent no chart');
-      // Marks the server's own nodes before any module runs, to see whether the client adopts them.
-      await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
-        for (const svg of document.querySelectorAll('.axylo-svg')) svg.serverNode = true;
-      }));
+      // Marks the server's own nodes once the page is parsed, which is before any module runs (DOMContentLoaded
+      // comes after them), to see whether the client adopts them.
+      await page.addInitScript(() => document.addEventListener('readystatechange', () => {
+        for (const svg of document.querySelectorAll('figure[data-axylo-ssr] .axylo-svg')) svg.serverNode = true;
+      }, { once: true }));
       await page.route('**/client.js', async route => {
         await new Promise(resolve => setTimeout(resolve, 300));
         await route.continue();
@@ -184,6 +186,8 @@ async function check(browser, { consumer, manager }) {
   await script('typecheck');
   // The examples skip library checks, as most projects do; the declarations of these packages must stand without it.
   const strict = await run(project, process.execPath, ['node_modules/typescript/bin/tsc', '--skipLibCheck', 'false']).catch(error => error.message);
+  // Other libraries may fail here, but TypeScript must have run.
+  assert(typeof strict !== 'string' || /error TS\d/.test(strict), `TypeScript did not run:\n${strict}`);
   const broken = typeof strict === 'string' ? strict.split('\n').filter(line => /node_modules\/(axylo|@axylo)\/.*error TS/.test(line)) : [];
   assert(broken.length === 0, `the published declarations do not type-check:\n${broken.join('\n')}`);
   await script('build');

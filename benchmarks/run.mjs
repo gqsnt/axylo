@@ -92,14 +92,18 @@ const workloads = [
     async sample(chart) {
       await chart.run('prepare', 24, 200, 2);
       await chart.run('mount');
-      return chart.time(() => chart.run('update'));
+      const time = await chart.time(() => chart.run('update'));
+      if (!await chart.run('updates')) throw new Error('A chart ignored its new data');
+      return time;
     },
   },
   {
     id: 'stream', name: 'Stream', detail: `per append, 2 series in a window of 1,000 points, ${APPENDS} appends`, unit: 'ms',
     async sample(chart) {
       await chart.run('mountStream', 1000, 2);
-      return await chart.time(() => chart.run('append', APPENDS)) / APPENDS;
+      const time = await chart.time(() => chart.run('append', APPENDS));
+      if (!await chart.run('appends', 10)) throw new Error('A chart ignored its new points');
+      return time / APPENDS;
     },
   },
   {

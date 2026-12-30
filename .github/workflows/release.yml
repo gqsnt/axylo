@@ -42,7 +42,7 @@ jobs:
 
   publish:
     needs: check
-    if: ${{ !inputs.dry-run }}
+    if: ${{ !inputs.dry-run && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
@@ -57,11 +57,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: packages
-      # Dependencies first, so no package is ever published before one it needs.
+      # Dependencies first, so no package is ever published before one it needs. A run that stopped halfway can be
+      # repeated: versions already on npm are skipped.
       - run: |
           version=$(ls axylo-[0-9]*.tgz | sed 's/^axylo-\(.*\)\.tgz$/\1/')
-          for name in axylo axylo-ssr axylo-framework-core axylo-web-components axylo-react axylo-vue axylo-svelte axylo-solid axylo-preact; do
-            npm publish "./$name-$version.tgz" --access public --provenance
+          for name in axylo @axylo/{ssr,framework-core,web-components,react,vue,svelte,solid,preact}; do
+            if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
+              echo "$name@$version is already published"
+              continue
+            fi
+            file=${name#@}
+            npm publish "./${file//\//-}-$version.tgz" --access public --provenance
           done
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

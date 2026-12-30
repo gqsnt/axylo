@@ -61,7 +61,9 @@ These need a build and Chrome:
 
 The nine packages share a version.
 
-1. Set the version in every `packages/*/package.json`, run `npm install`, and date the entry in the changelog.
+1. Run `node scripts/version.mjs 1.1.0 && npm install`, and date the entry in the changelog.
 2. Merge that once CI passes.
-3. Run the **Release** workflow by hand. It only checks and packs unless you clear **dry run**. Publishing waits for approval in the `npm` environment.
-4. Tag the commit, and remove the note about npm from the README, the home page and Getting started after the first release.
+3. Run the **Release** workflow on `main`. It only checks and packs unless you clear **dry run**. A run that stops halfway can be repeated.
+4. Tag the commit. After the first release, remove the note about npm from the README, the home page and Getting started.
+
+Before the first release, create an `npm` environment in the repository settings with a required reviewer and an `NPM_TOKEN` secret. Without the reviewer, publishing does not wait for approval.

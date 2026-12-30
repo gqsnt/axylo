@@ -15,6 +15,12 @@ function hosts(count) {
   return [...document.body.children];
 }
 
+/** What a host shows, as text to compare. */
+const picture = host => [
+  ...[...host.querySelectorAll('svg path')].map(path => path.getAttribute('d')),
+  ...[...host.querySelectorAll('canvas')].map(canvas => canvas.toDataURL()),
+].join();
+
 let charts = [];
 let live;
 
@@ -48,6 +54,18 @@ window.bench = {
       await frame();
     }
     await frame();
+  },
+  /** Whether new data changes every picture. Asked after a measurement, so an ignored update cannot win. */
+  async updates() {
+    const before = this.hosts.map(picture);
+    charts.forEach((chart, i) => chart.update(this.data[i]));
+    await painted();
+    return this.hosts.every((host, i) => picture(host) !== before[i]);
+  },
+  async appends(count) {
+    const before = picture(this.hosts[0]);
+    await this.append(count);
+    return picture(this.hosts[0]) !== before;
   },
   /** Whether every host holds something drawn, so an empty chart cannot win. */
   drawn: () => [...document.querySelectorAll('.host')].every(host => {
