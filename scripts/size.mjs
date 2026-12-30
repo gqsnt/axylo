@@ -63,7 +63,7 @@ export function capOf(key) {
   return cap;
 }
 
-/** Measures every entry from the packages installed in `directory`/node_modules. */
+/** Measures every entry from `directory`/node_modules: the unpacked tarballs, or the build when given the repository. */
 export async function measure(directory = unpacked) {
   const shipped = file => fs.readFileSync(path.join(directory, 'node_modules/axylo/dist', file));
   return Promise.all(ENTRIES.map(async ({ key, contents, external, js, css }) => {

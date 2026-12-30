@@ -20,7 +20,7 @@ export const block = (code, language = '') =>
 
 /** Writes docs/ into `outDir` and returns the number of pages. */
 export async function writeDocs(outDir, { examples, theme }) {
-  const context = { examples, theme, messages: await reportedMessages(), sizes: await measure() };
+  const context = { examples, theme, messages: await reportedMessages(), sizes: await measure(repoRoot) };
   fs.mkdirSync(path.join(outDir, 'docs/diagnostics'), { recursive: true });
   pages.forEach((entry, index) => fs.writeFileSync(path.join(outDir, 'docs', `${entry.page}.html`), renderPage(entry, index, context)));
   for (const entry of diagnostics) {
