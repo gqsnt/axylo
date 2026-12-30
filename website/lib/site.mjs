@@ -34,6 +34,7 @@ export async function buildSite({ outDir = distDir } = {}) {
   try {
     fs.cpSync(path.join(websiteRoot, 'assets'), path.join(staging, 'assets'), { recursive: true });
     fs.copyFileSync(path.join(library, 'style.css'), path.join(staging, 'assets/axylo.css'));
+    fs.copyFileSync(path.join(repoRoot, 'docs/preview-light.png'), path.join(staging, 'assets/preview.png'));
     const [home, docPages] = await Promise.all([homePage(), writeDocs(staging, { examples, theme }), writeExamples(staging, examples), writeBundles(staging, examples)]);
     write(staging, 'index.html', home);
     write(staging, 'gallery/index.html', galleryPage());

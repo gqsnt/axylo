@@ -2,13 +2,17 @@
 
 Each directory is a complete project with its own `package.json`. Copy one as a starting point.
 
-| Example | What it shows |
-| --- | --- |
-| [vanilla](vanilla) | A small dashboard in TypeScript: line, bar and donut, updated in place |
-| [react](react), [vue](vue), [svelte](svelte), [solid](solid), [preact](preact) | The same line chart in each framework, with a range switch |
-| [web-component](web-component) | The same chart as an `<axylo-chart>` element |
-| [ssr](ssr) | A Node server that renders the chart, and a client that adopts its markup under a strict Content Security Policy |
-| [script-tag](script-tag/index.html) | One HTML file, no build step |
+| Example | What it shows | Try online |
+| --- | --- | --- |
+| [vanilla](vanilla) | A small dashboard in TypeScript: line, bar and donut, updated in place | [StackBlitz](https://stackblitz.com/github/gqsnt/axylo/tree/main/examples/vanilla) |
+| [react](react) | Line chart in React 18/19 with a range switch | [StackBlitz](https://stackblitz.com/github/gqsnt/axylo/tree/main/examples/react) |
+| [vue](vue) | Line chart in Vue 3 with a range switch | [StackBlitz](https://stackblitz.com/github/gqsnt/axylo/tree/main/examples/vue) |
+| [svelte](svelte) | Line chart in Svelte 5 with a range switch | [StackBlitz](https://stackblitz.com/github/gqsnt/axylo/tree/main/examples/svelte) |
+| [solid](solid) | Line chart in Solid with a range switch | [StackBlitz](https://stackblitz.com/github/gqsnt/axylo/tree/main/examples/solid) |
+| [preact](preact) | Line chart in Preact with a range switch | [StackBlitz](https://stackblitz.com/github/gqsnt/axylo/tree/main/examples/preact) |
+| [web-component](web-component) | The same chart as an `<axylo-chart>` element | [StackBlitz](https://stackblitz.com/github/gqsnt/axylo/tree/main/examples/web-component) |
+| [ssr](ssr) | A Node server that renders the chart, and a client that adopts its markup under a strict Content Security Policy | [StackBlitz](https://stackblitz.com/github/gqsnt/axylo/tree/main/examples/ssr) |
+| [script-tag](script-tag/index.html) | One HTML file, no build step | — |
 
 ## Running one
 

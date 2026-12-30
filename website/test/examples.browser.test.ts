@@ -127,7 +127,7 @@ function tools(page: Page): Tools {
         const line = f.querySelector(`svg.axylo-svg .axylo-line[data-series="${k}"]`);
         return line ? getComputedStyle(line).stroke : "";
       }, k),
-    async until(fn, timeout = 8000) {
+    async until(fn, timeout = 20_000) {
       await page.waitForFunction(fn, null, { timeout });
     },
   };

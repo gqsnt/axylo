@@ -9,6 +9,7 @@ const SECTIONS = [
 
 // Applied to the pages that need no inline style of their own, which shows the charts working under it.
 const STRICT = "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'";
+const SITE_URL = 'https://gqsnt.github.io/axylo';
 
 /**
  * The page every part of the site shares: head, header with the site's sections, content and footer.
@@ -16,13 +17,24 @@ const STRICT = "default-src 'self'; style-src 'self'; script-src 'self'; img-src
  */
 export function layout({ title, description, body, base, section, scripts = [], styles = [], strict = false }) {
   const links = SECTIONS.map(s => `<a href="${base}${s.href}"${s.id === section ? ' aria-current="true"' : ''}>${s.label}</a>`).join('');
+  const safeTitle = escapeHtml(title);
+  const safeDescription = escapeHtml(description);
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-${strict ? `<meta http-equiv="Content-Security-Policy" content="${STRICT}">\n` : ''}<meta name="description" content="${escapeHtml(description)}">
-<title>${escapeHtml(title)}</title>
+${strict ? `<meta http-equiv="Content-Security-Policy" content="${STRICT}">\n` : ''}<meta name="description" content="${safeDescription}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Axylo">
+<meta property="og:title" content="${safeTitle}">
+<meta property="og:description" content="${safeDescription}">
+<meta property="og:image" content="${SITE_URL}/assets/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${safeTitle}">
+<meta name="twitter:description" content="${safeDescription}">
+<meta name="twitter:image" content="${SITE_URL}/assets/preview.png">
+<title>${safeTitle}</title>
 <link rel="icon" href="${base}assets/icon.svg" type="image/svg+xml">
 ${['axylo.css', 'site.css', ...styles].map(file => `<link rel="stylesheet" href="${base}assets/${file}">`).join('\n')}
 <script src="${base}assets/theme.js"></script>
