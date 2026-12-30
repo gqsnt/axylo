@@ -1,17 +1,27 @@
 <h1><img src="website/assets/icon.svg" width="36" height="36" alt="" align="top"> Axylo</h1>
 
+[![CI](https://github.com/gqsnt/axylo/actions/workflows/ci.yml/badge.svg)](https://github.com/gqsnt/axylo/actions/workflows/ci.yml)
+[![Node](https://img.shields.io/badge/node-%3E%3D22.18-blue.svg)](https://github.com/gqsnt/axylo/blob/main/package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/gqsnt/axylo/blob/main/LICENSE)
+
 **Good charts. Room to grow.**
 
 Axylo is a TypeScript charting library that draws SVG. Its charts look right with no configuration, can be read without a mouse, and only ship what you import.
 
 [Documentation](https://gqsnt.github.io/axylo/docs/) · [Gallery](https://gqsnt.github.io/axylo/gallery/) · [Benchmarks](https://gqsnt.github.io/axylo/benchmarks/) · [Examples](examples)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/preview-light.png">
+  <img src="docs/preview-light.png" alt="Axylo default line chart showing Team and Solo revenue with direct labels, legend, and a View data button" width="680">
+</picture>
+
 ```sh
 npm install axylo
 ```
 
 ```sh
-bun add axylo
+pnpm add axylo    # or: bun add axylo / yarn add axylo
 ```
 
 > [!NOTE]

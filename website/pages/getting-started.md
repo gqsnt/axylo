@@ -7,7 +7,7 @@ npm install axylo
 ```
 
 ```sh
-bun add axylo
+pnpm add axylo    # or: bun add axylo / yarn add axylo
 ```
 
 Axylo ships ES modules and type declarations for any bundler, and a single file for a [script tag](#without-a-bundler). TypeScript needs `moduleResolution` set to `bundler`, `node16` or `nodenext`, as current templates have it.
