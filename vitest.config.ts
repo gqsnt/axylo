@@ -30,8 +30,9 @@ export default defineConfig(({ mode }) => {
       pool: "forks",
       execArgv: ["--expose-gc"],
       testTimeout: browser ? 60_000 : 10_000,
+      hookTimeout: browser ? 120_000 : 10_000,
       // Each file drives a Chrome of its own.
-      ...(browser && { maxWorkers: 4 }),
+      ...(browser && { maxWorkers: process.env.CI ? 2 : 4 }),
     },
   };
 });
