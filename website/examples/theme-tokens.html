@@ -1,0 +1,28 @@
+<style>
+  /* Public tokens can be set on any ancestor of the chart, :root included. */
+  .brand {
+    --axylo-series-1: #0b6e4f;
+    --axylo-series-2: #c84c09;
+    --axylo-grid: transparent;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  /* Pick colours with at least 3:1 against each background the chart can sit on. */
+  @media (prefers-color-scheme: dark) {
+    .brand { --axylo-series-1: #4fd1a5; --axylo-series-2: #ff9a62; }
+  }
+</style>
+
+<div class="brand">
+  <div id="chart"></div>
+</div>
+
+<script type="module">
+  import { line } from "axylo";
+  const host = document.getElementById("chart");
+  if (!host) throw new Error("Missing #chart");
+  const x = Array.from({length: 12}, (_, i) => i + 1);
+  line(host, {label: "Signups and churn", data: {x, series: [
+    {name: "Signups", values: x.map(m => 150 + 6*m)},
+    {name: "Churn", values: x.map(m => 40 + 3*m)},
+  ]}});
+</script>

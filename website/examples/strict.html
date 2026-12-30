@@ -1,0 +1,18 @@
+<div id="chart"></div>
+<p><button type="button" id="bad">Update with a bad row</button></p>
+<p><output id="result"></output></p>
+
+<script type="module">
+  import { line } from "axylo";
+  const host = document.getElementById("chart");
+  if (!host) throw new Error("Missing #chart");
+  const result = document.getElementById("result");
+  if (!result) throw new Error("Missing #result");
+  const data = {x: [2, 3, 4], series: [{name: "Sessions", values: [3120, 3380, 3290]}]};
+  const options = {label: "Sessions", strict: true, data};
+  const chart = line(host, options, {sink: {report(d) { result.textContent = d.code + " " + (d.message ?? d.severity); }}});
+  // Raises AX103 on purpose when clicked. The previous data remains visible.
+  document.getElementById("bad")?.addEventListener("click", () => {
+    chart.update({...options, data: {...data, series: [{name: "Sessions", values: [3120, NaN, 3290]}]}});
+  });
+</script>

@@ -1,0 +1,22 @@
+<style>
+  :root { --brand-direct: #1f6fb2; --brand-referral: #b4530f; }
+  @media (prefers-color-scheme: dark) { :root { --brand-direct: #6cb4ee; --brand-referral: #f0a060; } }
+</style>
+
+<div id="chart"></div>
+<p><output id="picked">Press Enter on a point, or click one.</output></p>
+
+<script type="module">
+  import { line } from "axylo";
+  const host = document.getElementById("chart");
+  if (!host) throw new Error("Missing #chart");
+  const data = {x: [2,3,4], series: [
+    {name: "Direct", color: "var(--brand-direct)", values: [3120,3380,3290]},
+    {name: "Referral", color: "var(--brand-referral)", values: [410,455,390]},
+  ]};
+  const chart = line(host, {label: "Sessions by channel", data});
+  chart.on("select", detail => {
+    const output = document.getElementById("picked");
+    if (output && detail && typeof detail === "object" && "text" in detail) output.textContent = String(detail.text);
+  });
+</script>

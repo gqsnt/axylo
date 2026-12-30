@@ -1,0 +1,17 @@
+<div id="raw"></div>
+<div id="normalized"></div>
+
+<script type="module">
+  import { line } from "axylo";
+  const raw = document.getElementById("raw");
+  if (!raw) throw new Error("Missing #raw");
+  const normalized = document.getElementById("normalized");
+  if (!normalized) throw new Error("Missing #normalized");
+  // Raises AX103 on purpose. Compare the same input with and without decimal parsing.
+  const input = [1250, "1340.5", 980];
+  const x = [2, 3, 4];
+  line(raw, {label: "Numeric values as received", data: {x, series: [
+    {name: "Revenue", values: input.map(v => typeof v === "number" ? v : NaN)}]}});
+  const values = input.map(v => typeof v === "number" || /^\d+(\.\d+)?$/.test(v) ? Number(v) : NaN);
+  line(normalized, {label: "After decimal parsing", data: {x, series: [{name: "Revenue", values}]}});
+</script>

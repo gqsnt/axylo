@@ -1,0 +1,71 @@
+// The documentation's pages in reading order. `page` is a file of website/pages. A chart page also names the
+// example that stands for it in the gallery, and what the chart is for.
+export const nav = [
+  { section: 'Start', pages: [
+    { page: 'index', label: 'Introduction' },
+    { page: 'getting-started', label: 'Getting started' },
+    { page: 'data', label: 'Your data' },
+    { page: 'updating', label: 'Updating, streaming, zoom' },
+    { page: 'theming', label: 'Theming' },
+    { page: 'accessibility', label: 'Accessibility' },
+  ] },
+  { section: 'Frameworks', pages: [
+    { page: 'frameworks', label: 'Overview' },
+    { page: 'react', label: 'React' },
+    { page: 'vue', label: 'Vue' },
+    { page: 'svelte', label: 'Svelte' },
+    { page: 'solid', label: 'Solid' },
+    { page: 'preact', label: 'Preact' },
+    { page: 'ssr-web-components', label: 'SSR and Web Components' },
+  ] },
+  { section: 'Trends', charts: true, pages: [
+    { page: 'line', label: 'Line', example: 'line-editorial', use: 'Change across an ordered axis' },
+    { page: 'area', label: 'Area', example: 'area-stacked', use: 'How the parts of a total change' },
+    { page: 'candlestick', label: 'Candlestick', example: 'candlestick-basic', use: 'Open, high, low and close' },
+    { page: 'horizon', label: 'Horizon', example: 'horizon-basic', use: 'Many series in little height' },
+    { page: 'slope', label: 'Slope', example: 'slope-basic', use: 'Before and after, by category' },
+    { page: 'compact', label: 'Compact', use: 'Sparklines for tables and cards' },
+  ] },
+  { section: 'Comparison', charts: true, pages: [
+    { page: 'bar', label: 'Bar', example: 'bar-stacked', use: 'Amounts by category' },
+    { page: 'lollipop', label: 'Lollipop', example: 'lollipop-basic', use: 'Amounts, with less ink' },
+    { page: 'dumbbell', label: 'Dumbbell', example: 'dumbbell-basic', use: 'The gap between two values' },
+    { page: 'waterfall', label: 'Waterfall', example: 'waterfall-basic', use: 'What moved a total' },
+    { page: 'bullet', label: 'Bullet', example: 'bullet-basic', use: 'A measure against its target' },
+    { page: 'gauge', label: 'Gauge', example: 'gauge-basic', use: 'One value in its range' },
+    { page: 'radar', label: 'Radar', example: 'radar-basic', use: 'Profiles over several measures' },
+    { page: 'polar-bar', label: 'Polar bar', example: 'polar-bar-basic', use: 'Amounts around a cycle' },
+  ] },
+  { section: 'Distribution and relation', charts: true, pages: [
+    { page: 'histogram', label: 'Histogram', example: 'histogram-basic', use: 'How observations spread' },
+    { page: 'boxplot', label: 'Box plot', example: 'boxplot-basic', use: 'Quartiles and outliers' },
+    { page: 'violin', label: 'Violin', example: 'violin-basic', use: 'The shape of a distribution' },
+    { page: 'ridgeline', label: 'Ridgeline', example: 'ridgeline-basic', use: 'Many distributions at once' },
+    { page: 'scatter', label: 'Scatter', example: 'scatter-basic', use: 'Two measures against each other' },
+    { page: 'bubble', label: 'Bubble', example: 'bubble-basic', use: 'Three measures at once' },
+    { page: 'heatmap', label: 'Heatmap', example: 'heatmap-basic', use: 'A value for each pair' },
+    { page: 'calendar', label: 'Calendar', example: 'calendar-basic', use: 'A value for each day' },
+    { page: 'parallel', label: 'Parallel coordinates', example: 'parallel-basic', use: 'Rows with many measures' },
+    { page: 'cartesian', label: 'Mixed layers', example: 'cartesian-mixed', use: 'Bars, lines and bands together' },
+  ] },
+  { section: 'Parts and flows', charts: true, pages: [
+    { page: 'pie', label: 'Pie', example: 'pie-basic', use: 'A few parts of a whole' },
+    { page: 'donut', label: 'Donut', example: 'donut-basic', use: 'Parts, with the total inside' },
+    { page: 'funnel', label: 'Funnel', example: 'funnel-basic', use: 'What remains at each stage' },
+    { page: 'treemap', label: 'Treemap', example: 'treemap-basic', use: 'A hierarchy by size' },
+    { page: 'sunburst', label: 'Sunburst', example: 'sunburst-basic', use: 'A hierarchy by level' },
+    { page: 'tree', label: 'Tree', example: 'tree-basic', use: 'A hierarchy by structure' },
+    { page: 'sankey', label: 'Sankey', example: 'sankey-basic', use: 'Quantities between stages' },
+    { page: 'chord', label: 'Chord', example: 'chord-basic', use: 'Quantities between groups' },
+    { page: 'graph', label: 'Network graph', example: 'graph-basic', use: 'Connections between nodes' },
+  ] },
+  { section: 'Reference', pages: [
+    { page: 'options', label: 'Options and handle' },
+    { page: 'diagnostics', label: 'Diagnostics' },
+    { page: 'migrate-chartjs', label: 'From Chart.js' },
+    { page: 'migrate-recharts', label: 'From Recharts' },
+    { page: 'stability', label: 'Stability and size' },
+  ] },
+];
+
+export const pages = nav.flatMap(group => group.pages);
