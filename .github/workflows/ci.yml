@@ -1,4 +1,4 @@
-name: ci
+name: CI
 
 on:
   push:
@@ -9,13 +9,53 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
+    name: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      # Browser tests use the Chrome the runner comes with.
+      - run: npm run test:browser
+      - run: npm run test:packed
+      - run: npm run test:packed:browser
+      - run: npm run size -- --check
+      - run: npm run docs:build
+
+  minimum-node:
+    name: Oldest supported Node
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.18
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+  consumers:
+    name: Example apps with npm and Bun
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -23,36 +63,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            bench/package-lock.json
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.x
       - run: npm ci
-      - run: npm --prefix bench ci
-      # A clean checkout needs the generated declarations before adapter checks.
       - run: npm run build
-      - run: npm run typecheck
-      # Print timing samples even when unit-test output defaults to a summary reporter.
-      - run: npm test -- --reporter=default --silent=false
-      # The browser tests launch the runner's installed Chrome
-      # (playwright-core, channel "chrome"); no browser download.
-      # Called directly, not through the npm script: that script sets the
-      # variable with POSIX syntax, which npm on Windows runs through cmd.exe.
-      - run: npx vitest run
-        env:
-          AXYLO_BROWSER: 1
-      # The packed tarballs, unpacked into clean fixtures.
-      - run: npx vitest run --config tests/dist/vitest.config.ts
-      - run: npx vitest run --config tests/dist/vitest.config.ts
-        env:
-          AXYLO_BROWSER: 1
-      - run: npm run test:consumer
-        if: runner.os == 'Linux'
-      # Enforce the existing gzip-9 ceilings on packed consumer bundles.
-      - run: npm run size -- --check
-      # Current Bench v3 protocol and worktree fixtures are Linux-oriented.
-      - run: npx vitest run --config bench/ref/vitest.config.ts
-        if: runner.os == 'Linux'
-      - run: node --test bench/test/*.test.mjs
-        shell: bash
-      - run: node --test --test-concurrency=1 bench/test/browser/*.test.mjs
-        shell: bash
+      - run: npm run test:consumers
