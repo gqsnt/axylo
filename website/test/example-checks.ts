@@ -138,12 +138,11 @@ export const checks: Record<string, Check> = {
     charts: 1,
     names: null,
     run: async (t) => {
-      // Appends every 250 ms: the line is redrawn without any input.
-      const before = await t.path(0, 0);
+      // Appends every 250 ms: translated stream chunks update transform and tail path without rewriting earlier chunks.
+      const stateExpr = `[...document.querySelectorAll('svg.axylo-svg [data-series]')].map(e => (e.getAttribute('transform') ?? '') + '|' + (e.getAttribute('d') ?? '') + '|' + e.innerHTML).join(';')`;
+      const before = await t.page.evaluate(stateExpr);
       expect(before).not.toBe("");
-      await t.until(
-        `document.querySelector('svg.axylo-svg .axylo-line')?.getAttribute('d') !== ${JSON.stringify(before)}`,
-      );
+      await t.until(`(${stateExpr}) !== ${JSON.stringify(before)}`);
     },
   },
   "migrate-target": one("Customer satisfaction by team"),
@@ -175,12 +174,11 @@ export const checks: Record<string, Check> = {
     },
   },
   stream: one("Requests per second", async (t) => {
-    // One point a second: the line is redrawn, until the page's own button pauses the feed.
-    const before = await t.path(0, 0);
+    // One point a second: translated stream chunks update transform and tail path until the pause button stops the feed.
+    const stateExpr = `[...document.querySelectorAll('svg.axylo-svg [data-series]')].map(e => (e.getAttribute('transform') ?? '') + '|' + (e.getAttribute('d') ?? '') + '|' + e.innerHTML).join(';')`;
+    const before = await t.page.evaluate(stateExpr);
     expect(before).not.toBe("");
-    await t.until(
-      `document.querySelector('svg.axylo-svg .axylo-line')?.getAttribute('d') !== ${JSON.stringify(before)}`,
-    );
+    await t.until(`(${stateExpr}) !== ${JSON.stringify(before)}`);
     expect(await t.text("#pause")).toBe("Pause");
     await t.click("#pause");
     expect(await t.text("#pause")).toBe("Resume");
