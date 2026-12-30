@@ -31,7 +31,7 @@ Use `AxyloChart` with a `driver` for charts without a component of their own, or
 
 ## Events and the chart itself
 
-The component emits `ready` with the chart, and `focus`, `select`, `hover`, `view` and `diagnostic`. A template ref gives you `chart`, `resize()`, `openTable()`, `closeTable()` and `focusPoint()`.
+The component emits `ready` with the chart, and `focus`, `select`, `hover`, `view` and `diagnostic`. A template ref gives you `getChart()`, `resize()`, `openTable()`, `closeTable()` and `focusPoint()`.
 
 ## A chart in your own element
 
@@ -55,7 +55,7 @@ onBeforeUnmount(chart.destroy);
 </template>
 ```
 
-The composable draws the chart when the component mounts. Call `sync()` when the configuration changes.
+The composable draws the chart when the component mounts. Call `sync()` when the configuration or the element changes.
 
 ## Server rendering
 

@@ -3,6 +3,7 @@ import {
   mount,
   type AnyFeature,
   type ChartDriver,
+  type Diagnostic,
   type DiagnosticSink,
   type MountOptions,
   type ShellEvent,
@@ -59,9 +60,16 @@ export function createAxyloController<Options, State, Point, Delta = never>(
     const mountOrHydrate = next.hydrate === false ? mount : hydrate;
     // Keep diagnostics scoped to this mount, including reports made during teardown.
     let sink = next.sink;
+    // The first options are examined before anyone can subscribe to the chart.
+    let early: Diagnostic[] | null = [];
     const mounted = mountOrHydrate(container, next.driver, {
       ...next,
-      sink: { report: (diagnostic) => sink?.report(diagnostic) },
+      sink: {
+        report(diagnostic) {
+          early?.push(diagnostic);
+          sink?.report(diagnostic);
+        },
+      },
     });
     if (config !== next) {
       mounted.destroy();
@@ -75,6 +83,12 @@ export function createAxyloController<Options, State, Point, Delta = never>(
         if (chart === mounted) config?.events?.[event]?.(detail);
       }),
     );
+    const found = early;
+    early = null;
+    for (const diagnostic of found) {
+      if (chart === mounted) config?.events?.diagnostic?.(diagnostic);
+    }
+    if (chart !== mounted) return;
     void mounted.ready.then(
       () => {
         if (chart === mounted) config?.onReady?.(mounted);

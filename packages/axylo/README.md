@@ -47,7 +47,7 @@ With a script tag:
 
 | Import | Contents |
 |---|---|
-| `axylo` | Every chart and feature. The root `line` includes a tooltip, a guide, a legend and end labels. |
+| `axylo` | Every chart, with its usual features on: `line` includes a tooltip, a guide, a legend and end labels. |
 | `axylo/charts/*` | One chart each, starting without features. |
 | `axylo/features/*` | `interactive`, `chrome` (legend, title, annotations), `zoom`, `brush`, `stream`, `animate` and more. |
 | `axylo/export` | Save a chart as SVG, PNG or CSV. |

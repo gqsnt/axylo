@@ -25,20 +25,24 @@ export function useAxyloChart<Options, State, Point, Delta = never>(
   config: AxyloControllerConfig<Options, State, Point, Delta>,
 ): { current: HTMLDivElement | null } {
   const host = useRef<HTMLDivElement | null>(null);
-  const controller = useRef<AxyloController<Options, Point> | null>(null);
+  const mounted = useRef<{
+    container: HTMLDivElement;
+    controller: AxyloController<Options, Point>;
+  } | null>(null);
+  const release = () => {
+    const previous = mounted.current;
+    mounted.current = null;
+    previous?.controller.destroy();
+  };
 
-  useEffect(() => {
-    if (!host.current) return;
-    const mounted = createAxyloController(host.current, config);
-    controller.current = mounted;
-    return () => {
-      controller.current = null;
-      mounted.destroy();
-    };
-  }, []);
+  useEffect(() => release, []);
 
+  // The host may appear after the first render, or be replaced, so read the ref after every one.
   useEffect(() => {
-    controller.current?.update(config);
+    const container = host.current;
+    if (mounted.current?.container !== container) release();
+    if (mounted.current) mounted.current.controller.update(config);
+    else if (container) mounted.current = { container, controller: createAxyloController(container, config) };
   });
 
   return host;

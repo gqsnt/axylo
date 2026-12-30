@@ -12,6 +12,7 @@ export function useAxyloChart<Options, State, Point, Delta = never>(
 ) {
   // Keep the controller and its chart out of Vue's reactive state.
   let controller: AxyloController<Options, Point> | null = null;
+  let container: HTMLElement | null = null;
   let mounted = false;
   let destroyed = false;
 
@@ -19,13 +20,18 @@ export function useAxyloChart<Options, State, Point, Delta = never>(
     if (!mounted || destroyed) return;
     const config = getConfig();
     if (!config || destroyed) return;
+    // The host may have been replaced since the last call, for example by a v-if or a new key.
+    if (container !== containerRef.value) {
+      const previous = controller;
+      controller = null;
+      container = containerRef.value;
+      previous?.destroy();
+    }
     if (controller) {
       controller.update(config);
       return;
     }
-
-    const container = containerRef.value;
-    if (!container) return;
+    if (!container || destroyed) return;
     const created = createAxyloController(container, config);
     if (destroyed) created.destroy();
     else controller = created;
