@@ -2,7 +2,7 @@
 //
 //   node tests/consumers/run.mjs                 every project in matrix.mjs, with npm and with Bun
 //   node tests/consumers/run.mjs react "vue 3.3" only these projects
-//   node tests/consumers/run.mjs --npm           only npm (or --bun)
+//   node tests/consumers/run.mjs --npm           only npm (or --bun, --pnpm, --yarn)
 //   node tests/consumers/run.mjs --keep          leave the installed projects on disk and print where they are
 //
 // The packages come from a local registry (scripts/registry.mjs) that serves this checkout's tarballs, so the
@@ -23,10 +23,17 @@ const root = path.resolve(import.meta.dirname, '../..');
 const windows = process.platform === 'win32';
 const { values: flags, positionals } = parseArgs({
   allowPositionals: true,
-  options: { npm: { type: 'boolean' }, bun: { type: 'boolean' }, keep: { type: 'boolean' } },
+  options: {
+    npm: { type: 'boolean' },
+    bun: { type: 'boolean' },
+    pnpm: { type: 'boolean' },
+    yarn: { type: 'boolean' },
+    keep: { type: 'boolean' },
+  },
 });
 
-const managers = ['npm', 'bun'].filter(manager => flags[manager] || (!flags.npm && !flags.bun));
+const requested = ['npm', 'bun', 'pnpm', 'yarn'].filter(manager => flags[manager]);
+const managers = requested.length > 0 ? requested : ['npm', 'bun'];
 const nameOf = consumer => consumer.name ?? consumer.example;
 const unknown = positionals.filter(name => !consumers.some(consumer => nameOf(consumer) === name));
 if (unknown.length > 0) throw new Error(`Unknown project: ${unknown.join(', ')}. Choose from ${consumers.map(nameOf).join(', ')}`);
@@ -39,11 +46,18 @@ const registry = await startRegistry(path.join(workspace, 'registry'), packTarba
 
 // Caches of its own: an unpublished axylo@1.0.0 must never reach the caches other projects install from.
 const env = {
-  ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^npm_/i.test(key))),
+  ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(npm|pnpm|yarn)_/i.test(key))),
   npm_config_registry: registry.url,
   npm_config_cache: path.join(workspace, 'npm-cache'),
+  npm_config_store_dir: path.join(workspace, 'pnpm-store'),
+  npm_config_cache_dir: path.join(workspace, 'pnpm-cache'),
+  npm_config_state_dir: path.join(workspace, 'pnpm-state'),
   BUN_INSTALL_CACHE_DIR: path.join(workspace, 'bun-cache'),
   BUN_CONFIG_REGISTRY: registry.url,
+  YARN_REGISTRY: registry.url,
+  YARN_NPM_REGISTRY_SERVER: registry.url,
+  YARN_UNSAFE_HTTP_WHITELIST: '127.0.0.1',
+  YARN_CACHE_FOLDER: path.join(workspace, 'yarn-cache'),
 };
 const exec = promisify(execFile);
 async function run(cwd, command, args) {
@@ -58,7 +72,7 @@ async function run(cwd, command, args) {
 function prepare(project, { example, packages, versions = {}, sources = [] }) {
   fs.cpSync(path.join(root, 'examples', example), project, {
     recursive: true,
-    filter: file => !/^(node_modules|dist|package-lock\.json|bun\.lock)$/.test(path.basename(file)),
+    filter: file => !/^(node_modules|dist|package-lock\.json|bun\.lock|pnpm-lock\.yaml|yarn\.lock)$/.test(path.basename(file)),
   });
   const file = path.join(project, 'package.json');
   const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -82,8 +96,13 @@ function prepare(project, { example, packages, versions = {}, sources = [] }) {
 
 /** Every installed copy of the core package: two of them would mean two chart runtimes on a page. */
 function copiesOfCore(directory) {
-  return fs.readdirSync(directory, { recursive: true, encoding: 'utf8' })
-    .filter(file => file.endsWith(path.join('node_modules', 'axylo', 'package.json')) || file === path.join('axylo', 'package.json'));
+  const real = new Set();
+  for (const file of fs.readdirSync(directory, { recursive: true, encoding: 'utf8' })) {
+    if (file.endsWith(path.join('node_modules', 'axylo', 'package.json')) || file === path.join('axylo', 'package.json')) {
+      real.add(fs.realpathSync(path.join(directory, file)));
+    }
+  }
+  return [...real];
 }
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
@@ -176,9 +195,13 @@ async function check(browser, { consumer, manager }) {
   const { example, packages } = consumer;
   const project = path.join(workspace, `${nameOf(consumer).replaceAll(/\W+/g, '-')}-${manager}`);
   prepare(project, consumer);
-  await (manager === 'npm'
-    ? run(project, 'npm', ['install', ...packages, '--no-audit', '--no-fund', '--loglevel=error'])
-    : run(project, 'bun', ['add', ...packages]));
+  const installArgs = {
+    npm: ['install', ...packages, '--no-audit', '--no-fund', '--loglevel=error'],
+    bun: ['add', ...packages],
+    pnpm: ['add', ...packages],
+    yarn: ['add', ...packages],
+  }[manager];
+  await run(project, manager, installArgs);
   const copies = copiesOfCore(path.join(project, 'node_modules'));
   assert(copies.length === 1, `expected one copy of axylo, found ${copies.length}`);
 

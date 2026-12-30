@@ -14,3 +14,5 @@ dist/
 # Examples are templates: they resolve the newest versions their package.json allows.
 /examples/*/package-lock.json
 /examples/*/bun.lock
+/examples/*/pnpm-lock.yaml
+/examples/*/yarn.lock

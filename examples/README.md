@@ -15,7 +15,7 @@ Each directory is a complete project with its own `package.json`. Copy one as a 
 ```sh
 npx degit gqsnt/axylo/examples/react my-chart
 cd my-chart
-npm install   # or: bun install
+npm install   # or: pnpm install / bun install / yarn install
 npm run dev
 ```
 
@@ -25,6 +25,7 @@ Axylo is not on npm yet, so for now run an example from this repository instead:
 npm ci
 npm run build
 npm run example react            # or: bun run example react
+node examples/run.mjs react --pnpm
 ```
 
 That installs the example from a local registry serving the packages you just built.

@@ -56,5 +56,5 @@ export async function startRegistry(directory, packages) {
 if (path.resolve(process.argv[1] ?? '') === import.meta.filename) {
   const directory = path.resolve(import.meta.dirname, '../node_modules/.cache/axylo-registry');
   const { url } = await startRegistry(directory, packTarballs(directory));
-  console.log(`Serving this checkout's packages at ${url}\n\n  npm install axylo --registry ${url}\n  bun add axylo --registry ${url}\n`);
+  console.log(`Serving this checkout's packages at ${url}\n\n  npm install axylo --registry ${url}\n  bun add axylo --registry ${url}\n  pnpm add axylo --registry ${url}\n  yarn add axylo --registry ${url}\n`);
 }

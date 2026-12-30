@@ -54,9 +54,9 @@ jobs:
       - run: npm test
 
   consumers:
-    name: Example apps with npm and Bun
+    name: Example apps with npm, Bun and pnpm
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,6 +66,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.x
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
       - run: npm ci
       - run: npm run build
       - run: npm run test:consumers
+      - run: node tests/consumers/run.mjs --pnpm vanilla react vue svelte solid preact web-component ssr
