@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Axylo from a script tag</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/axylo@1/dist/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/axylo@1/dist/axylo.iife.min.js"></script>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 52rem; padding-inline: 1rem; }
+      #visitors { height: 320px; }
+    </style>
+  </head>
+  <body>
+    <h1>Monthly visitors</h1>
+    <div id="visitors"></div>
+    <script>
+      Axylo.line(document.getElementById("visitors"), {
+        label: "Monthly visitors",
+        data: { x: [1, 2, 3, 4], series: [{ name: "Visitors", values: [4210, 4685, 5302, 5127] }] },
+      });
+    </script>
+  </body>
+</html>
