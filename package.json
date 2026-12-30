@@ -17,6 +17,7 @@
     "test:packed": "vitest run --config tests/packed/vitest.config.ts",
     "test:packed:browser": "vitest run --config tests/packed/vitest.config.ts --mode browser",
     "test:consumers": "node tests/consumers/run.mjs",
+    "test:graph-perf": "node scripts/check-graph-performance.mjs",
     "size": "node scripts/size.mjs",
     "docs:build": "node website/build.mjs",
     "docs:dev": "node website/serve.mjs",
