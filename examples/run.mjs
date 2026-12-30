@@ -1,7 +1,7 @@
 // Runs one example against this checkout, for as long as the packages are not on npm.
 //
 //   npm run example react             installs examples/react with npm and starts it
-//   npm run example react -- --bun    the same with Bun
+//   bun run example react             the same with Bun
 //
 // Build the packages first (npm run build). The example's own package.json is used as it is: its Axylo packages come
 // from a local registry (scripts/registry.mjs) that serves this checkout.
@@ -14,10 +14,11 @@ import { startRegistry } from '../scripts/registry.mjs';
 const examples = fs.readdirSync(import.meta.dirname).filter(name => fs.existsSync(path.join(import.meta.dirname, name, 'package.json')));
 const [name] = process.argv.slice(2).filter(argument => !argument.startsWith('--'));
 if (!examples.includes(name)) {
-  console.error(`Usage: npm run example <name> [-- --bun]\n\nExamples: ${examples.join(', ')}`);
+  console.error(`Usage: npm run example <name> (or: bun run example <name>)\n\nExamples: ${examples.join(', ')}`);
   process.exit(1);
 }
-const manager = process.argv.includes('--bun') ? 'bun' : 'npm';
+const invokedByBun = /^bun\//i.test(process.env.npm_config_user_agent ?? '');
+const manager = process.argv.includes('--bun') || (!process.argv.includes('--npm') && invokedByBun) ? 'bun' : 'npm';
 const directory = path.join(import.meta.dirname, name);
 const cache = path.resolve(import.meta.dirname, '../node_modules/.cache/axylo-examples');
 

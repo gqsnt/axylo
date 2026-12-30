@@ -140,7 +140,7 @@ npm run build
 npm run example react
 ```
 
-The last command installs an [example app](examples) from the packages you just built, as npm would, and starts it. Add `-- --bun` to use Bun.
+The last command installs an [example app](examples) from the packages you just built, as npm would, and starts it; run `bun run example react` to use Bun instead.
 
 ## Packages
 

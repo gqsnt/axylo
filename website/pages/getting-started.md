@@ -12,7 +12,7 @@ bun add axylo
 
 Axylo ships ES modules and type declarations for any bundler, and a single file for a [script tag](#without-a-bundler). TypeScript needs `moduleResolution` set to `bundler`, `node16` or `nodenext`, as current templates have it.
 
-> Version 1.0 is not on npm yet. Until it is, clone [the repository](https://github.com/gqsnt/axylo), run `npm ci` and `npm run build`, and try any [example app](../../examples/README.md) with `npm run example react`.
+> Version 1.0 is not on npm yet. Until it is, clone [the repository](https://github.com/gqsnt/axylo), run `npm ci` and `npm run build`, and try any [example app](../../examples/README.md) with `npm run example react` (or `bun run example react`).
 
 ## Draw a chart
 

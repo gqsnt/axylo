@@ -52,8 +52,9 @@ export function runNpm(cwd, args, cache = process.env.npm_config_cache) {
   const fd = fs.openSync(output, 'w');
   try {
     const cli = process.env.npm_execpath;
-    execFileSync(cli ? process.execPath : windows ? 'npm.cmd' : 'npm', cli ? [cli, ...args] : args, {
-      cwd, shell: windows && !cli, env: { ...env, npm_config_cache: cache }, stdio: ['ignore', fd, 'inherit'],
+    const npmCli = cli && /\.[cm]?js$/i.test(cli) ? cli : null;
+    execFileSync(npmCli ? process.execPath : windows ? 'npm.cmd' : 'npm', npmCli ? [npmCli, ...args] : args, {
+      cwd, shell: windows && !npmCli, env: { ...env, npm_config_cache: cache }, stdio: ['ignore', fd, 'inherit'],
     });
     return fs.readFileSync(output, 'utf8');
   } finally {

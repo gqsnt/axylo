@@ -24,7 +24,7 @@ Axylo is not on npm yet, so for now run an example from this repository instead:
 ```sh
 npm ci
 npm run build
-npm run example react            # or: npm run example react -- --bun
+npm run example react            # or: bun run example react
 ```
 
 That installs the example from a local registry serving the packages you just built.

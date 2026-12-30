@@ -36,7 +36,7 @@ Build once before anything else: the framework packages, the website and some te
 | `npm run typecheck` | Check the types of every package |
 | `npm test` | Unit tests. `npx vitest packages/axylo/test/charts/line.test.ts` watches one file |
 | `npm run docs:dev` | Serve the website and rebuild it as you edit |
-| `npm run example react` | Run an example app on your build. Add `-- --bun` to use Bun |
+| `npm run example react` | Run an example app on your build (or `bun run example react` with Bun) |
 | `npm run size` | Measure what users download. `-- --check` compares with the limits |
 | `npm run check` | Everything below, in order. Run it before a pull request |
 
