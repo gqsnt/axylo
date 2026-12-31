@@ -1244,7 +1244,7 @@ describe('@axylo/web-components bundle hygiene & gzip-9 budget', () => {
     expect(resBundled.outputFiles[0]!.contents.length).toBe(0);
   });
 
-  it('standalone @axylo/web-components bundle stays <= 2.0 KiB gz9 (with axylo external)', async () => {
+  it('standalone @axylo/web-components bundle, with the server markup it adopts, stays <= 2.6 KiB gz9 (axylo external)', async () => {
     const res = await build({
       logOverride: { "ignored-bare-import": "silent" },
       entryPoints: [path.join(pkgRoot, 'src/index.ts')],
@@ -1260,7 +1260,7 @@ describe('@axylo/web-components bundle hygiene & gzip-9 budget', () => {
     const gzBytes = zlib.gzipSync(res.outputFiles[0]!.contents, { level: 9 }).length;
 
     expect(rawBytes).toBeGreaterThan(0);
-    expect(gzBytes).toBeLessThanOrEqual(2048);
+    expect(gzBytes).toBeLessThanOrEqual(2662);
   });
 });
 

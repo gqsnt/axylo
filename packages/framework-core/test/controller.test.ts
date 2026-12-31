@@ -214,7 +214,7 @@ test("swaps, adds, and removes event callbacks without subscribing again", async
   await chart.ready;
   chart.focus(0);
   expect(firstFocus).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ index: 0 }));
-  expect(subscriptions).toHaveBeenCalledTimes(7);
+  expect(subscriptions).toHaveBeenCalledTimes(8);
 
   controller.update({ ...config, events: { focus: nextFocus, resize } });
   expect(controller.chart).toBe(chart);
@@ -226,10 +226,10 @@ test("swaps, adds, and removes event callbacks without subscribing again", async
   controller.update(config);
   chart.focus(2);
   expect(nextFocus).toHaveBeenCalledTimes(1);
-  expect(subscriptions).toHaveBeenCalledTimes(7);
+  expect(subscriptions).toHaveBeenCalledTimes(8);
   expect(unsubscribes).not.toHaveBeenCalled();
   controller.destroy();
-  expect(unsubscribes).toHaveBeenCalledTimes(7);
+  expect(unsubscribes).toHaveBeenCalledTimes(8);
 });
 
 test("only calls the current onReady callback for the active mount", async () => {

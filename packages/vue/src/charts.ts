@@ -13,7 +13,7 @@ import { defineComponent } from "vue";
 import { chartEmits, chartProps, setupChart } from "./component.js";
 import type { AxyloVueChart } from "./types.js";
 
-/** Create a Vue chart component whose driver is fixed at creation time. */
+/** Makes a component for one chart driver, including your own. */
 export function createVueChart<Options, State, Point, Delta = never>(
   driver: ChartDriver<Options, State, Point, Delta>,
 ): AxyloVueChart<Options, Point, Delta> {

@@ -1,6 +1,6 @@
 {
   "name": "@axylo/react",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "React components and a hook for Axylo charts.",
   "keywords": [
     "axylo",
@@ -21,6 +21,9 @@
     "directory": "packages/react"
   },
   "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "sideEffects": false,
   "files": [
     "dist"
@@ -34,15 +37,18 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@axylo/framework-core": "^1.0.0"
+    "@axylo/framework-core": "^1.1.0"
   },
   "peerDependencies": {
-    "axylo": "^1.0.0",
-    "react": "^18.0.0 || ^19.0.0"
+    "axylo": "^1.1.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
-    "react": "^19.3.1"
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "publishConfig": {
     "access": "public"

@@ -28,8 +28,11 @@ export function mountCssChart<O, S, P, D = never>(
   return mountRuntime(element, driver, options, undefined);
 }
 
+/** Options every chart accepts. */
 export interface BasicOptions {
+  /** The accessible name, which also opens the text summary. Without it the name is the chart type. */
   readonly label?: string;
+  /** Refuses data the chart would otherwise draw with a warning, such as gaps. The previous chart stays. Defaults to false. */
   readonly strict?: boolean;
 }
 

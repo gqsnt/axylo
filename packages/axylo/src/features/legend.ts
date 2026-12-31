@@ -37,6 +37,7 @@ export interface LegendItem {
   readonly dash?: string;
 }
 
+/** Options of `legend()`. */
 export interface LegendOptions {
   /** Explicit series entries; when omitted, inferred from the chart's series, layers, slices, or stages. */
   readonly items?: readonly LegendItem[];
@@ -54,7 +55,9 @@ export interface LegendOptions {
   readonly showAllLabel?: string;
 }
 
+/** `chart.legend`, on a chart with `legend()`. */
 export interface LegendCapability {
+  /** Whether each entry is shown, in legend order. */
   visible(): readonly boolean[];
   toggle(index: number): void;
   setVisible(index: number, visible: boolean): void;

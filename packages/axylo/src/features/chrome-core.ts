@@ -3,6 +3,7 @@ import type { ChartGeometry, FeaturePlugin, ShellEvent } from "../shell/contract
 import { mountOf, setAttr, setAttrs, svgNode, svgOf, type MountRecord } from "../shell/runtime.js";
 import type { PolarOptions, PolarState } from "../charts/donut.js";
 import type { FunnelState } from "../charts/funnel.js";
+import { frameLayer, SERIES_LAYER } from "../shell/layers.js";
 import { htmlEl } from "./pointer-frame.js";
 import { elementRoot } from "../theme/root.js";
 import { adoptFeelCss, AXYLO_FEEL_FULL_LEGEND_CSS } from "../theme/feel-css.js";
@@ -174,7 +175,7 @@ export function createLegend(
       const inner = mountOf(chart);
       const retainedLine = inner?.kind === "line" && inner.driver.preservesOverlay;
       const paint = (svg: SVGSVGElement, items: Item[], changed: boolean) => {
-        const children = retainedLine ? svg.children[4]?.children : undefined;
+        const children = retainedLine ? frameLayer(svg, SERIES_LAYER)?.children : undefined;
         const marks = paintedMarks.get(svg);
         if (
           !changed &&
@@ -209,11 +210,13 @@ export function createLegend(
 
 let titleCounter = 0;
 
+/** Options of `title()`. */
 export interface TitleOptions {
   readonly title: string;
   readonly subtitle?: string;
 }
 
+/** `chart.title`, on a chart with `title()`. */
 export interface TitleCapability {
   setTitle(title: string, subtitle?: string): void;
 }
@@ -272,18 +275,24 @@ export function createTitle(
 // annotations()
 // ---------------------------------------------------------------------------
 
+/** A rule across the plot at one value. */
 export interface LineAnnotation {
   readonly kind: "line";
+  /** The value axis of a dual-axis chart. Defaults to `left`. */
   readonly yAxis?: "left" | "right";
+  /** The axis `value` is on. */
   readonly axis: "x" | "y";
   readonly value: number;
   readonly label?: string;
   readonly color?: string;
 }
 
+/** A shaded range across the plot. */
 export interface BandAnnotation {
   readonly kind: "band";
+  /** The value axis of a dual-axis chart. Defaults to `left`. */
   readonly yAxis?: "left" | "right";
+  /** The axis `from` and `to` are on. */
   readonly axis: "x" | "y";
   readonly from: number;
   readonly to: number;
@@ -291,8 +300,10 @@ export interface BandAnnotation {
   readonly color?: string;
 }
 
+/** A labelled dot. */
 export interface PointAnnotation {
   readonly kind: "point";
+  /** The value axis of a dual-axis chart. Defaults to `left`. */
   readonly yAxis?: "left" | "right";
   readonly x: number;
   readonly y: number;
@@ -302,11 +313,14 @@ export interface PointAnnotation {
 
 export type AnnotationItem = LineAnnotation | BandAnnotation | PointAnnotation;
 
+/** Options of `annotations()`. */
 export interface AnnotationsOptions {
   readonly items: readonly AnnotationItem[];
 }
 
+/** `chart.annotations`, on a chart with `annotations()`. */
 export interface AnnotationsCapability {
+  /** Replaces every annotation. */
   set(items: readonly AnnotationItem[]): void;
 }
 
@@ -320,6 +334,7 @@ function appendSvg<K extends keyof SVGElementTagNameMap>(
   return node;
 }
 
+/** Draws reference lines, bands and points over the plot. Adds `chart.annotations`. */
 export function annotations(
   opts: AnnotationsOptions = { items: [] },
 ): FeaturePlugin<ChromeHost, AnnotationsCapability, "annotations"> {

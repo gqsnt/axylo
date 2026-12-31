@@ -48,6 +48,7 @@ import { reportGaps } from "./extension-core.js";
 
 export type RidgelineSeries = AlignedSeries;
 
+/** Options of `ridgeline()`. */
 export interface RidgelineOptions extends BasicOptions {
   /** Shared x coordinates for sampled series. Without x, estimate a density from each series' samples. */
   readonly x?: ArrayLike<number>;
@@ -158,6 +159,7 @@ function ridgePaths(s: RidgelineState, plot: Plot, lane: Lane, i: number) {
   return { fill, stroke, dots };
 }
 
+/** The ridgeline chart type, for `mount()`, the framework packages and server rendering. */
 export const ridgelineDriver: TableDriver<RidgelineOptions, RidgelineState, RidgelinePoint> = {
   kind: "ridgeline",
   cssTheme: true,
@@ -382,6 +384,7 @@ export const ridgelineDriver: TableDriver<RidgelineOptions, RidgelineState, Ridg
 export type RidgelineHost = ShellHost<RidgelineOptions, RidgelinePoint>;
 type RidgelineFeature = AnyFeature<RidgelineHost>;
 
+/** Mounts a ridgeline chart into `element`, with only the features you pass. */
 export function ridgeline<const Features extends readonly RidgelineFeature[]>(
   element: HTMLElement,
   options: RidgelineOptions,
@@ -389,6 +392,7 @@ export function ridgeline<const Features extends readonly RidgelineFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<RidgelineOptions, RidgelinePoint, CapabilitiesOf<Features>>;
+/** Mounts a ridgeline chart into `element`, with only the features you pass. */
 export function ridgeline<
   const Features extends readonly RidgelineFeature[] | undefined = undefined,
 >(

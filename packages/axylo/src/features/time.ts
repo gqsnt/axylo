@@ -2,10 +2,14 @@
 import { dateFormatter } from "../format/date.js";
 import type { FeaturePlugin } from "../shell/contracts.js";
 
+/** Options of `timeAxis()` and `time()`. */
 export interface TimeAxisOptions {
+  /** An IANA time zone, such as `Europe/Paris`. Defaults to the reader's. */
   readonly timeZone?: string;
+  /** BCP 47 locale of the dates. Defaults to the reader's. */
   readonly locale?: string;
 }
+/** Ticks and labels for x values in epoch milliseconds. Pass it as `xAxis`. */
 export interface TimeAxis {
   readonly ticks: (min: number, max: number, count: number) => readonly number[];
   readonly format: (v: number) => string;

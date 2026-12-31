@@ -7,6 +7,7 @@ import { dateFormatter } from "../format/date.js";
 import { emphasizeSeries, htmlEl, listen } from "./pointer-frame.js";
 import { foregrounds, mountOf, setAttr, svgNode, updateSvg } from "../shell/runtime.js";
 import { trimChildren } from "../shell/dom.js";
+import { frameLayer, SERIES_LAYER } from "../shell/layers.js";
 import { resizeCurves } from "../defaults/curves.js";
 import { AXYLO_EDITORIAL_CHART_CSS } from "../theme/feel-css.js";
 
@@ -190,7 +191,7 @@ export function editorial({ title: heading, subtitle: sub, source: credit }: Edi
         const row = (rank: number) => order?.[rank] ?? rank;
         const at = (rank: number) => xAt(x, row(rank));
         const end = lowerBound(n, xDomain[1], at, true);
-        const marks = svg.children[4]?.children;
+        const marks = frameLayer(svg, SERIES_LAYER)?.children;
         const shown: number[] = [];
         const xs: number[] = [], ys: number[] = [];
         for (let i = 0; i < columns.length; i++) {

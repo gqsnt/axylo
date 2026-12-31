@@ -32,9 +32,13 @@ import {
 import { domainOf, lowerBound, project, type Domain, type Plot } from "./cartesian-core.js";
 import { selectRank } from "./select.js";
 
+/** Options of `histogram()`. */
 export interface HistogramOptions extends BasicOptions {
+  /** Raw samples, in any order. Values that are not finite are left out. */
   readonly values: ArrayLike<number>;
+  /** A number of bins from 1 to 100,000, or the rule that chooses it. Defaults to `fd` (Freedman–Diaconis). */
   readonly bins?: number | "sturges" | "scott" | "fd";
+  /** Any CSS paint. Defaults to the first series colour. */
   readonly color?: string;
   readonly xAxis?: AxisOptions;
   readonly yAxis?: AxisOptions;
@@ -93,6 +97,7 @@ const binOf = (s: HistogramState, i: number): HistogramBin => ({
   share: s.counts[i]! / s.total,
 });
 
+/** The histogram chart type, for `mount()`, the framework packages and server rendering. */
 export const histogramDriver: TableDriver<HistogramOptions, HistogramState, HistogramBin> = {
   cssTheme: true,
   adoptSvg: adoptSeriesCursor,
@@ -336,6 +341,7 @@ export const histogramDriver: TableDriver<HistogramOptions, HistogramState, Hist
 export type HistogramHost = ShellHost<HistogramOptions, HistogramBin>;
 type HistogramFeature = AnyFeature<HistogramHost>;
 
+/** Mounts a histogram into `element`, with only the features you pass. */
 export function histogram<const Features extends readonly HistogramFeature[]>(
   element: HTMLElement,
   options: HistogramOptions,
@@ -343,6 +349,7 @@ export function histogram<const Features extends readonly HistogramFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<HistogramOptions, HistogramBin, CapabilitiesOf<Features>>;
+/** Mounts a histogram into `element`, with only the features you pass. */
 export function histogram<
   const Features extends readonly HistogramFeature[] | undefined = undefined,
 >(

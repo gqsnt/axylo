@@ -17,9 +17,12 @@ import { MUTED_INK, TURN, dotFocus, finite, numberFormat, polarPoint, rectFocus 
 
 export type TreeLayout = "tree" | "dendrogram" | "icicle";
 export type TreeOrientation = "horizontal" | "vertical" | "radial";
+export type { HierarchyData, HierarchyNode, HierarchyRow } from "../hierarchy/types.js";
+/** Options of `tree()`, `dendrogram()` and `icicle()`. */
 export interface TreeOptions extends HierarchyOptions {
+  /** Defaults to `tree`. */
   readonly layout?: TreeLayout;
-  /** Defaults to horizontal; icicle accepts horizontal or vertical (radial falls back to vertical). */
+  /** Defaults to `horizontal`, or `vertical` for an icicle, which draws `radial` as `vertical`. */
   readonly orientation?: TreeOrientation;
 }
 export type TreePoint = HierarchyPoint;
@@ -288,6 +291,7 @@ function treeLookup(state: TreeState): LookupIndex {
   };
 }
 
+/** The tree chart type, for `mount()`, the framework packages and server rendering. */
 export const treeDriver: TableDriver<TreeOptions, TreeState, TreePoint> = {
   cssTheme: true,
   adoptSvg: adoptRootCursor,
@@ -323,6 +327,7 @@ type TreeExtra<F extends readonly unknown[] | undefined> = Omit<MountOptions<Tre
 export function tree<const Features extends readonly TreeFeature[]>(
   element: HTMLElement, options: TreeOptions, extra: TreeExtra<Features & FeatureIdCheck<Features>> & { readonly features: Features & FeatureIdCheck<Features> },
 ): ShellChart<TreeOptions, TreePoint, CapabilitiesOf<Features>>;
+/** Mounts a tree chart into `element`, with only the features you pass. */
 export function tree<const Features extends readonly TreeFeature[] | undefined = undefined>(
   element: HTMLElement, options: TreeOptions, extra?: TreeExtra<Features & FeatureIdCheck<NonNullable<Features>>>,
 ): ShellChart<TreeOptions, TreePoint>;
@@ -334,6 +339,7 @@ export function tree(element: HTMLElement, options: TreeOptions, extra?: TreeExt
 export function dendrogram<const Features extends readonly TreeFeature[]>(
   element: HTMLElement, options: TreeOptions, extra: TreeExtra<Features & FeatureIdCheck<Features>> & { readonly features: Features & FeatureIdCheck<Features> },
 ): ShellChart<TreeOptions, TreePoint, CapabilitiesOf<Features>>;
+/** Mounts a dendrogram into `element`, with only the features you pass. */
 export function dendrogram<const Features extends readonly TreeFeature[] | undefined = undefined>(
   element: HTMLElement, options: TreeOptions, extra?: TreeExtra<Features & FeatureIdCheck<NonNullable<Features>>>,
 ): ShellChart<TreeOptions, TreePoint>;
@@ -347,6 +353,7 @@ export function dendrogram(element: HTMLElement, options: TreeOptions, extra?: T
 export function icicle<const Features extends readonly TreeFeature[]>(
   element: HTMLElement, options: TreeOptions, extra: TreeExtra<Features & FeatureIdCheck<Features>> & { readonly features: Features & FeatureIdCheck<Features> },
 ): ShellChart<TreeOptions, TreePoint, CapabilitiesOf<Features>>;
+/** Mounts an icicle chart into `element`, with only the features you pass. */
 export function icicle<const Features extends readonly TreeFeature[] | undefined = undefined>(
   element: HTMLElement, options: TreeOptions, extra?: TreeExtra<Features & FeatureIdCheck<NonNullable<Features>>>,
 ): ShellChart<TreeOptions, TreePoint>;

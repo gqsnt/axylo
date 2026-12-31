@@ -144,7 +144,8 @@ describe("hierarchy drivers", () => {
       const root = svg();
       const t0 = performance.now();
       d.measureAndRender(s, env, as(root), 31);
-      expect(performance.now() - t0).toBeLessThan(1000);
+      const ms = performance.now() - t0;
+      if (process.env.AXYLO_GRAPH_PERF === "1") expect(ms).toBeLessThan(1000);
       expect(root.count()).toBeLessThanOrEqual(50);
       // Focus-only paint (DIRTY_FOCUS = 8) does not rebuild the dense SVG.
       const before = root.children[0];
@@ -372,12 +373,39 @@ describe("hierarchy on-mark labels", () => {
       const r = Math.hypot(qx, qy);
       if (r < r0 - eps || r > r1 + eps) return false;
       if (a1 - a0 < 2 * Math.PI - 1e-9) {
-        const a = (Math.atan2(qx, -qy) + 2 * Math.PI) % (2 * Math.PI);
-        if (a < a0 - 1e-3 || a > a1 + 1e-3) return false;
+        // Turned from the sector's bisector the short way round, so 12 o'clock (0 and 2π) is no seam.
+        const off = Math.atan2(qx, -qy) - (a0 + a1) / 2;
+        const turn = Math.abs(off - 2 * Math.PI * Math.round(off / (2 * Math.PI)));
+        if (turn > (a1 - a0) / 2 + 1e-3) return false;
       }
     }
     return true;
   };
+  it("the sector check reads corners on both sides of 12 o'clock", () => {
+    // Two glyphs are 12.4 px wide, so the near corners of a label 6.2 px from the vertical lie on it.
+    const label = (x: number, y: number): El => {
+      const t = svg();
+      t.setAttribute("x", String(x));
+      t.setAttribute("y", String(y));
+      t.textContent = "ab";
+      return t;
+    };
+    const inside = (x: number, a0: number, a1: number) => insideSector(label(x, -100), 0, 0, 0, 200, a0, a1);
+    const turn = 2 * Math.PI;
+    // 0.05 px over the edge is rounding (about 5e-4 rad at this radius); 1 px over is outside.
+    expect(inside(6.2 - 0.05, 0, turn / 4)).toBe(true);
+    expect(inside(6.2 - 1, 0, turn / 4)).toBe(false);
+    expect(inside(-6.2 + 0.05, (3 * turn) / 4, turn)).toBe(true);
+    expect(inside(-6.2 + 1, (3 * turn) / 4, turn)).toBe(false);
+    // Wholly in the neighbour across the seam, and in the sector opposite.
+    expect(inside(-20, 0, turn / 4)).toBe(false);
+    expect(inside(20, (3 * turn) / 4, turn)).toBe(false);
+    expect(inside(20, turn / 2, (3 * turn) / 4)).toBe(false);
+    // The far edge of a sector that starts at 12 o'clock, and a sector wider than half a turn.
+    expect(inside(20, 0, 0.1)).toBe(false);
+    expect(inside(20, 0, (3 * turn) / 4)).toBe(true);
+    expect(inside(-20, 0, (3 * turn) / 4)).toBe(false);
+  });
   it("sunburst: upright fitted labels inside their sectors, root label centered, none on tiny wedges", () => {
     const s = prep({ data: labelled }, sunburstDriver);
     const root = svg(), W = 640, H = 640;

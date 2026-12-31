@@ -20,13 +20,15 @@ export interface SsrOptions {
   readonly locale?: string;
   readonly forcedColors?: boolean;
   readonly themeValues?: Readonly<Record<string, string>>;
+  /** Adds the data as a visually hidden table for assistive technology. Hydration removes it. */
   readonly includeTable?: boolean;
+  /** The most rows that table holds, 500 by default. When it leaves rows out, its caption says how many. */
   readonly maxTableRows?: number;
   /**
    * Scopes the summary id (`<prefix>-summary`) and every SVG fragment id (`<prefix>-id-<n>`), which makes the
    * output byte-for-byte deterministic. Without it the ids are drawn from a per-process counter under `axylo-ssr-`.
    * Characters that cannot appear in an id or in `url(#…)` (whitespace, quotes, parentheses, backslash, control
-   * characters) are written as `-`.
+   * characters) are written as their code (`_x20_` for a space), so different prefixes always give different ids.
    */
   readonly idPrefix?: string;
   readonly sink?: DiagnosticSink;
@@ -125,7 +127,12 @@ function drawToString<O, S, P, D>(
   // An id holds no whitespace (`aria-describedby` is a space-separated list) and an unquoted `url(#…)` holds no
   // whitespace, quote, parenthesis, backslash or control character. A prefix built from a title or a route would
   // otherwise detach the summary from the figure and drop every clip and gradient without an error.
-  const idPrefix = ssrOpts?.idPrefix?.replace(/[\s\x00-\x1f\x7f"'()\\]/g, '-');
+  // Each such character is written as its code, `_x20_` for a space, so two prefixes never give the same id
+  // (`Q1 Europe` and `Q1-Europe`). An underscore that would read as the start of a code is written as one too.
+  const idPrefix = ssrOpts?.idPrefix?.replace(
+    /[\s\x00-\x1f\x7f"'()\\]|_(?=x[\da-f]+[_\s\x00-\x1f\x7f"'()\\])/g,
+    (char) => `_x${char.charCodeAt(0).toString(16)}_`,
+  );
   const summaryId = idPrefix !== undefined ? `${idPrefix}-summary` : `axylo-ssr-${++ssrIdCounter}`;
 
   const doc = new VirtualDocument({ locale, dpr: ssrOpts?.dpr });
@@ -138,11 +145,10 @@ function drawToString<O, S, P, D>(
 
   const svg = doc.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'axylo-svg');
-  svg.setAttribute('tabindex', '0');
-  svg.setAttribute('role', 'application');
-  svg.setAttribute('aria-roledescription', 'chart');
-  // Same accessible name as the client skeleton (shell/dom.ts), so hydration does not change what screen readers announce.
-  svg.setAttribute('aria-label', label || 'Interactive chart');
+  // An image until a script answers the keyboard: hydration adds the tab stop and the application role
+  // (axylo/shell/adopt), and keeps this name, so the chart is announced alike before and after.
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', label);
   svg.clientWidth = width;
   svg.clientHeight = height;
 
@@ -177,7 +183,7 @@ function drawToString<O, S, P, D>(
     ? serializeTable(driver, state, `${label} data`, ssrOpts.maxTableRows ?? 500, hidden)
     : '';
   return {
-    html: `<figure class="axylo axylo-figure" role="figure" aria-label="${escapeAttr(label)}" aria-describedby="${id}" data-axylo-ssr="1" data-axylo-driver="${escapeAttr(`${driver.kind} ${dpr} ${given}`)}"><p class="${hidden}" id="${id}">${escapeText(summaryText)}</p>${stageHtml}${table}<div class="${hidden}" aria-live="polite" aria-atomic="true"></div></figure>`,
+    html: `<figure class="axylo axylo-figure" role="figure" aria-label="${escapeAttr(label)}" aria-describedby="${id}" data-axylo-ssr="1" data-axylo-v="1" data-axylo-driver="${escapeAttr(`${driver.kind} ${dpr} ${given}`)}"><p class="${hidden}" id="${id}">${escapeText(summaryText)}</p>${stageHtml}${table}<div class="${hidden}" aria-live="polite" aria-atomic="true"></div></figure>`,
     svg: svgHtml,
     summary: summaryText,
     diagnostics,

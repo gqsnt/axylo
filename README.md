@@ -93,7 +93,7 @@ line(
 );
 ```
 
-A line chart this way starts at 14 KiB of JavaScript, minified and gzipped. With a tooltip, zoom and streaming it is 24 KiB. [All sizes](https://gqsnt.github.io/axylo/docs/stability.html#size)
+A line chart this way starts at 15 KiB of JavaScript, minified and gzipped. With a tooltip, zoom and streaming it is 26 KiB. [All sizes](https://gqsnt.github.io/axylo/docs/stability.html#size)
 
 ## With your framework
 

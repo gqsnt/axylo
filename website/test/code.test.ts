@@ -63,8 +63,11 @@ describe("code on the website type-checks", { timeout: 60_000 }, () => {
         script = `declare function defineProps<T>(): Readonly<T>;\n${script}`;
         if (code!.includes("<AxyloLine")) script += '\nconst given: InstanceType<typeof AxyloLine>["$props"] = { options: props.options, features };';
       } else {
-        expect(code).toContain("use:axyloLine={{ options, features }}");
-        script = `declare function $props<T>(): T;\n${script}\nconst action = axyloLine(document.body, { options, features });\naction.update({ options, features });\naction.destroy();`;
+        const params = /use:axyloLine=\{(\{ options, features(?:, tooltip)? \})\}/.exec(code!)?.[1];
+        expect(params, "the action's parameters").toBeDefined();
+        if (code!.includes("{#snippet tooltip(hover)}"))
+          script += '\ndeclare const tooltip: import("svelte").Snippet<[import("@axylo/svelte").HoverReading<import("axylo/charts/line").LinePoint>]>;';
+        script = `declare function $props<T>(): T;\n${script}\nconst action = axyloLine(document.body, ${params});\naction.update(${params});\naction.destroy();`;
       }
       fs.writeFileSync(path.join(directory, `${i}.ts`), `${script}\nexport {};\n`);
     });

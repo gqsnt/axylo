@@ -3,3 +3,4 @@ export { treemap, treemapDriver } from './charts/treemap.js';
 export type { TreemapOptions, TreemapPoint, TreemapHost } from './charts/treemap.js';
 export { sunburst, sunburstDriver } from './charts/sunburst.js';
 export type { SunburstOptions, SunburstPoint, SunburstHost } from './charts/sunburst.js';
+export type { HierarchyData, HierarchyNode, HierarchyRow } from './charts/treemap.js';

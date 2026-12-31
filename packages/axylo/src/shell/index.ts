@@ -12,6 +12,20 @@ export type AnyChart = import('./contracts.js').ShellChartBase<never, unknown>;
 export const SHELL_VERSION = 0;
 
 /**
+ * Keeps the exact tuple type of a feature list declared apart from the chart, so the handle still has the
+ * capabilities (`chart.zoom`, `chart.stream`) an inline list gives. Returns the list unchanged.
+ *
+ * @example
+ * const features = defineFeatures([tooltip(), zoom()]);
+ * line(element, options, { features }).zoom.reset();
+ */
+export function defineFeatures<const Features extends readonly AnyFeature<never>[]>(
+  features: Features & FeatureIdCheck<Features>,
+): Features {
+  return features;
+}
+
+/**
  * Mounts `driver` into `element`. Pure at import, so a bare import tree-shakes to nothing.
  *
  * Options, Point and Delta come from the driver alone (`NoInfer` elsewhere), so neither the mount options nor

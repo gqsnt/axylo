@@ -63,6 +63,10 @@ test.each([undefined, false])("handles a compatible frame with hydrate=%s", asyn
   const { summary } = renderToString(lineDriver, mountOptions.options, mountOptions.size);
   const { figure, svg } = createSkeleton(doc as unknown as Document, lineDriver.kind, summary);
   figure.setAttribute("data-axylo-ssr", "1");
+  figure.setAttribute("data-axylo-v", "1");
+  svg.setAttribute("role", "img");
+  svg.removeAttribute("tabindex");
+  svg.removeAttribute("aria-roledescription");
   figure.setAttribute("data-axylo-driver", "line 1 en");
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));

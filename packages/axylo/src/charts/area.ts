@@ -7,6 +7,7 @@ import type {
   ShellHost,
 } from "../shell/contracts.js";
 import { mount } from "../shell/index.js";
+import { DEFS_LAYER, frameLayer } from "../shell/layers.js";
 import type { TableDriver } from "../shell/runtime.js";
 import { preservePreset, svgChild, noHit } from "./basic-core.js";
 import {
@@ -35,9 +36,13 @@ import {
 import { bandWindow, encodeBand, indexBand } from "./band-path.js";
 import { alignedColumn, createAlignedLookup, groupedGrids, project, renderGridFrame } from "./cartesian-core.js";
 
+/** Options of `area()` and `themeRiver()`. */
 export interface AreaOptions extends CartesianOptions {
+  /** Columns: one x position and one value per series for each row. Read in place, never copied. */
   readonly data: { readonly x: ArrayLike<number>; readonly series: readonly AlignedSeries[] };
+  /** Stacks the series. Defaults to false. */
   readonly stacked?: boolean;
+  /** `wiggle` stacks the series around a flowing centre line, as a stream graph. Defaults to `zero`. */
   readonly baseline?: "zero" | "wiggle";
 }
 export type AreaPoint = AlignedPoint;
@@ -54,6 +59,7 @@ const STOPS = [
   [1, 0.03],
 ] as const;
 
+/** The area chart type, for `mount()`, the framework packages and server rendering. */
 export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
   cssTheme: true,
   adoptSvg: adoptSeriesMarks,
@@ -109,7 +115,7 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
       x[order?.[0] ?? 0]! >= xDomain[0] &&
       x[order?.[n - 1] ?? n - 1]! <= xDomain[1];
     if (groupedGrids.get(svg)?.(plotGroup, flat ? plot : null, state, dirty === 2)) return;
-    const defs = retainSvg(svg.children[0]!, 1);
+    const defs = retainSvg(frameLayer(svg, DEFS_LAYER)!, 1);
     const marks = retainSvg(plotGroup);
     const window = flat ? null : bandWindow(x, order, xDomain, yDomain, plot, ratio);
     // A complete nonnegative stack uses its unused negative total as the first, flat baseline.
@@ -293,6 +299,7 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
 export type AreaHost = ShellHost<AreaOptions, AreaPoint>;
 type AreaFeature = AnyFeature<AreaHost>;
 
+/** Mounts an area chart into `element`, with only the features you pass. */
 export function area<const Features extends readonly AreaFeature[]>(
   element: HTMLElement,
   options: AreaOptions,
@@ -300,6 +307,7 @@ export function area<const Features extends readonly AreaFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<AreaOptions, AreaPoint, CapabilitiesOf<Features>>;
+/** Mounts an area chart into `element`, with only the features you pass. */
 export function area<const Features extends readonly AreaFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: AreaOptions,
@@ -324,6 +332,7 @@ export function themeRiver<const Features extends readonly AreaFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<AreaOptions, AreaPoint, CapabilitiesOf<Features>>;
+/** Mounts a stream graph into `element`, with only the features you pass. */
 export function themeRiver<const Features extends readonly AreaFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: AreaOptions,

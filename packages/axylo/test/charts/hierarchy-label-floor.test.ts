@@ -3,6 +3,7 @@ import fc from "fast-check";
 import { fitLabel } from "../../src/charts/hierarchy-core";
 import { sunburstDriver } from "../../src/charts/sunburst";
 import { treemapDriver } from "../../src/charts/treemap";
+import type { HierarchyData } from "../../src/charts/treemap";
 import type { RenderEnv } from "../../src/shell/contracts";
 import { DIRTY_ALL } from "../../src/shell/runtime";
 import { FakeDocument, FakeElement } from "../support/fake-dom";
@@ -38,7 +39,7 @@ const viewport = (width: number, height: number): RenderEnv => ({
 });
 
 type Driver = typeof sunburstDriver | typeof treemapDriver;
-function labels(driver: Driver, data: unknown, width: number, height: number): string[] {
+function labels(driver: Driver, data: HierarchyData, width: number, height: number): string[] {
   const result = driver.prepare({ data }, { report() {} }, undefined);
   if (!result.ok) throw new Error("Rejected test fixture");
   const svg = new Document().createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -72,7 +73,7 @@ const budget = {
     ["Commerce", [9, 4, 2]],
     ["Interior", [8, 3, 2]],
   ].map(([label, parts]) => ({
-    label,
+    label: label as string,
     children: (parts as number[]).map((value, k) => ({
       label: `${label as string} programme ${k + 1}`,
       value,

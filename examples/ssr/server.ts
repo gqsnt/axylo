@@ -26,19 +26,24 @@ const assets: Record<string, string> = {
   "/style.css": "text/css; charset=utf-8",
 };
 
+/** A built file, or null when it is missing: the server also starts before `npm run build` has run. */
+const asset = (name: string) => readFile(new URL(`./dist${name}`, import.meta.url)).catch(() => null);
+
 const server = createServer(async (request, response) => {
-  const { pathname } = new URL(request.url ?? "/", "http://localhost");
+  // The address comes from the visitor, and a malformed one must not stop the server.
+  const pathname = URL.parse(request.url ?? "/", "http://localhost")?.pathname ?? "";
   // Charts need no inline styles or scripts, so a strict policy works as it is.
   response.setHeader("content-security-policy", "default-src 'self'");
   if (pathname === "/") {
     response.setHeader("content-type", "text/html; charset=utf-8");
     response.end(page());
-  } else if (assets[pathname]) {
-    response.setHeader("content-type", assets[pathname]);
-    response.end(await readFile(new URL(`./dist${pathname}`, import.meta.url)));
-  } else {
-    response.writeHead(404).end();
+    return;
   }
+  // Only the two names above are ever read from the disk.
+  const type = Object.hasOwn(assets, pathname) ? assets[pathname] : undefined;
+  const body = type && (await asset(pathname));
+  if (type && body) response.setHeader("content-type", type).end(body);
+  else response.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("Not found");
 });
 
 server.listen(Number(process.env.PORT ?? 3000), () => {

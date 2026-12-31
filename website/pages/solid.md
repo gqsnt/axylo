@@ -26,9 +26,32 @@ export function OrdersChart(props: { options: LineOptions }) {
 }
 ```
 
-The chart fills the element around it, so give `.plot` a height in your stylesheet. It updates when `options` is a new object; build that with `createMemo`.
+The chart fills the element around it, so give `.plot` a height in your stylesheet. You can also pass `class`, `style`, `id`, `data-*` and `aria-*` to the component and size its own element. It updates when `options` is a new object; build that with `createMemo`.
 
-Use `AxyloChart` with a `driver` for charts without a component of their own, or name one with `createSolidChart(driver)`. Pass `onReady` to receive the chart, and `events` with callbacks for its events.
+Use `AxyloChart` with a `driver` for charts without a component of their own, or name one with `createSolidChart(driver)`. Pass `onReady` to receive the chart, `onFocus`, `onSelect`, `onHover`, `onView` and `onDiagnostic` for its [events](frameworks.md#events), and `onError` for [options it refused](frameworks.md#loading-and-refused-options).
+
+## Your own tooltip
+
+`renderTooltip` returns what the tooltip shows. It runs when the tooltip opens and receives an accessor that follows the pointer.
+
+```tsx
+import { AxyloLine } from "@axylo/solid";
+import type { LineOptions } from "axylo/charts/line";
+import { interactive } from "axylo/features/interactive";
+
+const features = interactive();
+
+export function OrdersChart(props: { options: LineOptions }) {
+  return (
+    <AxyloLine
+      class="plot"
+      options={props.options}
+      features={features}
+      renderTooltip={(hover) => <strong>{hover().header}: {hover().rows.map((row) => row.value).join(", ")}</strong>}
+    />
+  );
+}
+```
 
 ## A chart in your own element
 
@@ -36,4 +59,4 @@ Use `AxyloChart` with a `driver` for charts without a component of their own, or
 
 ## Server rendering
 
-The component creates its element in the browser, so render it on the client only. To send the drawn chart in the page, [render it with `@axylo/ssr`](ssr-web-components.md#server-rendering).
+The component renders its empty element on the server, with its attributes, and draws in it in the browser. To send the drawn chart in the page, [render it with `@axylo/ssr`](ssr-web-components.md#server-rendering).

@@ -19,9 +19,9 @@ describe("label ink on a default palette slot without contrast-color()", () => {
 
   it("for any wrapping of a default slot paint, the ink is the slot's", () => {
     fc.assert(
-      fc.property(fc.integer({ min: 0, max: 7 }), fc.boolean(), (slot, forced) => {
-        const paint = forced
-          ? `var(--axylo-forced-series, ${SERIES_PAINT[slot]})`
+      fc.property(fc.integer({ min: 0, max: 7 }), fc.boolean(), (slot, wrapped) => {
+        const paint = wrapped
+          ? `var(--brand-series, ${SERIES_PAINT[slot]})`
           : SERIES_PAINT[slot]!;
         expect(slotInkRatio(inkOn(paint)!, slot)).toBeGreaterThanOrEqual(4.5);
       }),

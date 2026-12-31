@@ -11,8 +11,11 @@ import type { LineHost, LineOptions, LinePoint, LineState, LineStreamDelta } fro
 
 /** Options for the root line's editorial formatting and frame. */
 export interface EditorialLineOptions extends LineOptions {
+  /** Heading above the plot. */
   readonly title?: string;
+  /** Line under the title. */
   readonly subtitle?: string;
+  /** Credit under the plot. */
   readonly source?: string;
   /** Epoch milliseconds, shown in this zone on the axis and in every reading. */
   readonly time?: boolean | { readonly timeZone?: string; readonly locale?: string };

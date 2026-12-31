@@ -199,6 +199,7 @@ describe("@axylo/ssr ids stay out of the client's id namespace", () => {
           "aria-label": "Trace",
           "aria-describedby": summaryId,
           "data-axylo-ssr": "1",
+          "data-axylo-v": "1",
           "data-axylo-driver": "line 1 en",
         },
         [
@@ -307,8 +308,21 @@ describe("@axylo/ssr idPrefix always yields ids that resolve", () => {
     );
   });
 
+  it("gives different prefixes different ids", () => {
+    const idOf = (idPrefix: string) =>
+      attrValues(renderToString(lineDriver, CASES[0]!.options as never, { idPrefix }).html, "id")[0];
+    expect(idOf("Q1 Europe")).toBe("Q1_x20_Europe-summary");
+    expect(idOf("Q1-Europe")).toBe("Q1-Europe-summary");
+    // Drawn from the characters of the encoding itself, where a careless escape would collide.
+    const tricky = fc.string({ unit: fc.constantFrom("_", "x", "2", "0", "5", "f", " ", "-", "(") });
+    fc.assert(
+      fc.property(tricky, tricky, (a, b) => (idOf(a) === idOf(b)) === (a === b)),
+      { numRuns: 300, examples: [["_x20_", " "], ["_x5f_x20_", "_x20_"], ["_ ", "_x5f_x20_"]] },
+    );
+  });
+
   it("leaves a prefix that is already a valid id untouched", () => {
-    for (const idPrefix of ["rev", "chart_1.a:b", "café-été", "收入"]) {
+    for (const idPrefix of ["rev", "chart_1.a:b", "team_x", "_x20", "café-été", "收入"]) {
       const { html } = renderToString(lineDriver, CASES[0]!.options as never, { idPrefix });
       const ids = attrValues(html, "id");
       expect(ids[0]).toBe(`${idPrefix}-summary`);

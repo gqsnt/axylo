@@ -5,6 +5,10 @@ import type { AlignedState } from "./aligned-core.js";
 import type { LineState } from "./line.js";
 import { foregrounds, setAttr, svgNode, updateSvg } from "../shell/runtime.js";
 import type { ColumnReading } from "../shell/runtime.js";
+import {
+  DEFS_LAYER, FRAME_LAYERS, GRID_LAYER,
+  SERIES_LAYER, X_AXIS_LAYER, Y_AXIS_LAYER,
+} from "../shell/layers.js";
 import { formatSig6 } from "../format/fast.js";
 import { interpolate } from "../stats/numeric.js";
 import { isRegularX, type RegularX } from "../features/regular-x.js";
@@ -275,8 +279,8 @@ export function niceDomain(min: number, max: number, count: number): [number, nu
 export function linearTicks(min: number, max: number, count: number): number[] {
   const step = tickStep(min, max, count);
   if (!Number.isFinite(step) || !step) return [];
-  // Include endpoints rounded just outside the lattice.
-  const first = Math.ceil(min / step - 1e-9),
+  // Include endpoints rounded just outside the lattice. Adding 0 turns -0, which would be labelled "-0", into 0.
+  const first = Math.ceil(min / step - 1e-9) + 0,
     last = max / step + 1e-9;
   const values: number[] = [];
   // Keep the decimal places of the step even when the offset is many orders larger.
@@ -921,7 +925,7 @@ export function renderLineFrame(
   const frame =
     (svg.isConnected && !svg.children.length && svg.ownerDocument.createDocumentFragment?.()) ||
     svg;
-  const clip = frameChild(frameChild(frame, "defs", 0), "clipPath", 0);
+  const clip = frameChild(frameChild(frame, "defs", DEFS_LAYER), "clipPath", 0);
   const id = clipId(clip);
   updateSvg(frameChild(clip, "rect", 0), {
     x: plot.left,
@@ -929,15 +933,15 @@ export function renderLineFrame(
     width: plot.width,
     height: plot.height,
   });
-  const grid = frameChild(frame, "g", 1, "axylo-grid");
-  const xg = frameChild(frame, "g", 2, "axylo-axis axylo-x");
-  const yg = frameChild(frame, "g", 3, "axylo-axis axylo-y");
-  const sg = frameChild(frame, "g", 4, "axylo-series");
+  const grid = frameChild(frame, "g", GRID_LAYER, "axylo-grid");
+  const xg = frameChild(frame, "g", X_AXIS_LAYER, "axylo-axis axylo-x");
+  const yg = frameChild(frame, "g", Y_AXIS_LAYER, "axylo-axis axylo-y");
+  const sg = frameChild(frame, "g", SERIES_LAYER, "axylo-series");
   setAttr(sg, "clip-path", `url(#${id})`);
   drawGrid(grid, plot, yRows(yg, spec), spec);
   renderXTicks(xg, spec);
   if (frame !== svg) svg.append(frame);
-  else if (!ownsTail) trimFrame(svg, 5, "axylo-overlay", "axylo-volume", foregrounds.get(svg));
+  else if (!ownsTail) trimFrame(svg, FRAME_LAYERS, "axylo-overlay", "axylo-volume", foregrounds.get(svg));
   return sg;
 }
 

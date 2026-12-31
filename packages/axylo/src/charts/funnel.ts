@@ -30,19 +30,27 @@ import { BG_INK, INK, inkOn, cursorPass, open, put } from "./polar-core.js";
 
 export interface FunnelStage {
   readonly name: string;
+  /** Zero or more. */
   readonly value: number;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
+/** Options of `funnel()` and `pyramid()`. */
 export interface FunnelOptions extends BasicOptions {
+  /** The stages, first to last. Takes precedence over `categories` and `values`. */
   readonly stages?: readonly FunnelStage[];
+  /** Stage names, with one entry in `values` each. */
   readonly categories?: readonly string[];
   readonly values?: ArrayLike<number>;
+  /** Defaults to `funnel`. A `pyramid` gives each stage a height proportional to its value. */
   readonly mode?: "funnel" | "pyramid";
+  /** Defaults to `none`, which keeps the given order. */
   readonly sort?: "none" | "descending" | "ascending";
   /** Funnel only: bottom edge of the last stage as a fraction of the plot width; defaults to a taper. */
   readonly neckWidth?: number;
   /** Stage label placement. Defaults to "side". */
   readonly labelMode?: "side" | "inside" | "none";
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
 }
 export interface FunnelPoint {
@@ -353,6 +361,7 @@ export function funnelLookup(s: FunnelState): LookupIndex {
   };
 }
 
+/** The funnel chart type, for `mount()`, the framework packages and server rendering. */
 export const funnelDriver: TableDriver<FunnelOptions, FunnelState, FunnelPoint> = {
   cssTheme: true,
   adoptSvg: adoptRootCursor,
@@ -386,6 +395,7 @@ export const funnelDriver: TableDriver<FunnelOptions, FunnelState, FunnelPoint> 
 export type FunnelHost = ShellHost<FunnelOptions, FunnelPoint>;
 type FunnelFeature = AnyFeature<FunnelHost>;
 
+/** Mounts a funnel chart into `element`, with only the features you pass. */
 export function funnel<const Features extends readonly FunnelFeature[]>(
   element: HTMLElement,
   options: FunnelOptions,
@@ -393,6 +403,7 @@ export function funnel<const Features extends readonly FunnelFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<FunnelOptions, FunnelPoint, CapabilitiesOf<Features>>;
+/** Mounts a funnel chart into `element`, with only the features you pass. */
 export function funnel<const Features extends readonly FunnelFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: FunnelOptions,
@@ -409,6 +420,7 @@ export function funnel(
   return mount(element, funnelDriver, { ...extra, options });
 }
 
+/** Mounts a pyramid chart into `element`, with only the features you pass. */
 export function pyramid<const Features extends readonly FunnelFeature[]>(
   element: HTMLElement,
   options: FunnelOptions,
@@ -416,6 +428,7 @@ export function pyramid<const Features extends readonly FunnelFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<FunnelOptions, FunnelPoint, CapabilitiesOf<Features>>;
+/** Mounts a pyramid chart into `element`, with only the features you pass. */
 export function pyramid<const Features extends readonly FunnelFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: FunnelOptions,

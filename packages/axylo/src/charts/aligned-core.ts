@@ -20,9 +20,13 @@ import {
 } from "./basic-cartesian.js";
 import { domainOf, project, resolveNumericX, xAt, xOrder, xValueText, type Domain, type Plot } from "./cartesian-core.js";
 
+/** One series over the shared x positions or categories. */
 export interface AlignedSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** One value per x position or category. A value that is not finite is a gap. */
   readonly values: ArrayLike<number>;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
 export interface AlignedPoint {

@@ -17,6 +17,10 @@ vi.mock("preact", () => ({
 
 vi.mock("preact/hooks", () => ({
   useRef: (initial: unknown) => lifecycle.useRef(initial),
+  useState: (initial: unknown) => {
+    const state = lifecycle.useRef(initial);
+    return [state.current, (value: unknown) => { state.current = value; }];
+  },
   useEffect: (setup: Effect, deps?: readonly unknown[]) => lifecycle.useEffect(setup, deps),
 }));
 
@@ -139,6 +143,7 @@ function serverFrame() {
     "aria-label": config.options.label,
     "aria-describedby": "test-summary",
     "data-axylo-ssr": "1",
+    "data-axylo-v": "1",
     "data-axylo-driver": "line 1 en",
   }, [
     node("p", { id: "test-summary" }, [], result.summary),

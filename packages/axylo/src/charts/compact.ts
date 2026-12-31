@@ -8,18 +8,29 @@
  * `values.length > 2 * width * dpr`. Nothing runs at import time.
  */
 
+// Its declarations name DOM types, which the contracts declare for projects without the DOM library.
+export type {} from "../shell/contracts.js";
 import { SeriesPaint, validDomain } from "./basic-core.js";
 import { project } from "./cartesian-core.js";
 import { SVG_NS } from "../shell/dom.js";
 
+/** Options of `compact()`, a sparkline with no axes, features or tab stop. */
 export interface CompactOptions {
+  /** Evenly spaced samples. A value that is not finite is a gap. */
   readonly values: ArrayLike<number>;
+  /** Defaults to `line`. */
   readonly kind?: "line" | "area" | "bar";
+  /** Any CSS paint. Defaults to the first series colour. */
   readonly color?: string;
+  /** CSS pixels. Defaults to the element's width, or 120 when it has none. */
   readonly width?: number;
+  /** CSS pixels. Defaults to the element's height, or 32 when it has none. */
   readonly height?: number;
+  /** The value range, as `[min, max]`. Defaults to the data range. */
   readonly yDomain?: readonly [number, number];
+  /** The accessible name. Defaults to `Sparkline`. */
   readonly label?: string;
+  /** Line width in CSS pixels. Defaults to 1.5. */
   readonly strokeWidth?: number;
 }
 

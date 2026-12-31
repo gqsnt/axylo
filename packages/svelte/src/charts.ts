@@ -16,7 +16,7 @@ type ChartActionParams<Options, Point, Delta> = Omit<
   "driver"
 >;
 
-/** Bind a chart driver to an action for Svelte's `use:` directive. */
+/** Makes an action for one chart driver, including your own. */
 export function createSvelteChartAction<Options, State, Point, Delta = never>(
   driver: ChartDriver<Options, State, Point, Delta>,
 ) {

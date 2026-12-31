@@ -38,13 +38,10 @@ function following(light: SchemeColors, dark: SchemeColors): string {
 
 // Forced colors: every paint becomes a system color. `!important` so an author's custom property, whether
 // inherited or set on the chart, cannot leak a brand color into a mode where the user chose the colors.
-// `--axylo-forced-series` overrides the hierarchy drivers' series paints (hierarchy/draw.ts paints each as
-// `var(--axylo-forced-series, var(--axylo-series-N, …))`), so they return when forced colors ends.
 const forced = [
   '    --axylo-background: Canvas !important;',
   '    --axylo-default-background: Canvas !important;',
   ...LIGHT.series.map((_, i) => `    --axylo-series-${i + 1}: CanvasText !important;`),
-  '    --axylo-forced-series: CanvasText !important;',
   '    --axylo-text: CanvasText !important;',
   '    --axylo-axis: CanvasText !important;',
   '    --axylo-reference: CanvasText !important;',

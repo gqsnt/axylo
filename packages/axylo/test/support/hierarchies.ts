@@ -1,6 +1,15 @@
 /** Shared generators of the hierarchy tests. */
 import fc from 'fast-check';
-import type { HierarchyNode } from '../../src/hierarchy/tree';
+import { ratio, type HierarchyModel, type HierarchyNode } from '../../src/hierarchy/tree';
+
+/** Share of the parent (0–1), or null for the root and for a node whose parent has nothing to share. */
+export function shareOfParent(m: HierarchyModel, i: number): number | null {
+  const p = m.parent[i]!;
+  return p < 0 ? null : ratio(m, i, p);
+}
+
+/** Share of the whole tree (0–1), or null when the tree has nothing to share. */
+export const shareOfRoot = (m: HierarchyModel, i: number): number | null => ratio(m, i, 0);
 
 /** Random nested trees of integer leaves (some zero), up to `depth` levels. */
 export function arbTree(depth: number): fc.Arbitrary<HierarchyNode> {

@@ -35,14 +35,21 @@ import {
   resolveNumericX,
 } from "./cartesian-core.js";
 
+/** One axis of a cartesian chart. */
 export interface AxisOptions {
+  /** Axis title. */
   readonly label?: string;
+  /** Returns the tick values for a domain and a suggested count. Defaults to round linear steps. */
   readonly ticks?: (min: number, max: number, count: number) => readonly number[];
+  /** Formats a value on this axis, in tick labels and readings. */
   readonly format?: (value: number) => string;
 }
 
+/** Options shared by the charts with an x and a y axis. */
 export interface CartesianOptions extends BasicOptions {
+  /** The visible x range, as `[min, max]`. Defaults to the data range. */
   readonly xDomain?: Domain;
+  /** The visible y range, as `[min, max]`. Defaults to a range that fits the data. */
   readonly yDomain?: Domain;
   readonly xAxis?: AxisOptions;
   readonly yAxis?: AxisOptions;

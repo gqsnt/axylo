@@ -1,6 +1,31 @@
 // The public contracts of axylo/shell: drivers, features, options and diagnostics. Types only: this file emits
 // no runtime code, so a bare import of it costs 0 bytes.
 
+// The DOM types these declarations name, so that a server project without TypeScript's DOM library
+// (`"lib": ["ES2022"]`) compiles them. With the DOM library present, the empty interfaces merge into it and change
+// nothing. tests/packed/node-types.test.ts fails when a public declaration names a DOM type missing here.
+declare global {
+  interface Blob {}
+  interface Document {}
+  interface Element {}
+  interface EventTarget {}
+  interface HTMLButtonElement {}
+  interface HTMLDivElement {}
+  interface HTMLElement {}
+  interface HTMLElementEventMap {}
+  interface HTMLElementTagNameMap {}
+  interface HTMLParagraphElement {}
+  interface PointerEvent {}
+  interface SVGElement {}
+  interface SVGElementTagNameMap {}
+  interface SVGGElement {}
+  interface SVGLineElement {}
+  interface SVGSVGElement {}
+  interface SVGTextElement {}
+  interface ShadowRoot {}
+  interface Window {}
+}
+
 /**
  * Every diagnostic code, for all charts and features. A closed literal union, so an
  * unregistered code is a compile error rather than a silent new diagnostic.
@@ -22,12 +47,16 @@ export type DiagnosticSeverity = 'error' | 'warning' | 'hint';
 export interface Diagnostic {
   readonly code: DiagnosticCode;
   readonly severity: DiagnosticSeverity;
+  /** The option it is about, such as `series[0].values`. */
   readonly field?: string;
+  /** First row concerned. */
   readonly index?: number;
+  /** Number of rows concerned. */
   readonly count?: number;
   readonly message?: string;
 }
 
+/** Receives what charts and features report. */
 export interface DiagnosticSink {
   report(diagnostic: Diagnostic): void;
 }
@@ -112,6 +141,45 @@ export interface KeyboardReading<Point> {
   readonly point: Point;
   readonly text: string;
 }
+
+/** One series' value in a hovered column. */
+export interface ColumnRow {
+  /** Reading index of this row's datum. */
+  readonly index: number;
+  readonly seriesIndex: number;
+  /** The CSS paint of the series. */
+  readonly color: string;
+  readonly name: string;
+  /** The value as the chart formats it. */
+  readonly value: string;
+}
+
+/** The detail of a `hover` event: the reading under the pointer and everything a custom tooltip needs. */
+export interface HoverReading<Point = unknown> extends KeyboardReading<Point> {
+  /** Position of the datum in its series' input arrays, before any sorting. Hierarchies and networks give `index`. */
+  readonly sourceIndex: number;
+  /** Position of the series in the input; -1 where the chart has no series. */
+  readonly seriesIndex: number;
+  /** The shared x value or category, formatted. Empty when the chart does not compare series at one x. */
+  readonly header: string;
+  /** Every visible series at the hovered x, in input order; otherwise one row whose value is `text`. */
+  readonly rows: readonly ColumnRow[];
+  /** Where a tooltip belongs, in CSS pixels from the top left of the plot's `<svg>`: the datum, else the pointer. */
+  readonly anchor: { readonly x: number; readonly y: number };
+  /** The pointer, in the same pixels. A hover received from a synced chart gives the datum instead. */
+  readonly px: number;
+  readonly py: number;
+  /** The datum, in the same pixels, when the chart knows it. */
+  readonly fx?: number;
+  readonly fy?: number;
+  /** The tooltip's text: the `text` option's result, else the reading. */
+  readonly label: string;
+  /** The same reading without the pointer fields. */
+  readonly reading: KeyboardReading<Point>;
+}
+
+/** Draws a tooltip's contents into the positioned `element`; `hover` is null when the tooltip closes. */
+export type TooltipRenderer<Point = unknown> = (element: HTMLElement, hover: HoverReading<Point> | null) => void;
 
 /** One page of the on-demand HTML table. */
 export interface TablePage {
@@ -235,20 +303,48 @@ export interface ChartDriver<Options, State, Point, Delta = never> {
   readonly resolveKey?: (state: State, key: SyncKey, seriesIndex?: number) => number;
 }
 
-export type ShellEvent = 'focus' | 'select' | 'diagnostic' | 'resize' | 'render' | 'view' | 'hover';
+/** What each chart event carries, by event name. */
+export interface ChartEvents<Point = unknown> {
+  /** Keyboard focus reached a datum; null when there is none to read. */
+  readonly focus: KeyboardReading<Point> | null;
+  /** Enter, Space, a click or a tap chose a datum. Drags never select. Null only from a keyboard choice without a datum. */
+  readonly select: KeyboardReading<Point> | null;
+  /** The pointer reached a datum (with `tooltip()` or `interactive()` installed); null when it left. */
+  readonly hover: HoverReading<Point> | null;
+  /** The visible x domain after a zoom, pan or brush; null after a reset. */
+  readonly view: readonly [number, number] | null;
+  readonly diagnostic: Diagnostic;
+  /** The first frame was painted. Emitted once; `chart.ready` also serves listeners added later. */
+  readonly ready: null;
+  readonly resize: null;
+  readonly render: null;
+}
+
+export type ShellEvent = keyof ChartEvents;
+
+/** A listener for one chart event. */
+export type ChartListener<Event extends ShellEvent, Point = unknown> = (detail: ChartEvents<Point>[Event]) => void;
 
 export interface ShellChartBase<Options, Point> {
+  /** Resolves after the first paint; rejects when the first frame fails or the chart is destroyed before it. */
   readonly ready: Promise<void>;
   /** Takes the full driver options; a rejected prepare keeps the previous chart (strict rollback). */
   readonly update: (options: Options) => void;
+  /** Fixes the size in CSS pixels. A dimension left out follows the container again. */
   resize(width?: number, height?: number): void;
+  /** Removes the chart, its listeners and its features. Calling it again does nothing. */
   destroy(): void;
+  /** Gives the chart keyboard focus and, with `index`, reads that datum. */
   focus(index?: number): void;
+  /** Shows the data as an accessible table over the plot, at the zero-based `page`. */
   openTable(page?: number): void;
   closeTable(): void;
+  /** The datum keyboard focus is on, or null. */
   readonly readout: () => KeyboardReading<Point> | null;
+  /** The latest diagnostics, oldest first, including those of options replaced since. */
   diagnostics(): readonly Diagnostic[];
-  on(event: ShellEvent, listener: (detail: unknown) => void): () => void;
+  /** Listens to one event and returns the function that stops listening. */
+  on<Event extends ShellEvent>(event: Event, listener: ChartListener<Event, Point>): () => void;
 }
 
 export type ShellChart<Options, Point, Caps = {}> = ShellChartBase<Options, Point> & Caps;
@@ -281,6 +377,8 @@ export interface ShellHost<Options = unknown, Point = unknown, Delta = never> {
   readonly viewFast?: (domain: readonly [number, number]) => boolean;
   /** Emits a shell-level interactive event (`view` or `hover`) to listeners on `chart.on(...)`. */
   readonly emit?: (event: 'view' | 'hover', detail: unknown) => void;
+  /** Draws the tooltip's contents instead of `tooltip()`. A feature may set it; framework packages do. */
+  renderTooltip?(element: HTMLElement, hover: HoverReading<Point> | null): void;
 }
 
 /**
@@ -288,9 +386,13 @@ export interface ShellHost<Options = unknown, Point = unknown, Delta = never> {
  * only a list that is certainly present promises `CapabilitiesOf<Features>`.
  */
 export interface MountOptions<Options, Features extends readonly unknown[] | undefined = undefined> {
+  /** The chart's own options. */
   readonly options: Options;
+  /** The opt-in features, such as `tooltip()` and `zoom()`. Defaults to none. */
   readonly features?: Features;
+  /** Receives every diagnostic. Defaults to none; `chart.diagnostics()` also lists the latest. */
   readonly sink?: DiagnosticSink;
+  /** Where the theme is read from. Defaults to the document root. */
   readonly theme?: ThemeRoot;
   /** Fixed CSS pixel dimensions; skips ResizeObserver registration when supplied. */
   readonly size?: { readonly width: number; readonly height: number };

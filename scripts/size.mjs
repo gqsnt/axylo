@@ -23,7 +23,7 @@ const gzip = bytes => gzipSync(bytes, { level: 9 }).length;
 const CHARTS = ['line', 'line-base', 'area', 'bar', 'histogram', 'scatter', 'donut', 'pie', 'treemap', 'sunburst', 'cartesian', 'candlestick', 'heatmap', 'bubble', 'waterfall', 'lollipop', 'dumbbell', 'slope', 'calendar', 'radar', 'polar-bar', 'gauge', 'bullet', 'funnel', 'sankey', 'chord', 'tree', 'graph', 'parallel', 'boxplot', 'violin', 'ridgeline', 'horizon', 'compact'];
 const FEATURES = ['tooltip', 'crosshair', 'animate', 'interactive', 'zoom', 'brush', 'chrome', 'stream'];
 const CORE = ['axylo', 'axylo/*'];
-const FRAMEWORKS = ['react', 'vue', 'svelte', 'solid-js', 'preact', 'preact/hooks'];
+const FRAMEWORKS = ['react', 'react-dom', 'vue', 'svelte', 'solid-js', 'preact', 'preact/hooks'];
 
 const everything = (specifier, external) => ({ key: specifier, contents: `export * from '${specifier}';`, external });
 const bare = (specifier, external) => ({ key: `bare:${specifier}`, contents: `import '${specifier}';`, external });

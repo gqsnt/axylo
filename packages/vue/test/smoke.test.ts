@@ -1,6 +1,8 @@
 import { expect, test, vi } from "vitest";
 
 vi.mock("vue", () => ({
+  getCurrentInstance: () => null,
+  onActivated: () => {},
   defineComponent: (options: object) => options,
 }));
 

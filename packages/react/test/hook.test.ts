@@ -93,7 +93,7 @@ test("mounts after the host ref is assigned, updates in place, and cleans up on 
   const figure = host.firstElementChild;
   expect(figure?.getAttribute("aria-label")).toBe("Initial");
 
-  expect(render({ ...config, options: { ...config.options, label: "Updated" } })).toBe(helper);
+  expect(render({ ...config, options: { ...config.options!, label: "Updated" } })).toBe(helper);
   doc.flush();
   expect(helper.getChart()).toBe(chart);
   expect(host.firstElementChild).toBe(figure);

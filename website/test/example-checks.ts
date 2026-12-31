@@ -251,6 +251,14 @@ export const checks: Record<string, Check> = {
     const reading = await reads(t, 0, [...FIRST, "Enter"], "Direct");
     expect(reading).toMatch(/: 3\.12K$/);
     expect(await t.text("#picked")).toBe(reading);
+    // A real click selects the point under it: the last one of the second series.
+    const [x, y] = await t.page.locator("svg.axylo-svg .axylo-line").nth(1).evaluate((line) => {
+      const { right, bottom } = line.getBoundingClientRect();
+      return [right - 2, bottom - 2] as const;
+    });
+    await t.page.mouse.click(x, y);
+    await t.until(`document.querySelector("#picked").textContent.startsWith("Referral")`);
+    expect(await t.text("#picked")).toMatch(/: 390$/);
     expect(await t.stroke(0, 0)).toBe("rgb(31, 111, 178)");
     expect(await t.stroke(0, 1)).toBe("rgb(180, 83, 15)");
   }),

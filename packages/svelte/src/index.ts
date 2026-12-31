@@ -13,7 +13,15 @@ export {
   createSvelteChartAction,
 } from "./charts.js";
 export { createAxyloState, type AxyloControllerConfig, type AxyloState } from "./controller.js";
-export type { AxyloFrameworkProps as AxyloSvelteProps } from "@axylo/framework-core";
+export type { AxyloSvelteConfig } from "./tooltip.js";
+export type {
+  AxyloChartHandle,
+  AxyloFeatures,
+  AxyloFrameworkProps as AxyloSvelteProps,
+  ChartEvents,
+  HoverReading,
+  KeyboardReading,
+} from "@axylo/framework-core";
 
 export interface AxyloSvelteActionResult<Parameter = undefined> {
   update?: (parameter: Parameter) => void;

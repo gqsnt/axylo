@@ -1,6 +1,6 @@
 {
   "name": "@axylo/vue",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Vue 3 components and a composable for Axylo charts.",
   "keywords": [
     "axylo",
@@ -21,6 +21,9 @@
     "directory": "packages/vue"
   },
   "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "sideEffects": false,
   "files": [
     "dist"
@@ -34,10 +37,10 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@axylo/framework-core": "^1.0.0"
+    "@axylo/framework-core": "^1.1.0"
   },
   "peerDependencies": {
-    "axylo": "^1.0.0",
+    "axylo": "^1.1.0",
     "vue": "^3.3.0"
   },
   "devDependencies": {

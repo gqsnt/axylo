@@ -41,23 +41,38 @@ import {
   put,
 } from "./polar-core.js";
 
+/** A coloured part of the scale. */
 export interface GaugeZone {
+  /** Start of the zone, inside the range of the gauge. */
   readonly from: number;
+  /** End of the zone, above `from`. */
   readonly to: number;
+  /** Defaults to `Zone 1`, `Zone 2`, … */
   readonly label?: string;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
+/** Options of `gauge()`. */
 export interface GaugeOptions extends BasicOptions {
+  /** Drawn at the nearest end when it is outside the range. */
   readonly value: number;
+  /** Defaults to 0. */
   readonly min?: number;
+  /** Defaults to 100. */
   readonly max?: number;
+  /** Drawn as a mark on the scale. */
   readonly target?: number;
+  /** A zone outside the range is left out with a warning, or refused when `strict` is true. */
   readonly zones?: readonly GaugeZone[];
-  /** Radians clockwise from 12 o'clock. */
+  /** Radians clockwise from 12 o'clock. Defaults to -0.75π. */
   readonly startAngle?: number;
+  /** Above `startAngle`, by at most a full turn. Defaults to 0.75π. */
   readonly endAngle?: number;
+  /** Written after the value. */
   readonly unit?: string;
+  /** Formats the value, target and range. Defaults to the number in `locale`. */
   readonly format?: (v: number) => string;
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
 }
 export interface GaugePoint {
@@ -138,6 +153,7 @@ export function prepareGauge(options: GaugeOptions, sink: DiagnosticSink): Gauge
       });
     return ok;
   });
+  if (options.strict && zones.length < (options.zones?.length ?? 0)) return null;
   return {
     options,
     min,
@@ -410,6 +426,7 @@ export function gaugeLookup(s: GaugeState): LookupIndex {
 const keys = (s: GaugeState): string[] =>
   s.points.map((p, i) => (i ? p.label : s.options.label || "Value"));
 
+/** The gauge chart type, for `mount()`, the framework packages and server rendering. */
 export const gaugeDriver: TableDriver<GaugeOptions, GaugeState, GaugePoint> = {
   cssTheme: true,
   adoptSvg: adoptRootCursor,
@@ -445,6 +462,7 @@ export const gaugeDriver: TableDriver<GaugeOptions, GaugeState, GaugePoint> = {
 export type GaugeHost = ShellHost<GaugeOptions, GaugePoint>;
 type GaugeFeature = AnyFeature<GaugeHost>;
 
+/** Mounts a gauge chart into `element`, with only the features you pass. */
 export function gauge<const Features extends readonly GaugeFeature[]>(
   element: HTMLElement,
   options: GaugeOptions,
@@ -452,6 +470,7 @@ export function gauge<const Features extends readonly GaugeFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<GaugeOptions, GaugePoint, CapabilitiesOf<Features>>;
+/** Mounts a gauge chart into `element`, with only the features you pass. */
 export function gauge<const Features extends readonly GaugeFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: GaugeOptions,

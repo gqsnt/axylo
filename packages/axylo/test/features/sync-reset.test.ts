@@ -110,6 +110,29 @@ describe("axylo/sync: a follower without zoom() follows the leader's reset", () 
     follower.destroy();
   });
 
+  it("moves a follower whose new data still waits for its frame", async () => {
+    const doc = new DocumentFixture();
+    const leader = line(hostIn(doc).element, { data }, { size, features: [zoom()] });
+    const follower = line(hostIn(doc).element, { data }, { size });
+    doc.flush();
+    await Promise.all([leader.ready, follower.ready]);
+    const group = syncCharts([leader, follower]);
+    const renders = vi.fn();
+    follower.on("render", renders);
+
+    follower.update({ data, label: "New" });
+    leader.zoom.setDomain([20, 40]);
+    // Its render event comes with the frame that draws the new data, not before it.
+    expect(renders).not.toHaveBeenCalled();
+    doc.flush();
+    expect(xDomainOf(follower)).toEqual([20, 40]);
+    expect(renders).toHaveBeenCalled();
+
+    group.destroy();
+    leader.destroy();
+    follower.destroy();
+  });
+
   it("leaves alone a follower whose view the group never moved", async () => {
     const doc = new DocumentFixture();
     const leader = line(hostIn(doc).element, { data }, { size, features: [zoom()] });

@@ -33,6 +33,8 @@ const features = [...interactive(), legend()];
 
 The chart updates when `options` is a new object. Create `features` once, because a new array mounts the chart again. To draw into an element of your own, use `useAxyloChart(element, config)`.
 
+While data loads, pass `null` as `options`. Options the chart refuses leave the last good chart in place and go to the `error` and `diagnostic` events. The `#tooltip="{ hover }"` slot draws the tooltip's contents.
+
 [Guide](https://gqsnt.github.io/axylo/docs/vue.html) · [Example app](https://github.com/gqsnt/axylo/tree/main/examples/vue) · [Every chart](https://gqsnt.github.io/axylo/gallery/)
 
 ## License

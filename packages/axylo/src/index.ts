@@ -41,7 +41,7 @@ import { line as defaultLine } from './defaults/line.js';
 import type { ChartDriver } from "./shell/contracts.js";
 import type { EditorialLine } from './charts/line-bridge.js';
 export type { EditorialLineOptions } from './charts/line-bridge.js';
-export { mount } from './shell/index.js';
+export { defineFeatures, mount } from './shell/index.js';
 export type * from './shell/contracts.js';
 export { lineDriver } from './charts/line.js';
 export type { LineOptions, LinePoint, LineSeries, LineStreamDelta, LineHost } from './charts/line.js';
@@ -58,7 +58,7 @@ export type { DonutOptions, DonutSlice, DonutHost, PolarOptions, PolarSliceInput
 export { pieDriver } from './charts/pie.js';
 export type { PieOptions, PieSlice, PieHost } from './charts/pie.js';
 export { treemapDriver } from './charts/treemap.js';
-export type { TreemapOptions, TreemapPoint, TreemapHost } from './charts/treemap.js';
+export type { TreemapOptions, TreemapPoint, TreemapHost, HierarchyData, HierarchyNode, HierarchyRow } from './charts/treemap.js';
 export { sunburstDriver } from './charts/sunburst.js';
 export type { SunburstOptions, SunburstPoint, SunburstHost } from './charts/sunburst.js';
 export { cartesianDriver } from './charts/cartesian.js';
@@ -98,6 +98,10 @@ export { fromRows } from './features/rows.js';
 export type { RowColumns, RowFields } from './features/rows.js';
 export { installStyles, styles } from './features/styles.js';
 
+/**
+ * Mounts a line chart with a tooltip and a crosshair, and draws `title`, `subtitle`, `source`, dates and units.
+ * Your own `features` replace that set.
+ */
 export const line: EditorialLine = defaultLine;
 export * from './charts/boxplot.js';
 export * from './charts/violin.js';
@@ -163,78 +167,100 @@ const areaGrid = {
 const areaDefaults = () => [...multiLegendDefaults(), areaGrid];
 const barDefaults = () => [...multiLegendDefaults(), grid];
 
+/** Mounts an area chart with a tooltip, a crosshair and, from two series, a legend. Your own `features` replace that set. */
 export const area = ((element, options, extras) =>
   leanArea(element, options, withDefaults(extras, areaDefaults))) satisfies ChartCall<
   typeof leanArea
 > as typeof leanArea;
+/** Mounts a stream graph with a tooltip, a crosshair and, from two series, a legend. Your own `features` replace that set. */
 export const themeRiver = ((element, options, extras) =>
   leanThemeRiver(element, options, withDefaults(extras, multiLegendDefaults))) satisfies ChartCall<
   typeof leanThemeRiver
 > as typeof leanThemeRiver;
+/** Mounts a bar chart with a tooltip, a crosshair and, from two series, a legend. Your own `features` replace that set. */
 export const bar = ((element, options, extras) =>
   mountDefault(element, barDriver, options, extras, barDefaults)) satisfies ChartCall<
   typeof leanBar
 > as typeof leanBar;
+/** Mounts a histogram with a tooltip and a crosshair. Your own `features` replace that set. */
 export const histogram = ((element, options, extras) =>
   mountDefault(element, histogramDriver, options, extras)) satisfies ChartCall<
   typeof leanHistogram
 > as typeof leanHistogram;
+/** Mounts a donut chart with a tooltip and a legend. Your own `features` replace that set. */
 export const donut = ((element, options, extras) =>
   mountDefault(element, donutDriver, options, extras, legendDefaults)) satisfies ChartCall<
   typeof leanDonut
 > as typeof leanDonut;
+/** Mounts a pie chart with a tooltip and a legend. Your own `features` replace that set. */
 export const pie = ((element, options, extras) =>
   mountDefault(element, pieDriver, options, extras, legendDefaults)) satisfies ChartCall<
   typeof leanPie
 > as typeof leanPie;
+/** Mounts a treemap with a tooltip. Your own `features` replace that set. */
 export const treemap = ((element, options, extras) =>
   leanTreemap(element, options, withDefaults(extras))) satisfies ChartCall<
   typeof leanTreemap
 > as typeof leanTreemap;
+/** Mounts a sunburst chart with a tooltip. Your own `features` replace that set. */
 export const sunburst = ((element, options, extras) =>
   leanSunburst(element, options, withDefaults(extras))) satisfies ChartCall<
   typeof leanSunburst
 > as typeof leanSunburst;
+/**
+ * Mounts a combined line, bar, area, scatter, band and distribution chart with a tooltip, a crosshair and, from two
+ * series, a legend. Your own `features` replace that set.
+ */
 export const cartesian = ((element, options, extras) =>
   leanCartesian(element, options, withDefaults(extras, multiLegendDefaults))) satisfies ChartCall<
   typeof leanCartesian
 > as typeof leanCartesian;
+/** Mounts a candlestick chart with a tooltip and a crosshair. Your own `features` replace that set. */
 export const candlestick = ((element, options, extras) =>
   mountDefault(element, candlestickDriver, options, extras)) satisfies ChartCall<
   typeof leanCandlestick
 > as typeof leanCandlestick;
+/** Mounts a heatmap with a tooltip and a crosshair. Your own `features` replace that set. */
 export const heatmap = ((element, options, extras) =>
   mountDefault(element, heatmapDriver, options, extras)) satisfies ChartCall<
   typeof leanHeatmap
 > as typeof leanHeatmap;
+/** Mounts a waterfall chart with a tooltip and a crosshair. Your own `features` replace that set. */
 export const waterfall = ((element, options, extras) =>
   mountDefault(element, waterfallDriver, options, extras)) satisfies ChartCall<
   typeof leanWaterfall
 > as typeof leanWaterfall;
+/** Mounts a lollipop chart with a tooltip, a crosshair and, from two series, a legend. Your own `features` replace that set. */
 export const lollipop = ((element, options, extras) =>
   mountDefault(element, lollipopDriver, options, extras, multiLegendDefaults)) satisfies ChartCall<
   typeof leanLollipop
 > as typeof leanLollipop;
+/** Mounts a dumbbell chart with a tooltip and a crosshair. Your own `features` replace that set. */
 export const dumbbell = ((element, options, extras) =>
   mountDefault(element, dumbbellDriver, options, extras)) satisfies ChartCall<
   typeof leanDumbbell
 > as typeof leanDumbbell;
+/** Mounts a slope chart with a tooltip, a crosshair and, from two series, a legend. Your own `features` replace that set. */
 export const slope = ((element, options, extras) =>
   leanSlope(element, options, withDefaults(extras, multiLegendDefaults))) satisfies ChartCall<
   typeof leanSlope
 > as typeof leanSlope;
+/** Mounts a calendar heatmap with a tooltip and a crosshair. Your own `features` replace that set. */
 export const calendar = ((element, options, extras) =>
   mountDefault(element, calendarDriver, options, extras)) satisfies ChartCall<
   typeof leanCalendar
 > as typeof leanCalendar;
+/** Mounts a radar chart with a tooltip and a legend. Your own `features` replace that set. */
 export const radar = ((element, options, extras) =>
   mountDefault(element, radarDriver, options, extras, legendDefaults)) satisfies ChartCall<
   typeof leanRadar
 > as typeof leanRadar;
+/** Mounts a polar bar chart with a tooltip. Your own `features` replace that set. */
 export const polarBar = ((element, options, extras) =>
   mountDefault(element, polarBarDriver, options, extras)) satisfies ChartCall<
   typeof leanPolarBar
 > as typeof leanPolarBar;
+/** Mounts a rose chart with a tooltip. Your own `features` replace that set. */
 export const rose = ((element, options, extras) => {
   const chart = polarBar(element, { mode: "rose", ...options }, extras);
   preservePreset(chart, "rose", { mode: "rose" });
@@ -242,18 +268,22 @@ export const rose = ((element, options, extras) => {
 }) satisfies ChartCall<
   typeof leanRose
 > as typeof leanRose;
+/** Mounts a gauge chart with a tooltip. Your own `features` replace that set. */
 export const gauge = ((element, options, extras) =>
   mountDefault(element, gaugeDriver, options, extras)) satisfies ChartCall<
   typeof leanGauge
 > as typeof leanGauge;
+/** Mounts a bullet chart with a tooltip. Your own `features` replace that set. */
 export const bullet = ((element, options, extras) =>
   mountDefault(element, bulletDriver, options, extras)) satisfies ChartCall<
   typeof leanBullet
 > as typeof leanBullet;
+/** Mounts a funnel chart with a tooltip and a legend. Your own `features` replace that set. */
 export const funnel = ((element, options, extras) =>
   mountDefault(element, funnelDriver, options, extras, legendDefaults)) satisfies ChartCall<
   typeof leanFunnel
 > as typeof leanFunnel;
+/** Mounts a pyramid chart with a tooltip and a legend. Your own `features` replace that set. */
 export const pyramid = ((element, options, extras) => {
   const chart = funnel(element, { ...options, mode: "pyramid" }, extras);
   preservePreset(chart, "pyramid", { mode: "pyramid" });
@@ -261,18 +291,22 @@ export const pyramid = ((element, options, extras) => {
 }) satisfies ChartCall<
   typeof leanPyramid
 > as typeof leanPyramid;
+/** Mounts a Sankey chart with a tooltip. Your own `features` replace that set. */
 export const sankey = ((element, options, extras) =>
   mountDefault(element, sankeyDriver, options, extras)) satisfies ChartCall<
   typeof leanSankey
 > as typeof leanSankey;
+/** Mounts a chord chart with a tooltip. Your own `features` replace that set. */
 export const chord = ((element, options, extras) =>
   mountDefault(element, chordDriver, options, extras)) satisfies ChartCall<
   typeof leanChord
 > as typeof leanChord;
+/** Mounts a tree chart with a tooltip. Your own `features` replace that set. */
 export const tree = ((element, options, extras) =>
   leanTree(element, options, withDefaults(extras))) satisfies ChartCall<
   typeof leanTree
 > as typeof leanTree;
+/** Mounts a dendrogram with a tooltip. Your own `features` replace that set. */
 export const dendrogram = ((element, options, extras) => {
   const chart = tree(element, { ...options, layout: "dendrogram" }, extras);
   preservePreset(chart, "dendrogram", { layout: "dendrogram" });
@@ -280,6 +314,7 @@ export const dendrogram = ((element, options, extras) => {
 }) satisfies ChartCall<
   typeof leanDendrogram
 > as typeof leanDendrogram;
+/** Mounts an icicle chart with a tooltip. Your own `features` replace that set. */
 export const icicle = ((element, options, extras) => {
   const chart = tree(element, { ...options, layout: "icicle" }, extras);
   preservePreset(chart, "icicle", { layout: "icicle" });
@@ -287,18 +322,28 @@ export const icicle = ((element, options, extras) => {
 }) satisfies ChartCall<
   typeof leanIcicle
 > as typeof leanIcicle;
+/** Mounts a node-link graph with a tooltip. Your own `features` replace that set. */
 export const graph = ((element, options, extras) =>
   leanGraph(element, options, withDefaults(extras))) satisfies ChartCall<
   typeof leanGraph
 > as typeof leanGraph;
+/** Mounts a parallel coordinates chart with a tooltip. Your own `features` replace that set. */
 export const parallel = ((element, options, extras) =>
   leanParallel(element, options, withDefaults(extras))) satisfies ChartCall<
   typeof leanParallel
 > as typeof leanParallel;
+/**
+ * Mounts a scatter chart with a tooltip, a crosshair, highlighting and, from two series, a legend. Your own
+ * `features` replace that set.
+ */
 export const scatter = ((element, options, extras) =>
   mountDefault(element, scatterDriver, options, extras, cloudDefaults)) satisfies ChartCall<
   typeof leanScatter
 > as typeof leanScatter;
+/**
+ * Mounts a bubble chart with a tooltip, a crosshair, highlighting and, from two series, a legend. Your own `features`
+ * replace that set.
+ */
 export const bubble = ((element, options, extras) =>
   mountDefault(element, bubbleDriver, options, extras, cloudDefaults)) satisfies ChartCall<
   typeof leanBubble

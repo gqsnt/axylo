@@ -2,12 +2,13 @@
 // a 640×300 host, x = [0, 10, 20], so datum 0 sits at the plot's left edge and datum 2 at its right edge.
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { barDriver } from "../../src/charts/bar";
 import { line } from "../../src/charts/line";
+import { sunburst } from "../../src/charts/sunburst";
+import { treemap } from "../../src/charts/treemap";
 import { legend, title } from "../../src/features/chrome";
 import { interactive } from "../../src/features/interactive";
 import { tooltip } from "../../src/features/tooltip";
-import { paint } from "../../src/hierarchy/draw";
-import { formatReadout, NO_DATA, READOUT_MAX_ROWS, stackTotals } from "../../src/inspection/readout";
 import {
   allSeriesHidden,
   hasHiddenSeries,
@@ -416,14 +417,20 @@ describe("CSP-safe styling", () => {
     c.destroy();
   });
 
-  it("hierarchy paint writes a presentation attribute, not a style property", () => {
+  it.each([
+    ["treemap", treemap],
+    ["sunburst", sunburst],
+  ])("a %s writes presentation attributes, never a style property", async (_name, mount) => {
     const doc = new FakeDoc();
-    const node = doc.createElementNS("", "path");
-    paint(node as unknown as Element, "fill", "var(--axylo-series-1, #000)");
-    paint(node as unknown as Element, "fill-opacity", "0.5");
-    expect(node.getAttribute("fill")).toBe("var(--axylo-series-1, #000)");
-    expect(node.getAttribute("fill-opacity")).toBe("0.5");
-    expect(styled(node)).toEqual([]);
+    const e = doc.createElement("div");
+    const data = { label: "R", children: [{ label: "Alpha", value: 3 }, { label: "Beta", value: 1 }] };
+    const c = mount(asEl(e), { data }, { features: [] });
+    await c.ready;
+    const marks = svgOf(e).children.filter((n) => n.getAttribute("data-index") !== null);
+    expect(marks.length).toBeGreaterThan(1);
+    for (const mark of marks) expect(mark.getAttribute("fill")).toContain("var(--axylo-");
+    expect(styled(e)).toEqual([]);
+    c.destroy();
   });
 });
 
@@ -622,53 +629,74 @@ describe("grid paint and fatal note", () => {
 });
 
 describe("multi-series readout", () => {
-  it("shows eight rows then +N more, and reads gaps as no data", () => {
-    const rows = Array.from({ length: 11 }, (_, i) => ({
-      name: `S${i}`,
-      value: i === 1 ? NaN : i === 2 ? null : i,
-    }));
-    const r = formatReadout(rows, { header: "x = 4" });
-    expect(READOUT_MAX_ROWS).toBe(8);
-    expect(r.rows.length).toBe(8);
-    expect(r.more).toBe(3);
-    expect(r.rows[0]).toBe("S0: 0");
-    expect(r.rows[1]).toBe("S1: no data");
-    expect(r.rows[2]).toBe("S2: no data");
-    expect(r.text.split("\n")[0]).toBe("x = 4");
-    expect(r.text.split("\n").at(-1)).toBe("+3 more");
-    expect(formatReadout(rows.slice(0, 8)).text).not.toContain("more");
+  /** The tip over x = 10 of a line with one series S0, S1, … per value, each holding its value there. */
+  const readoutOf = async (values: readonly number[]) => {
+    const doc = new FakeDoc();
+    const e = doc.createElement("div");
+    const series = values.map((v, i) => ({ name: `S${i}`, values: [0, v, 0] }));
+    const c = line(asEl(e), { data: { x: [0, 10, 20], series } }, { features: [tooltip()] });
+    await c.ready;
+    // x = 10 sits at the plot centre, 48 + 580 / 2 = 338.
+    svgOf(e).dispatch("pointermove", { clientX: 338, clientY: 140 });
+    doc.flushRaf();
+    const tip = tipOf(e)!;
+    const [head, ...rest] = tip.children;
+    const rows = rest.filter((n) => n.className === "axylo-tip-row" && !n.hidden);
+    const more = rest.find((n) => n.className === "axylo-tip-more" && !n.hidden);
+    c.destroy();
+    return {
+      header: head!.textContent,
+      rows: rows.map((r) => [r.children[1]!.textContent!, r.children[2]!.textContent!] as const),
+      more: more?.textContent,
+    };
+  };
+
+  it("shows eight rows then +N more, and reads gaps as no data", async () => {
+    const r = await readoutOf(Array.from({ length: 11 }, (_, i) => (i === 1 ? NaN : i === 2 ? Infinity : i)));
+    expect(r.header).toBe("10");
+    expect(r.rows).toHaveLength(8);
+    expect(r.more).toBe("+3 more");
+    const text = new Map(r.rows);
+    expect(text.get("S0")).toBe("0");
+    expect(text.get("S1")).toBe("No data");
+    expect(text.get("S2")).toBe("No data");
+    const eight = await readoutOf([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(eight.rows).toHaveLength(8);
+    expect(eight.more).toBeUndefined();
   });
 
-  it("skips masked series and totals positive and negative stacks apart", () => {
-    const r = formatReadout(
-      [
-        { name: "A", value: 1 },
-        { name: "B", value: 2 },
-      ],
-      { visible: (i) => i !== 0, format: (v) => v.toFixed(1) },
-    );
-    expect(r.rows).toEqual(["B: 2.0"]);
-    expect(stackTotals([3, -2, NaN, null, 4, -1])).toEqual({ positive: 7, negative: -3 });
-    expect(stackTotals([3, -2, 4], (i) => i !== 0)).toEqual({ positive: 4, negative: -2 });
-  });
-
-  it("for any series list: min(n, 8) rows, max(0, n - 8) more, and every gap reads no data", () => {
-    fc.assert(
-      fc.property(
-        fc.array(fc.oneof(fc.double(), fc.constant(null), fc.constant(undefined)), {
-          maxLength: 40,
+  it("for any series list: min(n, 8) rows, max(0, n - 8) more, and only gaps read no data", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.oneof(fc.integer({ min: -1000, max: 1000 }), fc.constantFrom(NaN, Infinity, -Infinity)), {
+          minLength: 1,
+          maxLength: 20,
         }),
-        (values) => {
-          const r = formatReadout(values.map((value, i) => ({ name: `s${i}`, value })));
-          expect(r.rows.length).toBe(Math.min(values.length, 8));
-          expect(r.more).toBe(Math.max(0, values.length - 8));
-          r.rows.forEach((row, i) => {
-            const v = values[i];
-            expect(row.endsWith(`: ${NO_DATA}`)).toBe(v == null || !Number.isFinite(v));
-          });
+        async (rest) => {
+          // One reading is always there for the pointer to land on.
+          const values = [1, ...rest];
+          const r = await readoutOf(values);
+          expect(r.rows).toHaveLength(Math.min(values.length, 8));
+          expect(r.more).toBe(values.length > 8 ? `+${values.length - 8} more` : undefined);
+          for (const [name, value] of r.rows)
+            expect(value === "No data").toBe(!Number.isFinite(values[Number(name.slice(1))]));
         },
       ),
     );
+  });
+
+  it("totals positive and negative stacks apart, skipping gaps and masked series", () => {
+    const totals = (values: readonly number[], hidden: readonly number[] = []) => {
+      const r = barDriver.prepare(
+        { categories: ["A"], mode: "stacked", series: values.map((v) => ({ values: [v] })) },
+        { report() {} },
+      );
+      if (!r.ok) throw new Error("Valid stack was rejected");
+      barDriver.visibility!(r.state, new Set(hidden));
+      return barDriver.readPoint(r.state, 0)!.point;
+    };
+    expect(totals([3, -2, NaN, 4, -1])).toMatchObject({ positiveTotal: 7, negativeTotal: -3 });
+    expect(totals([3, -2, 4], [0])).toMatchObject({ positiveTotal: 4, negativeTotal: -2 });
   });
 });
 

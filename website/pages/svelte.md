@@ -31,9 +31,33 @@ Use the `axylo` action with a `driver` for charts without an action of their own
 
 ## Events and the chart itself
 
-Pass `onReady` to receive the chart, and `events` with callbacks for `focus`, `select`, `hover`, `view` and `diagnostic`.
+Pass `onReady` to receive the chart, `events` with callbacks for its [events](frameworks.md#events) `focus`, `select`, `hover`, `view` and `diagnostic`, and `onError` for [options it refused](frameworks.md#loading-and-refused-options).
 
 To hold the chart in your own code instead, `createAxyloState(config)` returns an object with `mount(node)`, `update(config)`, `destroy()` and the current `chart`.
+
+## Your own tooltip
+
+Pass a snippet as `tooltip` to replace what the tooltip shows. It needs `interactive()` or `tooltip()` in `features`.
+
+```svelte
+<script lang="ts">
+  import { axyloLine } from "@axylo/svelte";
+  import type { LineOptions } from "axylo/charts/line";
+  import { interactive } from "axylo/features/interactive";
+
+  const { options }: { options: LineOptions } = $props();
+  const features = interactive();
+</script>
+
+{#snippet tooltip(hover)}
+  <strong>{hover.header}</strong>
+  {#each hover.rows as row (row.name)}<div>{row.name}: {row.value}</div>{/each}
+{/snippet}
+
+<div class="plot" use:axyloLine={{ options, features, tooltip }}></div>
+```
+
+The snippet is mounted for each reading, so keep state outside it.
 
 ## Server rendering
 

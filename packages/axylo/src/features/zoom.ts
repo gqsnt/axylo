@@ -13,16 +13,21 @@ import { announceView, capturePointer, listen, watchPosition } from "./pointer-f
 
 const SHORTCUTS = "aria-keyshortcuts";
 
+/** `chart.zoom`, on a chart with `zoom()`. */
 export interface ZoomCapability {
+  /** Returns to the domain the chart was mounted with. */
   reset(): void;
+  /** Shows this x range. A range that is not increasing is ignored. */
   setDomain(domain: readonly [number, number]): void;
+  /** The visible range set by zoom, brush or the options, or null. */
   domain(): readonly [number, number] | null;
 }
 
+/** Options of `zoom()`. */
 export interface ZoomOptions {
   /** Zoom multiplier per wheel/key step (default 1.2). */
   readonly factor?: number;
-  /** Allow wheel, pinch and keyboard zoom to expand beyond the data. */
+  /** Allow wheel, pinch and keyboard zoom to expand beyond the data (default false). */
   readonly allowZoomOut?: boolean;
   /** When true, wheel zoom activates only with Ctrl/Meta held or while the chart SVG has focus (default false). */
   readonly requireModifier?: boolean;
@@ -106,6 +111,10 @@ function fallbackExtent(o: unknown): Domain | null {
   return extent(ends);
 }
 
+/**
+ * Zooms the x axis with the wheel, a pinch or `+` and `-`, and pans it with a drag or Shift and an arrow key. `0`
+ * resets. Adds `chart.zoom`.
+ */
 export function zoom(opts: ZoomOptions = {}): FeaturePlugin<ZoomHost, ZoomCapability, "zoom"> {
   return {
     id: "zoom",

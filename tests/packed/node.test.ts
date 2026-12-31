@@ -25,6 +25,7 @@ const EXPECTED_ROOT_EXPORTS = [
   'candlestick', 'candlestickDriver',
   'cartesian', 'cartesianDriver',
   'compact',
+  'defineFeatures',
   'donut', 'donutDriver',
   'fromRows',
   'heatmap', 'heatmapDriver',

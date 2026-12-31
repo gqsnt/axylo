@@ -54,6 +54,7 @@ function fixture<O, S, P>(
         "aria-label": options.label,
         "aria-describedby": "test-summary",
         "data-axylo-ssr": "1",
+        "data-axylo-v": "1",
         "data-axylo-driver": `${driver.kind} 1 en`,
       },
       [

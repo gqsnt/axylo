@@ -34,14 +34,20 @@ import {
 
 interface DumbbellData {
   readonly categories: readonly string[];
+  /** One value per category. */
   readonly start: ArrayLike<number>;
+  /** One value per category. */
   readonly end: ArrayLike<number>;
 }
 interface DumbbellSettings extends CartesianOptions {
+  /** Name of the first value. Defaults to `Start`. */
   readonly startLabel?: string;
+  /** Name of the second value. Defaults to `End`. */
   readonly endLabel?: string;
+  /** Defaults to `horizontal`. */
   readonly orientation?: "horizontal" | "vertical";
 }
+/** Options of `dumbbell()`. */
 export type DumbbellOptions = DumbbellSettings & (DumbbellData | { readonly data: DumbbellData });
 export interface DumbbellPoint {
   readonly index: number;
@@ -68,6 +74,7 @@ const pointOf = (s: DumbbellState, index: number): DumbbellPoint => {
   return { index, category: s.data.categories[index] ?? "", start, end, change: start === null || end === null ? null : end - start };
 };
 
+/** The dumbbell chart type, for `mount()`, the framework packages and server rendering. */
 export const dumbbellDriver: TableDriver<DumbbellOptions, DumbbellState, DumbbellPoint> = {
   cssTheme: true,
   adoptSvg: true,
@@ -215,6 +222,7 @@ export const dumbbellDriver: TableDriver<DumbbellOptions, DumbbellState, Dumbbel
 export type DumbbellHost = ShellHost<DumbbellOptions, DumbbellPoint>;
 type DumbbellFeature = AnyFeature<DumbbellHost>;
 
+/** Mounts a dumbbell chart into `element`, with only the features you pass. */
 export function dumbbell<const Features extends readonly DumbbellFeature[]>(
   element: HTMLElement,
   options: DumbbellOptions,
@@ -222,6 +230,7 @@ export function dumbbell<const Features extends readonly DumbbellFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<DumbbellOptions, DumbbellPoint, CapabilitiesOf<Features>>;
+/** Mounts a dumbbell chart into `element`, with only the features you pass. */
 export function dumbbell<const Features extends readonly DumbbellFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: DumbbellOptions,

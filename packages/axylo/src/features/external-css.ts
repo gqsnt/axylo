@@ -7,7 +7,8 @@
 import type { FeaturePlugin } from "../shell/contracts.js";
 import { createLegend, createTitle, type ChromeHost } from "./chrome-core.js";
 import { legendColor, resolveFigure } from "./legend.js";
-import { createInteractive, createTooltip } from "./readout.js";
+import { createInteractive, createTooltip, type InteractiveOptions } from "./readout.js";
+import type { TooltipOptions } from "./tooltip.js";
 import { syncCharts } from "./sync-core.js";
 
 export { annotations } from "./chrome-core.js";
@@ -32,9 +33,10 @@ export type { HoverDetail, PointerHost, TooltipOptions } from "./tooltip.js";
 
 // Wrappers forward only the public arguments, so `.map(tooltip)` cannot pass an index into the
 // internal stylesheet-adoption parameter.
-export const tooltip: typeof import("./tooltip.js").tooltip = (options) => createTooltip(options);
+export const tooltip: typeof import("./tooltip.js").tooltip = (options) =>
+  createTooltip(options as TooltipOptions);
 export const interactive: typeof import("./interactive.js").interactive = (options) =>
-  createInteractive(options);
+  createInteractive(options as InteractiveOptions);
 export const legend: typeof import("./chrome.js").legend = (options) =>
   createLegend(legendColor, options);
 export const title: typeof import("./chrome.js").title = (options) => createTitle(options);

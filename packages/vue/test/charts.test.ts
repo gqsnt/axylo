@@ -34,6 +34,8 @@ const { mountChart, update, onMounted, watch } = vi.hoisted(() => ({
 }));
 
 vi.mock("vue", () => ({
+  getCurrentInstance: () => null,
+  onActivated: () => {},
   defineComponent: (options: object) => options,
   h: (type: string, props: object) => ({ type, props }),
   onMounted,
@@ -44,6 +46,7 @@ vi.mock("vue", () => ({
 
 vi.mock("@axylo/framework-core", () => ({
   createAxyloController: mountChart,
+  tooltipSlot: vi.fn(),
 }));
 
 beforeEach(() => {

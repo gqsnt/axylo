@@ -3,6 +3,7 @@ import type { EditorialLine, EditorialLineOptions } from "../charts/line-bridge.
 import { color, nameOf } from "../charts/basic-core.js";
 import { autoDash } from "../charts/cartesian-core.js";
 import { mountOf } from "../shell/runtime.js";
+import { frameLayer, SERIES_LAYER } from "../shell/layers.js";
 import { elementRoot } from "../theme/root.js";
 import {
   dashSwatch,
@@ -71,7 +72,7 @@ function paletteSwatch(doc: Document, item: Item): SVGElement | null {
 }
 
 function lineMarks(svg: SVGSVGElement, items: Item[]): void {
-  for (const mark of svg.children[4]?.children ?? []) {
+  for (const mark of frameLayer(svg, SERIES_LAYER)?.children ?? []) {
     const index = mark.getAttribute("data-series");
     if (index !== null) paintVisible(mark, items[+index]);
   }

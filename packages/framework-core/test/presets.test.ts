@@ -26,7 +26,10 @@ test("binds a driver to a fresh config and preserves frozen props", () => {
   expect(config.onReady).toBe(onReady);
   expect(config.features).toBe(features);
   expect(props).toEqual({ options, size, hydrate, events, onReady, features });
+  type State = Parameters<typeof lineDriver.summary>[0];
   expectTypeOf(config).toEqualTypeOf<
-    AxyloControllerConfig<LineOptions, Parameters<typeof lineDriver.summary>[0], LinePoint, LineStreamDelta>
+    AxyloControllerConfig<LineOptions, State, LinePoint, LineStreamDelta, readonly []>
   >();
+  // Code that names the config without its features still takes it.
+  expectTypeOf(config).toExtend<AxyloControllerConfig<LineOptions, State, LinePoint, LineStreamDelta>>();
 });

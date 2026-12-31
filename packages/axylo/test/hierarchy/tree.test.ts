@@ -4,12 +4,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { arbTree } from '../support/hierarchies';
+import { arbTree, shareOfParent, shareOfRoot } from '../support/hierarchies';
 import { DiagnosticCollector } from '../support/collector';
 import {
-  buildHierarchy, childAt, childCount, isPositive, pathOf, shareOfParent, shareOfRoot, subtreeEnd, type HierarchyModel, type HierarchyNode,
+  buildHierarchy, childAt, childCount, isPositive, subtreeEnd, type HierarchyModel, type HierarchyNode,
 } from '../../src/hierarchy/tree';
-import { createHierarchyReader, DEFAULT_HIERARCHY_MESSAGES } from '../../src/hierarchy/reader';
+import { treemapDriver, type HierarchyData } from '../../src/charts/treemap';
 
 const NESTED: HierarchyNode = {
   label: 'Root',
@@ -31,7 +31,13 @@ function build(data: unknown, rootLabel = 'All'): { m: HierarchyModel; sink: Dia
   return { m: buildHierarchy(data, rootLabel, sink), sink };
 }
 const codes = (sink: DiagnosticCollector) => sink.inputs().map(d => d.code);
-const reader = (m: HierarchyModel) => createHierarchyReader(m, DEFAULT_HIERARCHY_MESSAGES, 'en-US', undefined, 'Treemap', 'Caption', () => {});
+/** The chart's table over `data` with node `root` in view: path, label, value and share of that view. */
+const table = (data: HierarchyData, root = 0, page = 0, size = 100) => {
+  const r = treemapDriver.prepare({ data }, { report() {} });
+  if (!r.ok) throw new Error('Valid hierarchy was rejected');
+  r.state.rootIndex = root;
+  return treemapDriver.table(r.state, page, size);
+};
 
 describe('rollup and shares', () => {
   it('nested input: pre-order nodes, values rolled up bottom-up, shares of parent and root', () => {
@@ -45,19 +51,17 @@ describe('rollup and shares', () => {
     expect(shareOfParent(m, 1)).toBe(0.5);
     expect(shareOfParent(m, 2)).toBe(0.75);
     expect(shareOfRoot(m, 2)).toBe(0.375);
-    expect(pathOf(m, 3)).toEqual(['Root', 'A', 'a2']);
     expect(m.syntheticRoot).toBe(false);
   });
 
-  it('flat parent-id rows give the same tree, values, paths and table as the nested form', () => {
+  it('flat parent-id rows give the same tree, values and table as the nested form', () => {
     const a = build(NESTED).m, b = build(FLAT).m;
     expect(codes(build(FLAT).sink)).toEqual([]);
     expect(b.labels).toEqual(a.labels);
     expect(Array.from(b.value)).toEqual(Array.from(a.value));
     expect(Array.from(b.parent)).toEqual(Array.from(a.parent));
     expect(Array.from(b.row)).toEqual([0, 1, 2, 3, 4]);
-    const ta = reader(a).table, tb = reader(b).table;
-    for (let r = 0; r < 5; r++) expect(tb.row(r)).toEqual(ta.row(r));
+    expect(table(FLAT)).toEqual(table(NESTED));
   });
 
   it('several top-level nodes get a made-up root named by rootLabel', () => {
@@ -69,19 +73,20 @@ describe('rollup and shares', () => {
     expect(shareOfRoot(m, 2)).toBe(0.75);
   });
 
-  // integration: the reader pages the table 100 rows at a time; the model still holds every node.
-  it('the five-column table holds every node, 100 rows per page, and agrees with the shares', () => {
-    const { m } = build(NESTED);
-    const t = reader(m).table;
-    expect(t.headers).toEqual(['Path', 'Depth', 'Value', '% of Parent', '% of Root']);
-    expect(t.rowCount).toBe(5);
-    expect(t.pageSize).toBe(100);
-    expect(t.pageForX('a1')).toBe(0);
-    expect(t.row(0)).toEqual(['Root', '0', '8', '—', '100%']);
-    expect(t.row(2)).toEqual(['Root / A / a1', '2', '3', '75%', '37.5%']);
-    expect(t.row(4)).toEqual(['Root / B', '1', '4', '50%', '50%']);
-    expect(t.row(5)).toBeNull();
-    expect(t.row(-1)).toBeNull();
+  it('the table holds every node, page by page, and agrees with the shares', () => {
+    const t = table(NESTED);
+    expect(t.columns).toEqual(['Path', 'Label', 'Value', 'Share']);
+    expect(t.total).toBe(5);
+    expect(t.rows).toEqual([
+      ['Root', 'Root', '8', '100%'],
+      ['Root / A', 'A', '4', '50%'],
+      ['Root / A / a1', 'a1', '3', '37.5%'],
+      ['Root / A / a2', 'a2', '1', '12.5%'],
+      ['Root / B', 'B', '4', '50%'],
+    ]);
+    expect(table(NESTED, 0, 1, 3).rows).toEqual(t.rows.slice(3));
+    // Drilled into A, shares are of A.
+    expect(table(NESTED, 1).rows.map(r => r[3])).toEqual(['100%', '75%', '25%']);
   });
 
   it('for any tree of integer leaves, every branch is the exact sum of its children and child shares sum to 1', () => {
@@ -128,10 +133,10 @@ describe('AX190: leaf values that cannot be drawn', () => {
     expect(d.rows).toEqual([1, 2, 3, 4, 5]);
     expect(d.count).toBe(5);
     expect(m.value[0]).toBe(2);
-    const t = reader(m).table;
-    expect(t.row(1)![2]).toBe(DEFAULT_HIERARCHY_MESSAGES.invalidValue);
-    expect(t.row(5)![2]).toBe(DEFAULT_HIERARCHY_MESSAGES.noData);
-    expect(t.row(6)).toEqual(['r / f', '1', '2', '100%', '100%']);
+    const t = table(rows).rows;
+    for (let i = 1; i <= 4; i++) expect(t[i]![2]).toBe('Not shown: invalid value');
+    expect(t[5]![2]).toBe('No data');
+    expect(t[6]).toEqual(['r / f', 'f', '2', '100%']);
   });
 
   it('zero is a valid leaf value: drawn with no area, no diagnostic', () => {
@@ -142,12 +147,14 @@ describe('AX190: leaf values that cannot be drawn', () => {
 
   it('a branch total past the largest double is reported, and shares stay exact through scaled weights', () => {
     const big = Number.MAX_VALUE;
-    const { m, sink } = build({ label: 'R', children: [{ label: 'x', value: big }, { label: 'y', value: big }] });
+    const data = { label: 'R', children: [{ label: 'x', value: big }, { label: 'y', value: big }] };
+    const { m, sink } = build(data);
     expect(m.value[0]).toBe(Infinity);
     const d = sink.inputs().find(x => x.code === 'AX190')!;
     expect(d.effect).toBe('changed');
     expect(shareOfRoot(m, 1)).toBe(0.5);
-    expect(reader(m).table.row(0)![2]).toMatch(/^more than /);
+    expect(table(data).rows[0]![2]).toMatch(/^more than /);
+    expect(table(data).rows[1]![3]).toBe('50%');
   });
 
   it('tiny positive values keep a positive, exact share', () => {
@@ -241,9 +248,8 @@ describe('subtree-local scaled totals', () => {
     // Of the original root: 1e200 is all of it; the small branch is below double resolution (3e-400 underflows).
     expect(shareOfRoot(m, 1)).toBe(1);
     expect(shareOfRoot(m, 2)).toBe(0);
-    const t = reader(m).table;
-    expect(t.row(3)![3]).toBe('33.3%');
-    expect(t.row(4)![3]).toBe('66.7%');
+    // With the tiny branch in view, its two rows read their share of it.
+    expect(table(DATA, 2).rows.map(r => r[3])).toEqual(['100%', '33.3%', '66.7%']);
   });
 
   it('overflowing siblings of 1e308 keep exact relative shares (1 : 2 : 1)', () => {

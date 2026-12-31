@@ -21,20 +21,31 @@ import { color, inRange, navigateIndex, noHit, pageOf, report, type BasicOptions
 import { BG_INK, clamp, dotFocus, edgeKeyOf, edgeResolveKey, finite, flowError, indexNodes, numberFormat, percentFormat, plotOf, readOf, rectFocus, wrapPrepared, cursorPass, open, put } from "./polar-core.js";
 
 export type SankeyNode = string | { readonly id: string; readonly label?: string; readonly color?: string };
+/** A flow between two nodes. */
 export interface SankeyLink {
   /** A string is a node id; a number is a node index. With `nodes` omitted, every reference is an id (numbers as `String(n)`). */
   readonly source: string | number;
   readonly target: string | number;
+  /** Zero or more. */
   readonly value: number;
+  /** Any CSS paint. Defaults to the colour of the source node. */
   readonly color?: string;
 }
+/** Options of `sankey()`. */
 export interface SankeyOptions extends BasicOptions {
+  /** The nodes. Defaults to those the links name. */
   readonly nodes?: readonly SankeyNode[];
+  /** Flows that never lead back to where they started. */
   readonly links: readonly SankeyLink[];
+  /** CSS pixels. Defaults to 12. */
   readonly nodeWidth?: number;
+  /** Vertical gap between nodes in CSS pixels. Defaults to 8. */
   readonly nodePadding?: number;
+  /** Passes that move nodes towards the ones they link to, at most 64. Defaults to 16. */
   readonly iterations?: number;
+  /** Defaults to `justify`, which moves nodes without outgoing links to the last column. */
   readonly align?: "justify" | "left" | "right";
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
 }
 export interface SankeyPoint {
@@ -454,6 +465,7 @@ export function sankeyLookup(s: SankeyState): LookupIndex {
   };
 }
 
+/** The Sankey chart type, for `mount()`, the framework packages and server rendering. */
 export const sankeyDriver: TableDriver<SankeyOptions, SankeyState, SankeyPoint> = {
   cssTheme: true,
   adoptSvg: adoptRootCursor,
@@ -492,6 +504,7 @@ export const sankeyDriver: TableDriver<SankeyOptions, SankeyState, SankeyPoint> 
 export type SankeyHost = ShellHost<SankeyOptions, SankeyPoint>;
 type SankeyFeature = AnyFeature<SankeyHost>;
 
+/** Mounts a Sankey chart into `element`, with only the features you pass. */
 export function sankey<const Features extends readonly SankeyFeature[]>(
   element: HTMLElement,
   options: SankeyOptions,
@@ -499,6 +512,7 @@ export function sankey<const Features extends readonly SankeyFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<SankeyOptions, SankeyPoint, CapabilitiesOf<Features>>;
+/** Mounts a Sankey chart into `element`, with only the features you pass. */
 export function sankey<const Features extends readonly SankeyFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: SankeyOptions,

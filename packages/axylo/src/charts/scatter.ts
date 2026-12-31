@@ -37,13 +37,20 @@ import { retainCircles } from "./cloud-retain.js";
 import { beginMarks } from "./extension-core.js";
 
 export interface ScatterSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** One position per point. A point with a coordinate that is not finite is left out. */
   readonly x: ArrayLike<number>;
+  /** As long as `x`. */
   readonly y: ArrayLike<number>;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
+  /** Radius in CSS pixels. Defaults to 3. */
   readonly radius?: number;
+  /** From 0 to 1. Defaults to 1. */
   readonly opacity?: number;
 }
+/** Options of `scatter()`. */
 export interface ScatterOptions extends CartesianOptions {
   readonly series: readonly ScatterSeries[];
   /**
@@ -210,6 +217,7 @@ function culledPath(
   return d;
 }
 
+/** The scatter chart type, for `mount()`, the framework packages and server rendering. */
 export const scatterDriver: TableDriver<ScatterOptions, ScatterState, ScatterPoint> = {
   cssTheme: true,
   adoptSvg: true,
@@ -446,6 +454,7 @@ export const scatterDriver: TableDriver<ScatterOptions, ScatterState, ScatterPoi
 export type ScatterHost = ShellHost<ScatterOptions, ScatterPoint>;
 type ScatterFeature = AnyFeature<ScatterHost>;
 
+/** Mounts a scatter chart into `element`, with only the features you pass. */
 export function scatter<const Features extends readonly ScatterFeature[]>(
   element: HTMLElement,
   options: ScatterOptions,
@@ -453,6 +462,7 @@ export function scatter<const Features extends readonly ScatterFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<ScatterOptions, ScatterPoint, CapabilitiesOf<Features>>;
+/** Mounts a scatter chart into `element`, with only the features you pass. */
 export function scatter<const Features extends readonly ScatterFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: ScatterOptions,

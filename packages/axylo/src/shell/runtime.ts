@@ -3,10 +3,14 @@
 import type {
   AnyFeature,
   ChartDriver,
+  ChartEvents,
   ChartGeometry,
+  ChartListener,
+  ColumnRow,
   Diagnostic,
   DiagnosticSink,
   FocusCoords,
+  HoverReading,
   KeyboardReading,
   LookupIndex,
   MountOptions,
@@ -45,7 +49,10 @@ const FOCUS_PAINT = "var(--axylo-focus, var(--axylo-default-focus, #1f5fcc))";
 const SKELETON_CHILDREN = 3;
 const SUMMARY_INTERVAL = 1000;
 const MAX_DIAGNOSTICS = 128;
+/** Farthest a click may land from a datum it chooses, in pixels; the tooltip's default radius. */
+export const HIT_RADIUS = 40;
 const FOCUS_INPUT = ["keydown", "pointerdown"] as const;
+const PRESS_INPUT = ["pointerdown", "click"] as const;
 const BASE_KEYS = [
   "ready", "update", "resize", "destroy", "focus", "openTable", "closeTable", "readout", "diagnostics", "on",
 ];
@@ -87,6 +94,8 @@ export type TableDriver<O, S, P, D = never> = Omit<ChartDriver<O, S, P, D>, "tab
   /** Visibility key for marks whose reading doesn't carry a seriesIndex. */
   visibility?(state: S, hidden: ReadonlySet<number>): void;
   seriesIndex?(state: S, index: number): number;
+  /** Input position of a reading whose point has no `pointIndex` and whose index spans several series. */
+  sourceIndex?(state: S, index: number): number;
   /** Shape outline for marks whose geometry is not represented by their keyboard focus coordinates. */
   hoverPath?(state: S, index: number): string | null;
   /** Paint of a point mark, including points whose radius also encodes a value. */
@@ -95,14 +104,7 @@ export type TableDriver<O, S, P, D = never> = Omit<ChartDriver<O, S, P, D>, "tab
   /** The x column of `index` for a multi-series scrub: guide position and one dot per listed series. */
   hoverColumn?(state: S, index: number, series: readonly number[]): ColumnMarks | null;
 };
-/** One series' value in a scrubbed column; `index` is that datum's reading index. */
-export interface ColumnRow {
-  readonly index: number;
-  readonly seriesIndex: number;
-  readonly color: string;
-  readonly name: string;
-  readonly value: string;
-}
+export type { ColumnRow };
 /** Every series at one x or category, as a lookup's optional `describe(index)` returns it. */
 export interface ColumnReading {
   readonly header: string;
@@ -140,6 +142,8 @@ export interface MountInternals {
     detail?: HoverPayload | null,
     coords?: FocusCoords | null,
   ) => void;
+  /** Installed by readout features: the datum they read at a client position, -1 for none. */
+  pick?: (clientX: number, clientY: number) => number;
   /** Installed by readout features, so the bare shell only pays for its keyboard overlay. */
   guides?: () => SVGElement;
   paintHover?: (
@@ -168,16 +172,7 @@ export interface MountInternals {
  * The unified 'hover' payload. It extends the driver's reading (index, point, text) so earlier listeners keep
  * working; px/py are the pointer for a local hover and the datum's focus coordinates for a synced peer.
  */
-export interface HoverPayload extends KeyboardReading<unknown> {
-  readonly index: number;
-  readonly px: number | undefined;
-  readonly py: number | undefined;
-  /** The datum's own focus coordinates when the driver knows them, for snapped guides. */
-  readonly fx?: number;
-  readonly fy?: number;
-  readonly label: string;
-  readonly reading: KeyboardReading<unknown>;
-}
+export type HoverPayload = HoverReading<unknown>;
 
 function retainedGroup(parent: Element, offset: number, nodes = new Map<number, SVGElement>()) {
   let next = new Map<number, SVGElement>();
@@ -232,27 +227,67 @@ export function retainSvg(parent: Element, offset = 0, seed?: Map<number, SVGEle
 
 /** Local and synced hovers publish the same reading and the same datum coordinates. */
 export function hoverReading(
+  inner: MountRecord,
   index: number,
   reading: KeyboardReading<unknown> | null,
   c?: FocusCoords | null,
   label?: string | null,
-  px?: number,
-  py?: number,
+  px = c?.x ?? NaN,
+  py = c?.y ?? NaN,
 ): HoverPayload | null {
-  const fx = c?.x,
-    fy = c?.y;
-  return (
-    reading && {
-      ...reading,
-      index,
-      px: px ?? fx,
-      py: py ?? fy,
-      fx,
-      fy,
-      label: label ?? reading.text,
-      reading,
+  if (!reading) return null;
+  const { driver } = inner;
+  const state = inner.state();
+  // Taken now: a detail kept until after an update still describes the data it was about.
+  const lookup = inner.host.lookup?.() as {
+    describe?(index: number): ColumnReading | null;
+    capture?(index: number): (() => ColumnReading) | null;
+  } | null | undefined;
+  const captured = lookup?.capture?.(index);
+  const point = (reading.point ?? {}) as {
+    pointIndex?: number;
+    seriesIndex?: number;
+    seriesName?: string;
+  };
+  const seriesIndex = driver.seriesIndex?.(state, index) ?? point.seriesIndex ?? -1;
+  let column: ColumnReading | undefined;
+  // Only a listener that reads the column pays for formatting it.
+  const columnOf = (): ColumnReading => {
+    if (!column) {
+      const hidden = inner.visibility?.();
+      column = (captured ? captured() : lookup?.describe?.(index)) ?? {
+        header: "",
+        rows: [{
+          index,
+          seriesIndex,
+          color: driver.hoverColor?.(state, index) ?? "currentColor",
+          name: point.seriesName ?? "",
+          value: reading.text,
+        }],
+      };
+      if (hidden?.size) column = { ...column, rows: column.rows.filter((row) => !hidden.has(row.seriesIndex)) };
     }
-  );
+    return column;
+  };
+  return {
+    ...reading,
+    index,
+    sourceIndex: point.pointIndex ?? driver.sourceIndex?.(state, index) ?? index,
+    seriesIndex,
+    get header() {
+      return columnOf().header;
+    },
+    get rows() {
+      return columnOf().rows;
+    },
+    anchor: { x: c ? c.x + (c.width ?? 0) / 2 : px, y: c ? c.y + (c.height ?? 0) / 2 : py },
+    px,
+    py,
+    fx: c?.x,
+    fy: c?.y,
+    label: label ?? reading.text,
+    reading,
+  };
 }
 export function hoverDetail(
   inner: MountRecord,
@@ -263,6 +298,7 @@ export function hoverDetail(
 ): HoverPayload | null {
   const reading = index < 0 ? null : inner.readPoint(index);
   return hoverReading(
+    inner,
     index,
     reading,
     reading && inner.driver.focusCoords?.(inner.state(), index),
@@ -342,10 +378,14 @@ export function mountRuntime<Options, State, Point, Delta>(
   // outside measureAndRender, so input rejections and feature reports are always logged.
   let shown: Set<string> | null | undefined;
   let reported: Set<string> | null | undefined = null;
-  const listeners = new Map<ShellEvent | undefined, Set<(detail: unknown) => void>>();
-  const emit = (event: ShellEvent, detail: unknown): void => {
+  const listeners = new Map<ShellEvent | undefined, Set<(detail: never) => void>>();
+  // A press that travels is a drag (a brush, a pan), so the click that ends it chooses nothing.
+  // One that moved the view was a pan, however short, even if it ended where it began.
+  let press: PointerEvent | undefined, travelled = 0, viewed = false;
+  const emit = <Event extends ShellEvent>(event: Event, detail: ChartEvents<Point>[Event]): void => {
+    if (event === "view") viewed = true;
     const set = listeners.get(event);
-    if (set) for (const listener of [...set]) listener(detail);
+    if (set) for (const listener of [...set]) listener(detail as never);
   };
   let upstream = mountOptions.sink;
   const sink: DiagnosticSink = {
@@ -624,6 +664,8 @@ export function mountRuntime<Options, State, Point, Delta>(
         settle = undefined;
         painted = true;
         resolveReady();
+        emit("ready", null);
+        if (destroyed) return;
       }
       // A declined delta falls back to its options. Replay pauses until that revision paints.
       while (queued.length) {
@@ -774,10 +816,51 @@ export function mountRuntime<Options, State, Point, Delta>(
   // Some DOM adapters invoke listeners directly. Both registrations can still share one callable object.
   handleEvent.handleEvent = handleEvent;
 
-  const on = (event: ShellEvent | undefined, listener: (detail: unknown) => void) => {
+  const travel = (event: PointerEvent): void => {
+    if (press?.pointerId === event.pointerId)
+      travelled = Math.max(travelled, Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY));
+  };
+  /** The datum at a client position without a readout feature, by the driver's own hit test. */
+  const locate = (clientX: number, clientY: number): number => {
+    const box = svg.getBoundingClientRect();
+    const mode = driver.defaultLookupMode ?? "nearest";
+    const hit = host.lookup()?.hit(
+      ((clientX - box.left) * width) / box.width, ((clientY - box.top) * height) / box.height, mode,
+    );
+    if (!hit || !(mode === "x" || hit.distance <= HIT_RADIUS)) return -1;
+    const series = driver.seriesIndex?.(state, hit.index) ??
+      (readPoint(hit.index)?.point as { seriesIndex?: number } | undefined)?.seriesIndex;
+    return inner.visibility?.().has(series!) ? -1 : hit.index;
+  };
+  const pressed = (event: PointerEvent): void => {
+    if (event.type !== "click") {
+      press = event;
+      travelled = 0;
+      viewed = false;
+      return svg.addEventListener("pointermove", travel);
+    }
+    const from = press;
+    press = undefined;
+    svg.removeEventListener("pointermove", travel);
+    // Assistive technology activates the chart with a click that has no pointer behind it: that is an Enter.
+    // The press may be one that ended elsewhere, without a click.
+    const pointed = event.detail || (from && event.pointerType !== "");
+    if (pointed && travelled >= (viewed ? 1 : 2)) return;
+    const index = pointed ? (inner.pick ?? locate)(event.clientX, event.clientY) : cursor;
+    const reading = index < 0 ? null : readPoint(index);
+    if (!reading) return;
+    cursor = index;
+    emit("select", reading);
+  };
+
+  const on = (event: ShellEvent | undefined, listener: (detail: never) => void) => {
     if (destroyed) return noop;
     let set = listeners.get(event);
-    if (!set) listeners.set(event, (set = new Set()));
+    if (!set) {
+      listeners.set(event, (set = new Set()));
+      // A chart nobody selects from has no press listeners and never builds its hit index for a click.
+      if (event === "select") for (const type of PRESS_INPUT) svg.addEventListener(type, pressed);
+    }
     set.add(listener);
     return () => {
       set.delete(listener);
@@ -827,8 +910,8 @@ export function mountRuntime<Options, State, Point, Delta>(
       internals.set(chart, null);
       if (owners.length > 1) owners.splice(owners.indexOf(inner), 1);
       else internals.delete(element);
-      inner.guides = inner.paintHover = inner.filterFocus = undefined;
-      if (ended) [...ended].forEach(finish);
+      inner.guides = inner.paintHover = inner.filterFocus = inner.pick = undefined;
+      if (ended) for (const listener of [...ended]) finish(listener as () => void);
       host.element = host.svg = host.figure = upstream = undefined as never;
       // The service hub owns the document and its other mounts.
       state =
@@ -869,18 +952,20 @@ export function mountRuntime<Options, State, Point, Delta>(
         ? lastReading
         : (lastReading = focusIndex < 0 ? null : readPoint(focusIndex)),
     diagnostics: () => log?.slice() ?? [],
-    on,
+    on: on as <Event extends ShellEvent>(event: Event, listener: ChartListener<Event, Point>) => () => void,
   };
 
   const geometry = (): ChartGeometry | null =>
     destroyed ? null : (driver.geometry?.(state) ?? null);
   const viewFast = (domain: readonly [number, number]): boolean => {
     if (destroyed || !painted || !driver.viewFast?.(state, domain, svg)) return false;
+    // Data that still waits for its frame is not drawn yet: that frame says so.
+    const pending = dirty & DIRTY_DATA;
     lookup = null;
     syncFocusRing();
     setSummary();
     emit("view", domain);
-    emit("render", null);
+    if (!pending) emit("render", null);
     return true;
   };
 
@@ -901,7 +986,7 @@ export function mountRuntime<Options, State, Point, Delta>(
     geometry,
     viewFast,
     emit: (event, detail) => {
-      if (!destroyed) emit(event, detail);
+      if (!destroyed) emit(event, detail as never);
     },
     options: () => options,
     lookup: () => (destroyed ? null : (lookup ??= driver.createLookup?.(state) ?? null)),
@@ -929,7 +1014,7 @@ export function mountRuntime<Options, State, Point, Delta>(
       hoverIndex = index;
       cursor = index >= 0 ? index : focusIndex;
       syncFocusRing(coords);
-      emit("hover", detail);
+      emit("hover", detail as HoverReading<Point> | null);
     },
     driver: driver as TableDriver<unknown, unknown, unknown, unknown>,
     readPoint,
@@ -950,6 +1035,9 @@ export function mountRuntime<Options, State, Point, Delta>(
         for (const type of FOCUS_INPUT) svg.removeEventListener(type, handleEvent);
         if (touchInput) svg.removeEventListener("blur", handleEvent);
       }
+      if (!listeners.has("select")) return;
+      for (const type of PRESS_INPUT) svg.removeEventListener(type, pressed);
+      svg.removeEventListener("pointermove", travel);
     });
     if (focusable) for (const type of FOCUS_INPUT) svg.addEventListener(type, handleEvent);
     observeSize();

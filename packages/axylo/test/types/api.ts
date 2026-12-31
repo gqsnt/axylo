@@ -1,5 +1,9 @@
 // The documented API, type-checked: what should compile does, and every `@ts-expect-error` line must fail.
-import { line, zoom, tooltip, stream, type LineOptions, type ShellChart, type LinePoint } from '../../src/index';
+import {
+  defineFeatures, line, treemap, tree, sunburst, zoom, tooltip, stream,
+  type ChartEvents, type HierarchyData, type HierarchyNode, type HierarchyRow, type HoverReading, type LineOptions,
+  type LinePoint, type ShellChart, type TooltipRenderer,
+} from '../../src/index';
 import { syncCharts } from '../../src/sync';
 import { toCsv } from '../../src/export';
 import { line as leanLine } from '../../src/charts/line';
@@ -20,6 +24,32 @@ const stored: ShellChart<LineOptions, LinePoint> = chart;
 syncCharts([stored, zoomed]).destroy();
 toCsv(stored);
 chart.destroy();
+
+// --- a feature list declared apart from the chart keeps its capabilities
+const declared = defineFeatures([zoom(), stream({ keep: 100 }), tooltip()]);
+const separate = line(host, options, { features: declared });
+separate.zoom.reset();
+separate.stream.append(5, 5240);
+
+// --- events and custom tooltips carry the chart's own point
+const draw: TooltipRenderer<LinePoint> = (element, hover) => { element.textContent = hover ? `${hover.header} ${hover.point.y}` : ''; };
+line(host, options, { features: [tooltip<LinePoint>({ render: draw })] });
+chart.on('hover', (hover: HoverReading<LinePoint> | null) => hover?.rows[0]?.value);
+chart.on('view', (domain: ChartEvents['view']) => domain?.[0]);
+
+// --- hierarchies: one root, several top-level nodes, or flat rows. Other fields and nulls from JSON are fine
+interface Team { id: number; parent: number | null; label: string | null; value: number | null; owner: string }
+declare const teams: Team[];
+declare const parsed: HierarchyData;
+const root: HierarchyNode = { label: 'All', children: [{ id: 1, label: 'A', value: 3 }, { label: 'B', children: null }] };
+const rows: readonly HierarchyRow[] = [{ id: 'a' }, { id: 'b', parent: 'a', value: 2 }];
+treemap(host, { data: root });
+treemap(host, { data: [root, { label: 'C', value: 1 }] });
+tree(host, { data: rows, layout: 'icicle' });
+sunburst(host, { data: teams });
+sunburst(host, { data: [{ id: 1, parent: null, owner: 'x' }, { id: 2, parent: 1, value: 4, owner: 'y' }] });
+sunburst(host, { data: { label: 'All', team: 'x', children: [{ label: 'A', value: 1, children: [], team: 'y' }] } });
+treemap(host, { data: parsed });
 
 // --- external CSS for a chart with hover and a legend
 // Link the stylesheet from 'axylo/style.css' (also published as 'axylo/axylo.css') in the host document.
@@ -57,3 +87,11 @@ live.destroy();
 line('#chart', options);
 // @ts-expect-error zoom is not on a chart mounted without the feature
 chart.zoom.reset();
+// @ts-expect-error a value read from a form is text, which no hierarchy draws
+treemap(host, { data: { label: 'All', children: [{ label: 'A', value: '3' }] } });
+// @ts-expect-error the branches of a node are a list
+treemap(host, { data: { label: 'All', children: { label: 'A', value: 3 } } });
+// @ts-expect-error a hierarchy needs data
+sunburst(host, { data: undefined });
+// @ts-expect-error two features cannot share an id
+defineFeatures([zoom(), zoom()]);

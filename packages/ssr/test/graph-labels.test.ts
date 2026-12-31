@@ -132,6 +132,7 @@ it("keeps the server geometry while reconciling labels with the client font", as
         "aria-label": "Routes",
         "data-axylo-driver": "graph 1 en",
         "data-axylo-ssr": "1",
+        "data-axylo-v": "1",
       },
       [
         el("p", { id: "routes-summary" }, [], rendered.summary),

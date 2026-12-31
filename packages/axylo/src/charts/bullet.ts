@@ -20,25 +20,38 @@ import { fitTick } from "./cartesian-core.js";
 import { color, inRange, navigateIndex, noHit, pageOf, report, type BasicOptions } from "./basic-core.js";
 import { clamp, dotFocus, finite, numberFormat, plotOf, readOf, wrapPrepared, cursorPass, open, put } from "./polar-core.js";
 
+/** One measure with its own scale. */
 export interface BulletItem {
   readonly label: string;
+  /** Zero or more. */
   readonly value: number;
+  /** Drawn as a line across the bar. */
   readonly target?: number;
+  /** Upper ends of the background bands, such as poor, fair and good. */
   readonly ranges?: readonly number[];
+  /** End of the scale. Defaults to the largest of the value, target and ranges. */
   readonly max?: number;
+  /** Written after each value. */
   readonly unit?: string;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
+/** Several measures in one chart. */
 export interface BulletItemsOptions extends BasicOptions {
   readonly items: readonly BulletItem[];
+  /** Defaults to `horizontal`. */
   readonly orientation?: "horizontal" | "vertical";
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
 }
 /** Single-item shorthand: the item's fields sit on the options themselves. */
 export interface BulletSingleOptions extends BasicOptions, Omit<BulletItem, "label"> {
+  /** Defaults to `horizontal`. */
   readonly orientation?: "horizontal" | "vertical";
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
 }
+/** Options of `bullet()`. */
 export type BulletOptions = BulletItemsOptions | BulletSingleOptions;
 export interface BulletPoint {
   readonly index: number;
@@ -221,6 +234,7 @@ export function bulletLookup(s: BulletState): LookupIndex {
   };
 }
 
+/** The bullet chart type, for `mount()`, the framework packages and server rendering. */
 export const bulletDriver: TableDriver<BulletOptions, BulletState, BulletPoint> = {
   cssTheme: true,
   adoptSvg: adoptRootCursor,
@@ -249,6 +263,7 @@ export const bulletDriver: TableDriver<BulletOptions, BulletState, BulletPoint> 
 export type BulletHost = ShellHost<BulletOptions, BulletPoint>;
 type BulletFeature = AnyFeature<BulletHost>;
 
+/** Mounts a bullet chart into `element`, with only the features you pass. */
 export function bullet<const Features extends readonly BulletFeature[]>(
   element: HTMLElement,
   options: BulletOptions,
@@ -256,6 +271,7 @@ export function bullet<const Features extends readonly BulletFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<BulletOptions, BulletPoint, CapabilitiesOf<Features>>;
+/** Mounts a bullet chart into `element`, with only the features you pass. */
 export function bullet<const Features extends readonly BulletFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: BulletOptions,

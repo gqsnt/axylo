@@ -1,6 +1,6 @@
 # Diagnostics
 
-When Axylo cannot draw your data exactly as given, it says so with a coded diagnostic instead of guessing. It never writes to the console; you decide where findings go.
+When Axylo cannot draw your data exactly as given, it says so with a coded diagnostic instead of guessing. Findings never go to the console; you decide where they go. The [framework packages](frameworks.md#loading-and-refused-options) make one exception, for options they had to refuse when nothing listens.
 
 ## Listen to a chart
 

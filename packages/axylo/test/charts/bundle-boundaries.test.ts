@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { build, type Metafile } from "esbuild";
+import { build, transform, type Metafile } from "esbuild";
 import { encodeBandPath } from "../../src/charts/band-path";
 import type { Plot } from "../../src/charts/cartesian-core";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
+// @ts-expect-error The build script has no declarations.
+import * as release from "../../../../scripts/build.mjs";
 
 const pkg = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -282,5 +286,49 @@ describe("bundle boundaries", () => {
       .filter(([f]) => f.endsWith("charts/band-path.ts"))
       .reduce((s, [, i]) => s + i.bytesInOutput, 0);
     expect(bytes).toBe(0);
+  });
+});
+
+describe("source files", () => {
+  /** Files no entry reaches, each with the reason it may stay. Anything else unreached is code only tests run. */
+  const UNREACHED = {
+    "core/globals.d.ts": "ambient: declares the build constants",
+    "hierarchy/types.ts": "types only",
+    "shell/contracts.ts": "types only",
+    "theme/minify.ts": "run by scripts/build.mjs on the stylesheets, never shipped",
+    "defaults/index.ts": "re-exports the root entry, nothing of its own",
+    "defaults/wrap.ts": "re-exports the root entry, nothing of its own",
+  } as const;
+  const root = path.resolve(pkg, "../..");
+
+  it("every module is reached by a public entry, or listed with a reason", async () => {
+    const { ESM_ENTRIES } = release as { ESM_ENTRIES: Record<string, string> };
+    const { metafile } = await build({
+      entryPoints: ESM_ENTRIES,
+      absWorkingDir: root,
+      outdir: "out",
+      bundle: true,
+      splitting: true,
+      format: "esm",
+      write: false,
+      metafile: true,
+      logLevel: "silent",
+      define: { __DEV__: "true" },
+    });
+    const src = path.join(pkg, "src");
+    const reached = new Set(Object.keys(metafile.inputs).map((file) => path.resolve(root, file)));
+    const unreached = readdirSync(src, { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".ts") && !reached.has(path.join(src, file)))
+      .map((file) => file.replaceAll(path.sep, "/"));
+    // Exactly the list, so an entry that no longer applies is removed from it too.
+    expect(unreached.sort()).toEqual(Object.keys(UNREACHED).sort());
+  });
+
+  it("the unreached modules listed as types or re-exports hold no code", async () => {
+    for (const [file, reason] of Object.entries(UNREACHED)) {
+      if (reason.startsWith("run by")) continue;
+      const { code } = await transform(readFileSync(path.join(pkg, "src", file), "utf8"), { loader: "ts" });
+      expect([file, code.replace(/export \{[^}]*\} from "[^"]+";/g, "").trim()]).toEqual([file, ""]);
+    }
   });
 });

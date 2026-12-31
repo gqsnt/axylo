@@ -25,11 +25,15 @@ import { BG_INK } from "./polar-core.js";
 import { boxLookup, extensionFocusCoords, setBox } from "./extension-core.js";
 
 export interface ViolinSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** Raw samples, in any order. Values that are not finite are left out. */
   readonly values: ArrayLike<number>;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
 
+/** Options of `violin()`. */
 export interface ViolinOptions extends BasicOptions, Pick<KdeOptions, "bandwidth" | "points"> {
   /** One peak-normalized density per category, in display order. */
   readonly series: readonly ViolinSeries[];
@@ -48,6 +52,7 @@ interface ViolinState extends DistributionState<ViolinOptions> {
   readonly densities: readonly KdeResult[];
 }
 
+/** The violin chart type, for `mount()`, the framework packages and server rendering. */
 export const violinDriver: TableDriver<ViolinOptions, ViolinState, ViolinPoint> = {
   kind: "violin",
   cssTheme: true,
@@ -173,6 +178,7 @@ export const violinDriver: TableDriver<ViolinOptions, ViolinState, ViolinPoint> 
 export type ViolinHost = ShellHost<ViolinOptions, ViolinPoint>;
 type ViolinFeature = AnyFeature<ViolinHost>;
 
+/** Mounts a violin chart into `element`, with only the features you pass. */
 export function violin<const Features extends readonly ViolinFeature[]>(
   element: HTMLElement,
   options: ViolinOptions,
@@ -180,6 +186,7 @@ export function violin<const Features extends readonly ViolinFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<ViolinOptions, ViolinPoint, CapabilitiesOf<Features>>;
+/** Mounts a violin chart into `element`, with only the features you pass. */
 export function violin<const Features extends readonly ViolinFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: ViolinOptions,

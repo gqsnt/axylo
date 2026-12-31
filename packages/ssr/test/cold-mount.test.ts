@@ -190,6 +190,7 @@ function serverTreemap(options: TreemapOptions) {
         "aria-label": "Portfolio",
         "aria-describedby": "tiles-summary",
         "data-axylo-ssr": "1",
+        "data-axylo-v": "1",
         "data-axylo-driver": "treemap 1 en",
       },
       [

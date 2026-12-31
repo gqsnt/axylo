@@ -40,6 +40,11 @@ describe("column readings", () => {
     ]);
     expect(col.rows[1]!.color).toBe("red");
     expect(lookup.describe!(6)).toBeNull();
+    // A stream reuses its buffers: a reading taken before a patch still describes the numbers it was about.
+    const taken = (lookup as unknown as { capture(index: number): () => unknown }).capture(4);
+    r.state.x = [1, 2, 3];
+    for (const values of r.state.ys as number[][]) values.fill(900);
+    expect(taken()).toEqual(col);
   });
 
   it("line: hoverColumn puts the guide at the projected x and one dot per listed series", () => {
@@ -151,8 +156,9 @@ describe("feel sheet", () => {
       /prefers-reduced-motion: reduce\)\{[^}]*\.axylo-tooltip[^}]*transition:none!important/,
     );
     expect(AXYLO_FEEL_CHROME_CSS).toMatch(
-      /\.axylo-legend button \{[^}]*appearance: none;[^}]*border-radius: 999px;[^}]*padding: 2px 7px;[^}]*transition: opacity 140ms, background-color 140ms/,
+      /\.axylo-legend button \{[^}]*appearance: none;[^}]*border-radius: 999px;[^}]*transition: opacity 140ms, background-color 140ms/,
     );
+    expect(AXYLO_FEEL_CHROME_CSS).toContain(":where(.axylo-legend) button{padding:2px 7px;border:1px solid transparent}");
     expect(AXYLO_FEEL_CHROME_CSS).toMatch(
       /\[aria-pressed="false"\] \{ color: var\(--axylo-muted, var\(--axylo-default-muted\)\); text-decoration: line-through; \}/,
     );

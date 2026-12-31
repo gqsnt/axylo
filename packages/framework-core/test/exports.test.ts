@@ -1,5 +1,5 @@
 import { lineDriver, type LineOptions, type LinePoint, type LineStreamDelta } from "axylo";
-import type { MountOptions, ShellChartBase, ShellEvent } from "axylo/shell";
+import type { ChartEvents, MountOptions, ShellChartBase, ShellEvent } from "axylo/shell";
 import {
   bindDriverConfig,
   bindFrameworkEvents,
@@ -35,7 +35,7 @@ test("exposes the public framework types", () => {
   expectTypeOf<AxyloController<LineOptions, LinePoint>>()
     .toEqualTypeOf<controller.AxyloController<LineOptions, LinePoint>>();
   expectTypeOf<AxyloFrameworkEvents>()
-    .toEqualTypeOf<Partial<Record<ShellEvent, (detail: unknown) => void>>>();
+    .toEqualTypeOf<{ [Event in ShellEvent]?: (detail: ChartEvents[Event]) => void }>();
   expectTypeOf<AxyloFrameworkProps<LineOptions, unknown, LinePoint>>()
     .toExtend<MountOptions<LineOptions>>();
   expectTypeOf<AxyloControllerConfig<LineOptions, unknown, LinePoint>>()

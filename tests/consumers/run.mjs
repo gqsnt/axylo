@@ -146,6 +146,9 @@ async function use(browser, url, example) {
     const plot = page.locator('.axylo-svg').first();
     if (example === 'ssr') {
       const html = await (await fetch(url)).text();
+      for (const missing of ['/missing.js', '/dist', '/../server.ts', '/%zz', '/toString']) {
+        assert((await fetch(url + missing)).status === 404, `${missing} did not answer 404`);
+      }
       assert(html.includes('data-axylo-ssr') && html.includes('<path'), 'the server sent no chart');
       // Marks the server's own nodes once the page is parsed, which is before any module runs (DOMContentLoaded
       // comes after them), to see whether the client adopts them.
@@ -165,7 +168,7 @@ async function use(browser, url, example) {
     }
     const box = await plot.boundingBox();
     assert(box && box.width > 300 && box.height > 150, `the plot measures ${box?.width} × ${box?.height}`);
-    await page.locator('.axylo-legend').first().waitFor();
+    await page.locator('.axylo-legend:not([data-direct])').first().waitFor();
 
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     // The line chart of the root entry paints its readout on a canvas over the plot; the features use an element.

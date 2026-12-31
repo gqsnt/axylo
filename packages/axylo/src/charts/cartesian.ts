@@ -1,6 +1,7 @@
 import { cachedNumberFormat, formatReadout, tickText } from "../format/fast.js";
 import { mount } from "../shell/index.js";
 import { initialAttrs } from "../shell/dom.js";
+import { DEFS_LAYER, FRAME_LAYERS, frameLayer, SERIES_LAYER } from "../shell/layers.js";
 import { adoptCursors, beginCursor, type SvgCursor } from "./cursor.js";
 import type {
   AnyFeature,
@@ -65,8 +66,11 @@ import { boxOf, violinOf, type Box, type Violin } from "./cartesian-density.js";
 type Side = "left" | "right";
 type Scale = "linear" | "log";
 interface LayerStyle {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** The value axis the layer is drawn against. Defaults to `left`. */
   readonly yAxis?: Side;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
 interface XY {
@@ -94,20 +98,28 @@ type OtherLayer = LayerStyle &
 export type CartesianLayer = BaselineLayer | OtherLayer;
 
 interface AxisOptions {
+  /** Returns the tick values for a domain and a suggested count. Defaults to round steps. */
   readonly ticks?: (min: number, max: number, count: number) => readonly number[];
+  /** Axis title. */
   readonly label?: string;
+  /** Added to the axis title and to readings. */
   readonly unit?: string;
+  /** Formats the tick labels. */
   readonly format?: (value: number) => string;
 }
 interface CartesianBase extends BasicOptions {
+  /** The visible x range, as `[min, max]`. Defaults to the data range. */
   readonly xDomain?: Domain;
+  /** Range of the left axis. Area and bar layers widen it to include zero on a linear scale. */
   readonly yDomain?: Domain;
+  /** Range of the right axis, which appears when a layer uses it. */
   readonly yRightDomain?: Domain;
   readonly xAxis?: AxisOptions;
   readonly yAxis?: AxisOptions;
   readonly yRightAxis?: AxisOptions;
 }
 
+/** Options of `cartesian()`. */
 export type CartesianOptions = CartesianBase &
   (
     | {
@@ -984,7 +996,7 @@ function measureAndRender(
     report(state.sk, { code: "AX142", severity: "hint" }, __DEV__ ? "The plot is too small to draw." : "");
   state.nr = narrow;
   if (narrow || state.error || !state.hd) {
-    if (svg.children[0]?.localName === "defs") clearSvg(svg);
+    if (frameLayer(svg, DEFS_LAYER)?.localName === "defs") clearSvg(svg);
     const notes = beginCursor(svg);
     if (w > 0) {
       notes.write(
@@ -1213,12 +1225,17 @@ function createLookup(state: CartesianState): LookupIndex & { read(index: number
   };
 }
 
+/**
+ * The combined line, bar, area, scatter, band and distribution chart type, for `mount()`, the framework packages and
+ * server rendering.
+ */
 export const cartesianDriver: TableDriver<CartesianOptions, CartesianState, CartesianPoint> = {
   kind: "cartesian",
   adoptSvg(svg, _state, seeds) {
-    const framed = svg.children[0]?.localName === "defs";
-    if (framed && svg.children[4]) adoptCursors(svg.children[4], seeds);
-    adoptCursors(svg, seeds, framed ? 5 : 0);
+    const framed = frameLayer(svg, DEFS_LAYER)?.localName === "defs";
+    const series = framed && frameLayer(svg, SERIES_LAYER);
+    if (series) adoptCursors(series, seeds);
+    adoptCursors(svg, seeds, framed ? FRAME_LAYERS : 0);
   },
   defaultLookupMode: "nearest",
   seriesIndex: (s, i) => layerAt(s.layers, i, false)?.i ?? -1,
@@ -1315,6 +1332,7 @@ export const cartesianDriver: TableDriver<CartesianOptions, CartesianState, Cart
 export type CartesianHost = ShellHost<CartesianOptions, CartesianPoint>;
 type CartesianFeature = AnyFeature<CartesianHost>;
 
+/** Mounts a combined line, bar, area, scatter, band and distribution chart into `element`, with only the features you pass. */
 export function cartesian<const Features extends readonly CartesianFeature[]>(
   element: HTMLElement,
   options: CartesianOptions,
@@ -1322,6 +1340,7 @@ export function cartesian<const Features extends readonly CartesianFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<CartesianOptions, CartesianPoint, CapabilitiesOf<Features>>;
+/** Mounts a combined line, bar, area, scatter, band and distribution chart into `element`, with only the features you pass. */
 export function cartesian<
   const Features extends readonly CartesianFeature[] | undefined = undefined,
 >(

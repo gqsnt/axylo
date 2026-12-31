@@ -9,6 +9,7 @@ import type {
   ShellChart,
   ShellHost,
 } from "../shell/contracts.js";
+import { FRAME_LAYERS, frameLayer, X_AXIS_LAYER } from "../shell/layers.js";
 import { setAttr, svgNode, type NumberText, type TableDriver } from "../shell/runtime.js";
 import { mountCssChart as mount } from "./basic-core.js";
 import { navigateIndex, noHit, pageOf, report, wrapPrepared } from "./basic-core.js";
@@ -31,6 +32,7 @@ import { domainOf, lowerBound, project, type Domain, type Plot } from "./cartesi
 import { beginMarks } from "./extension-core.js";
 import { BG_INK } from "./polar-core.js";
 
+/** Options of `candlestick()`. */
 export interface CandlestickOptions extends CartesianOptions {
   /** Columns are borrowed, never copied. */
   readonly x: ArrayLike<number>;
@@ -38,8 +40,11 @@ export interface CandlestickOptions extends CartesianOptions {
   readonly high: ArrayLike<number>;
   readonly low: ArrayLike<number>;
   readonly close: ArrayLike<number>;
+  /** Drawn as bars in a pane under the prices. */
   readonly volume?: ArrayLike<number>;
+  /** Paint when the close is at or above the open. Defaults to `#2a9d58`. */
   readonly upColor?: string;
+  /** Paint when the close is below the open. Defaults to `#d1495b`. */
   readonly downColor?: string;
 }
 export interface CandlestickPoint {
@@ -123,6 +128,7 @@ function pointOf(s: CandlestickState, rank: number): CandlestickPoint {
   };
 }
 
+/** The candlestick chart type, for `mount()`, the framework packages and server rendering. */
 export const candlestickDriver: TableDriver<
   CandlestickOptions,
   CandlestickState,
@@ -297,7 +303,7 @@ export const candlestickDriver: TableDriver<
         undefined,
         true,
       ),
-      xg = svg.children[2];
+      xg = frameLayer(svg, X_AXIS_LAYER);
     if (o.xAxis?.label) full.height -= 18;
     const plotLeft = (full.left = price.left),
       plotWidth = (full.width = price.width);
@@ -475,8 +481,8 @@ export const candlestickDriver: TableDriver<
     paintBodies(marks, "candle", bodies, colors);
     let volume: Element | undefined;
     let overlay: Element | null = null;
-    // The shared Cartesian frame reserves slots 0–4 before the volume and overlay layers.
-    for (let i = 5, child; (child = svg.children[i]); i++) {
+    // The volume and overlay layers follow the shared frame.
+    for (let i = FRAME_LAYERS, child; (child = svg.children[i]); i++) {
       const cls = child.getAttribute("class");
       if (cls === "axylo-volume") volume = child;
       else if (cls === "axylo-overlay") overlay = child;
@@ -571,6 +577,7 @@ export const candlestickDriver: TableDriver<
 export type CandlestickHost = ShellHost<CandlestickOptions, CandlestickPoint>;
 type CandlestickFeature = AnyFeature<CandlestickHost>;
 
+/** Mounts a candlestick chart into `element`, with only the features you pass. */
 export function candlestick<const Features extends readonly CandlestickFeature[]>(
   element: HTMLElement,
   options: CandlestickOptions,
@@ -578,6 +585,7 @@ export function candlestick<const Features extends readonly CandlestickFeature[]
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<CandlestickOptions, CandlestickPoint, CapabilitiesOf<Features>>;
+/** Mounts a candlestick chart into `element`, with only the features you pass. */
 export function candlestick<
   const Features extends readonly CandlestickFeature[] | undefined = undefined,
 >(

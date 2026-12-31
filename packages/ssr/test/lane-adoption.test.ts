@@ -138,6 +138,7 @@ function serverTree<S, P>(driver: ChartDriver<Options, S, P>, opts: Options) {
         "aria-label": opts.label,
         "aria-describedby": "lanes-summary",
         "data-axylo-ssr": "1",
+        "data-axylo-v": "1",
         "data-axylo-driver": driver.kind + " 1 en",
       },
       [

@@ -45,9 +45,12 @@ type Positions =
   | { readonly x: ArrayLike<number>; readonly categories?: never };
 type BarData = Positions & { readonly series: readonly AlignedSeries[] };
 interface BarSettings extends CartesianOptions {
+  /** Defaults to `vertical`. */
   readonly orientation?: "vertical" | "horizontal";
+  /** Places the series side by side or on top of each other. Defaults to `grouped`. */
   readonly mode?: "grouped" | "stacked";
 }
+/** Options of `bar()`. */
 export type BarOptions = BarSettings & (BarData | { readonly data: BarData });
 
 export interface BarPoint extends AlignedPoint {
@@ -73,6 +76,7 @@ function coordinate(value: number): string {
   return fraction ? whole + (fractions[fraction] ??= String(fraction / 100).slice(1)) : String(whole);
 }
 
+/** The bar chart type, for `mount()`, the framework packages and server rendering. */
 export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
   cssTheme: true,
   adoptSvg: adoptSeriesMarks,
@@ -354,6 +358,7 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
 export type BarHost = ShellHost<BarOptions, BarPoint>;
 type BarFeature = AnyFeature<BarHost>;
 
+/** Mounts a bar chart into `element`, with only the features you pass. */
 export function bar<const Features extends readonly BarFeature[]>(
   element: HTMLElement,
   options: BarOptions,
@@ -361,6 +366,7 @@ export function bar<const Features extends readonly BarFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<BarOptions, BarPoint, CapabilitiesOf<Features>>;
+/** Mounts a bar chart into `element`, with only the features you pass. */
 export function bar<const Features extends readonly BarFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: BarOptions,

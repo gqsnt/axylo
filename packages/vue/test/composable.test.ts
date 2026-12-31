@@ -5,7 +5,7 @@ import { useAxyloChart } from "../src/composable.js";
 
 const { onMounted } = vi.hoisted(() => ({ onMounted: vi.fn<(callback: () => void) => void>() }));
 
-vi.mock("vue", () => ({ onMounted }));
+vi.mock("vue", () => ({ onMounted, onActivated: () => {} }));
 
 beforeEach(() => {
   onMounted.mockClear();

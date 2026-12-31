@@ -8,19 +8,26 @@ import { pieDriver } from "axylo/charts/pie";
 import { radarDriver } from "axylo/charts/radar";
 import { scatterDriver } from "axylo/charts/scatter";
 import { waterfallDriver } from "axylo/charts/waterfall";
+import type { AxyloFeatures } from "@axylo/framework-core";
 import type { ChartDriver } from "axylo/shell";
-import { AxyloChart } from "./component.js";
+import { AxyloChart, type AxyloChartProps } from "./component.js";
 
-export type SolidChartProps<Options, Point, Delta = never> = Omit<
-  Parameters<typeof AxyloChart<Options, unknown, Point, Delta>>[0],
-  "driver"
->;
+/** Props of a component whose chart type is fixed, such as `AxyloLine`. */
+export type SolidChartProps<
+  Options,
+  Point,
+  Delta = never,
+  Features extends AxyloFeatures<Options, Point, Delta> = AxyloFeatures<Options, Point, Delta>,
+> = Omit<AxyloChartProps<Options, unknown, Point, Delta, Features>, "driver">;
 
+/** Makes a component for one chart driver, including your own. */
 export function createSolidChart<Options, State, Point, Delta = never>(
   driver: ChartDriver<Options, State, Point, Delta>,
 ) {
-  return (props: SolidChartProps<Options, Point, Delta>) => {
-    const config = { driver } as SolidChartProps<Options, Point, Delta> & { driver: typeof driver };
+  return <const Features extends AxyloFeatures<Options, Point, Delta> = AxyloFeatures<Options, Point, Delta>>(
+    props: SolidChartProps<Options, Point, Delta, Features>,
+  ): HTMLDivElement => {
+    const config = { driver } as unknown as AxyloChartProps<Options, State, Point, Delta, Features>;
 
     // Let the component's effect read the current prop values.
     for (const key of Reflect.ownKeys(props)) {

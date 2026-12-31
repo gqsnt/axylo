@@ -5,6 +5,7 @@ import { onZoomDomain, type ZoomCapability } from './zoom.js';
 
 export type { SyncKey };
 
+/** Options of `syncCharts()` and `createSyncGroup()`. */
 export interface SyncOptions {
   /** Link reading focus (default true). */
   readonly focus?: boolean;

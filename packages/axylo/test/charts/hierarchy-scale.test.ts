@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DiagnosticSink, RenderEnv } from "../../src/shell/contracts";
 import { treeDriver, type TreeOptions, type TreeState } from "../../src/charts/tree";
 import { treemapDriver } from "../../src/charts/treemap";
+import type { HierarchyData } from "../../src/charts/treemap";
 import { sunburstDriver } from "../../src/charts/sunburst";
 import { COMPOUND_THRESHOLD, PALETTE, fillForSlot, hierarchyResolveKey, type HierarchyState } from "../../src/charts/hierarchy-core";
 import { color } from "../../src/charts/basic-core";
@@ -199,7 +200,7 @@ describe("subtree key map", () => {
     { id: "B", parent: "r", label: "beta" },
     { id: "b1", parent: "B", label: "leaf", value: 3 },
   ];
-  const prepMap = (data: unknown): HierarchyState => {
+  const prepMap = (data: HierarchyData): HierarchyState => {
     const p = treemapDriver.prepare({ data, label: "K" }, sink);
     if (!p.ok) throw new Error("rejected");
     return p.state;

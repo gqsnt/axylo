@@ -17,6 +17,6 @@
   const chart = line(host, {label: "Sessions by channel", data});
   chart.on("select", detail => {
     const output = document.getElementById("picked");
-    if (output && detail && typeof detail === "object" && "text" in detail) output.textContent = String(detail.text);
+    if (output && detail) output.textContent = detail.text;
   });
 </script>

@@ -21,11 +21,14 @@ type CalendarData =
 interface CalendarSettings extends BasicOptions {
   /** 0 = weeks start on Sunday (default), 1 = Monday. */
   readonly weekStart?: 0 | 1;
+  /** First day drawn, as `YYYY-MM-DD`. Defaults to the first date in the data. */
   readonly startDate?: string;
+  /** Last day drawn, as `YYYY-MM-DD`. Defaults to the last date in the data. */
   readonly endDate?: string;
   /** Value domain of the colour ramp; defaults to the observed data range. */
   readonly colorRange?: readonly [number, number];
 }
+/** Options of `calendar()`. */
 export type CalendarOptions = CalendarSettings & (CalendarData | { readonly data: CalendarData });
 export interface CalendarPoint {
   readonly index: number;
@@ -100,6 +103,7 @@ const pointOf = (s: CalendarState, index: number): CalendarPoint => {
 
 const GRID = "axylo-calendar";
 
+/** The calendar heatmap chart type, for `mount()`, the framework packages and server rendering. */
 export const calendarDriver: TableDriver<CalendarOptions, CalendarState, CalendarPoint> = {
   cssTheme: true,
   adoptSvg: { slots: cursorSlots, layer: GRID },
@@ -335,6 +339,7 @@ export const calendarDriver: TableDriver<CalendarOptions, CalendarState, Calenda
 export type CalendarHost = ShellHost<CalendarOptions, CalendarPoint>;
 type CalendarFeature = AnyFeature<CalendarHost>;
 
+/** Mounts a calendar heatmap into `element`, with only the features you pass. */
 export function calendar<const Features extends readonly CalendarFeature[]>(
   element: HTMLElement,
   options: CalendarOptions,
@@ -342,6 +347,7 @@ export function calendar<const Features extends readonly CalendarFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<CalendarOptions, CalendarPoint, CapabilitiesOf<Features>>;
+/** Mounts a calendar heatmap into `element`, with only the features you pass. */
 export function calendar<const Features extends readonly CalendarFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: CalendarOptions,

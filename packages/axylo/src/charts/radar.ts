@@ -48,20 +48,31 @@ import {
 
 export interface RadarAxis {
   readonly name: string;
+  /** Value at the centre. Defaults to 0. */
   readonly min?: number;
+  /** Value at the edge. Defaults to the largest value on this axis. */
   readonly max?: number;
 }
 export interface RadarSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** One value per axis. */
   readonly values: ArrayLike<number>;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
+  /** From 0 to 1. Defaults to 0.2. */
   readonly fillOpacity?: number;
 }
+/** Options of `radar()`. */
 export interface RadarOptions extends BasicOptions {
+  /** Three or more. A string is a name with the default range. */
   readonly axes: readonly (string | RadarAxis)[];
   readonly series: readonly RadarSeries[];
+  /** Defaults to `polygon`. */
   readonly grid?: "polygon" | "circle";
+  /** Number of grid rings, from 1 to 10. Defaults to 4. */
   readonly levels?: number;
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
 }
 export interface RadarPoint {
@@ -369,6 +380,7 @@ export function radarLookup(s: RadarState): LookupIndex {
   };
 }
 
+/** The radar chart type, for `mount()`, the framework packages and server rendering. */
 export const radarDriver: TableDriver<RadarOptions, RadarState, RadarPoint> = {
   cssTheme: true,
   adoptSvg: adoptRootCursor,
@@ -379,6 +391,7 @@ export const radarDriver: TableDriver<RadarOptions, RadarState, RadarPoint> = {
   summary: radarSummary,
   readPoint: radarRead,
   seriesIndex: (s, index) => Math.floor(index / s.names.length),
+  sourceIndex: (s, index) => index % s.names.length,
   navigate: radarNavigate,
   table: radarTable,
   createLookup: radarLookup,
@@ -407,6 +420,7 @@ export const radarDriver: TableDriver<RadarOptions, RadarState, RadarPoint> = {
 export type RadarHost = ShellHost<RadarOptions, RadarPoint>;
 type RadarFeature = AnyFeature<RadarHost>;
 
+/** Mounts a radar chart into `element`, with only the features you pass. */
 export function radar<const Features extends readonly RadarFeature[]>(
   element: HTMLElement,
   options: RadarOptions,
@@ -414,6 +428,7 @@ export function radar<const Features extends readonly RadarFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<RadarOptions, RadarPoint, CapabilitiesOf<Features>>;
+/** Mounts a radar chart into `element`, with only the features you pass. */
 export function radar<const Features extends readonly RadarFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: RadarOptions,

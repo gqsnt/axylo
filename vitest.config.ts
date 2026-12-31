@@ -29,6 +29,7 @@ export default defineConfig(({ mode }) => {
       // Forked processes with --expose-gc: some tests force a collection to check that dropped rows are released.
       pool: "forks",
       execArgv: ["--expose-gc"],
+      setupFiles: ["packages/axylo/test/support/fast-check.ts"],
       testTimeout: browser ? 60_000 : 10_000,
       hookTimeout: browser ? 120_000 : 10_000,
       // Each file drives a Chrome of its own.

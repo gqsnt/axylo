@@ -1,8 +1,12 @@
 // axylo/features/rows: row objects to borrowed-ready Float64Array columns, for callers whose data is per row.
+/** Which fields of a row become columns. */
 export interface RowFields<Row> {
+  /** Field of the x position. */
   readonly x: keyof Row & string;
+  /** Field or fields of the values. Each becomes a series of that name. */
   readonly y: readonly (keyof Row & string)[] | (keyof Row & string);
 }
+/** Columns ready for `data` of a line or area chart. */
 export interface RowColumns {
   readonly x: Float64Array;
   readonly series: readonly { readonly name: string; readonly values: Float64Array }[];
@@ -15,6 +19,7 @@ const num = (v: unknown): number => {
   return Number.isFinite(n) ? n : NaN;
 };
 
+/** Turns an array of row objects into the columns charts read. */
 export function fromRows<Row extends object>(
   rows: readonly Row[],
   fields: RowFields<Row>,

@@ -170,6 +170,7 @@ function boxFixture(opts: Options) {
         "aria-label": opts.label,
         "aria-describedby": "boxes-summary",
         "data-axylo-ssr": "1",
+        "data-axylo-v": "1",
         "data-axylo-driver": "boxplot 1 en",
       },
       [

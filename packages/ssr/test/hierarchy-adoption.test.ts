@@ -84,6 +84,7 @@ function server(driver: Driver, input: TreemapOptions) {
         "aria-label": "Portfolio",
         "aria-describedby": "portfolio-summary",
         "data-axylo-ssr": "1",
+        "data-axylo-v": "1",
         "data-axylo-driver": driver.kind + " 1 en",
       },
       [
@@ -113,7 +114,12 @@ for (const driver of [treemapDriver, sunburstDriver]) {
       await chart.ready;
       expect(doc.created).toBe(0);
       expect(doc.activeElement).toBe(svg);
-      expect(Object.fromEntries(svg.attrEntries())).toEqual(serverAttrs);
+      expect(Object.fromEntries(svg.attrEntries())).toEqual({
+        ...serverAttrs,
+        role: "application",
+        tabindex: "0",
+        "aria-roledescription": "chart",
+      });
       expect(svg.children.map((node) => node.toHTML())).toEqual(serverMarks);
       const originalSvg = svg.toHTML();
       const adopted = marks(svg);

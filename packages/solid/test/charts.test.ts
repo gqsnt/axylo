@@ -85,10 +85,10 @@ test("the public wrappers bind their corresponding drivers and option types", ()
   AxyloDonut({ options: { data: [] } });
   expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(donutDriver);
 
-  expectTypeOf(AxyloLine).parameter(0).toHaveProperty("options").toEqualTypeOf<LineOptions>();
-  expectTypeOf(AxyloBar).parameter(0).toHaveProperty("options").toEqualTypeOf<BarOptions>();
-  expectTypeOf(AxyloScatter).parameter(0).toHaveProperty("options").toEqualTypeOf<ScatterOptions>();
-  expectTypeOf(AxyloDonut).parameter(0).toHaveProperty("options").toEqualTypeOf<DonutOptions>();
+  expectTypeOf(AxyloLine).parameter(0).toHaveProperty("options").toEqualTypeOf<LineOptions | null | undefined>();
+  expectTypeOf(AxyloBar).parameter(0).toHaveProperty("options").toEqualTypeOf<BarOptions | null | undefined>();
+  expectTypeOf(AxyloScatter).parameter(0).toHaveProperty("options").toEqualTypeOf<ScatterOptions | null | undefined>();
+  expectTypeOf(AxyloDonut).parameter(0).toHaveProperty("options").toEqualTypeOf<DonutOptions | null | undefined>();
 });
 
 test("AxyloArea and AxyloHistogram bind their drivers and option types", () => {
@@ -104,8 +104,8 @@ test("AxyloArea and AxyloHistogram bind their drivers and option types", () => {
   expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(histogramDriver);
   expect(histogramRendered).toBe(vi.mocked(AxyloChart).mock.results.at(-1)?.value);
 
-  expectTypeOf(AxyloArea).parameter(0).toHaveProperty("options").toEqualTypeOf<AreaOptions>();
-  expectTypeOf(AxyloHistogram).parameter(0).toHaveProperty("options").toEqualTypeOf<HistogramOptions>();
+  expectTypeOf(AxyloArea).parameter(0).toHaveProperty("options").toEqualTypeOf<AreaOptions | null | undefined>();
+  expectTypeOf(AxyloHistogram).parameter(0).toHaveProperty("options").toEqualTypeOf<HistogramOptions | null | undefined>();
   expectTypeOf(AxyloArea).parameter(0).not.toHaveProperty("driver");
   expectTypeOf(AxyloHistogram).parameter(0).not.toHaveProperty("driver");
 });

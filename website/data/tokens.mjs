@@ -38,6 +38,5 @@ export const tokens = [
 export const internalTokens = [
   '--axylo-stylesheet',
   '--axylo-backdrop',
-  '--axylo-forced-series',
   '--axylo-dash-contrast',
 ];
