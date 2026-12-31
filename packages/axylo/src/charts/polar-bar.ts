@@ -30,9 +30,11 @@ export interface PolarBarSeries {
 }
 /** Options of `polarBar()` and `rose()`. */
 export interface PolarBarOptions extends BasicOptions {
+  /** One name per sector, clockwise from the top. */
   readonly categories: readonly string[];
   /** A single series, when `series` is not given. */
   readonly values?: ArrayLike<number>;
+  /** Several values per category. For a single one, use `values`. */
   readonly series?: readonly PolarBarSeries[];
   /** `radial` (default) bends bars around rings. `rose` and `stacked` draw wedges. */
   readonly mode?: "rose" | "radial" | "stacked";

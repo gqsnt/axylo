@@ -27,6 +27,7 @@ import {
 
 export type { SyncGroup, SyncKey, SyncMember, SyncOptions } from "./features/sync-core.js";
 
+/** Links the crosshair, and on request the zoom, of the charts that join. */
 export function createSyncGroup(options?: SyncOptions): SyncGroup {
   return createGroup(options, adoptReadoutCss);
 }

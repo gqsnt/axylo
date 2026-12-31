@@ -212,7 +212,9 @@ let titleCounter = 0;
 
 /** Options of `title()`. */
 export interface TitleOptions {
+  /** Heading above the plot. */
   readonly title: string;
+  /** Line under the title. */
   readonly subtitle?: string;
 }
 
@@ -277,37 +279,51 @@ export function createTitle(
 
 /** A rule across the plot at one value. */
 export interface LineAnnotation {
+  /** A rule. */
   readonly kind: "line";
   /** The value axis of a dual-axis chart. Defaults to `left`. */
   readonly yAxis?: "left" | "right";
   /** The axis `value` is on. */
   readonly axis: "x" | "y";
+  /** Where the rule is. */
   readonly value: number;
+  /** Text beside it. */
   readonly label?: string;
+  /** Any CSS paint. Defaults to the reference colour of the theme. */
   readonly color?: string;
 }
 
 /** A shaded range across the plot. */
 export interface BandAnnotation {
+  /** A shaded range. */
   readonly kind: "band";
   /** The value axis of a dual-axis chart. Defaults to `left`. */
   readonly yAxis?: "left" | "right";
   /** The axis `from` and `to` are on. */
   readonly axis: "x" | "y";
+  /** Start of the range. */
   readonly from: number;
+  /** End of the range. */
   readonly to: number;
+  /** Text beside it. */
   readonly label?: string;
+  /** Any CSS paint. Defaults to the reference colour of the theme. */
   readonly color?: string;
 }
 
 /** A labelled dot. */
 export interface PointAnnotation {
+  /** A mark on one position. */
   readonly kind: "point";
   /** The value axis of a dual-axis chart. Defaults to `left`. */
   readonly yAxis?: "left" | "right";
+  /** Position on the x axis. */
   readonly x: number;
+  /** Position on the value axis. */
   readonly y: number;
+  /** Text beside it. */
   readonly label: string;
+  /** Any CSS paint. Defaults to the reference colour of the theme. */
   readonly color?: string;
 }
 
@@ -315,6 +331,7 @@ export type AnnotationItem = LineAnnotation | BandAnnotation | PointAnnotation;
 
 /** Options of `annotations()`. */
 export interface AnnotationsOptions {
+  /** What to draw. */
   readonly items: readonly AnnotationItem[];
 }
 

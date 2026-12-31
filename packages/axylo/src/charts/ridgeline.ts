@@ -52,9 +52,11 @@ export type RidgelineSeries = AlignedSeries;
 export interface RidgelineOptions extends BasicOptions {
   /** Shared x coordinates for sampled series. Without x, estimate a density from each series' samples. */
   readonly x?: ArrayLike<number>;
+  /** One ridge each, from the top down. */
   readonly series: readonly RidgelineSeries[];
   /** Fraction of a ridge's height shared with the next lane. Defaults to 0.45. */
   readonly overlap?: number;
+  /** Settings of the value axis: its title, its ticks and their format. */
   readonly xAxis?: AxisOptions;
 }
 

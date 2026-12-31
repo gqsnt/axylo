@@ -18,7 +18,11 @@ export interface EditorialLineOptions extends LineOptions {
   /** Credit under the plot. */
   readonly source?: string;
   /** Epoch milliseconds, shown in this zone on the axis and in every reading. */
-  readonly time?: boolean | { readonly timeZone?: string; readonly locale?: string };
+  readonly time?: boolean | {
+        /** An IANA time zone, such as `Europe/Paris`. Defaults to `UTC`. */
+        readonly timeZone?: string;
+        /** BCP 47 locale of the dates. Defaults to the reader's. */
+        readonly locale?: string };
   /** "$" prefixes, "%" suffixes, and other units follow after a space. */
   readonly unit?: string;
 }

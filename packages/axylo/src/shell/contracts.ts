@@ -45,7 +45,9 @@ export type DiagnosticSeverity = 'error' | 'warning' | 'hint';
  * `if (__DEV__)` branch so the production bundle drops both the text and its construction.
  */
 export interface Diagnostic {
+  /** Its [reference](diagnostics.md) explains the cause and the fix. */
   readonly code: DiagnosticCode;
+  /** An `error` rejects the chart or shows its error state, a `warning` uses a fallback, a `hint` changes nothing. */
   readonly severity: DiagnosticSeverity;
   /** The option it is about, such as `series[0].values`. */
   readonly field?: string;
@@ -137,8 +139,11 @@ export type FeatureIdCheck<Features> = [FirstDuplicate<IdsOf<Features>>] extends
 
 /** Frame-1 keyboard reading of one point: exact, built eagerly with the summary. */
 export interface KeyboardReading<Point> {
+  /** Position of the datum in the chart. */
   readonly index: number;
+  /** The datum, typed for the chart. */
   readonly point: Point;
+  /** The sentence a screen reader hears. */
   readonly text: string;
 }
 
@@ -313,10 +318,13 @@ export interface ChartEvents<Point = unknown> {
   readonly hover: HoverReading<Point> | null;
   /** The visible x domain after a zoom, pan or brush; null after a reset. */
   readonly view: readonly [number, number] | null;
+  /** The data needs attention. */
   readonly diagnostic: Diagnostic;
   /** The first frame was painted. Emitted once; `chart.ready` also serves listeners added later. */
   readonly ready: null;
+  /** The chart took a new size. */
   readonly resize: null;
+  /** A frame was painted. */
   readonly render: null;
 }
 
@@ -338,6 +346,7 @@ export interface ShellChartBase<Options, Point> {
   focus(index?: number): void;
   /** Shows the data as an accessible table over the plot, at the zero-based `page`. */
   openTable(page?: number): void;
+  /** Shows the plot again. */
   closeTable(): void;
   /** The datum keyboard focus is on, or null. */
   readonly readout: () => KeyboardReading<Point> | null;

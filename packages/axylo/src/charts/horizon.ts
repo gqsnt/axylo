@@ -31,6 +31,7 @@ export type HorizonSeries = Omit<AlignedSeries, "color">;
 
 /** Options of `horizon()`. */
 export interface HorizonOptions extends BasicOptions {
+  /** Numbers shared by every series. Epoch milliseconds for time. */
   readonly x: ArrayLike<number>;
   /** One compact lane per series, using the same x coordinates and a common magnitude scale. */
   readonly series: readonly HorizonSeries[];
@@ -40,6 +41,7 @@ export interface HorizonOptions extends BasicOptions {
   readonly positiveColor?: string;
   /** Paint of values below zero. Defaults to the second series colour. */
   readonly negativeColor?: string;
+  /** Settings of the x axis: its title, its ticks and their format. */
   readonly xAxis?: AxisOptions;
 }
 

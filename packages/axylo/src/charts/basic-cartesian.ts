@@ -51,7 +51,9 @@ export interface CartesianOptions extends BasicOptions {
   readonly xDomain?: Domain;
   /** The visible y range, as `[min, max]`. Defaults to a range that fits the data. */
   readonly yDomain?: Domain;
+  /** Settings of the x axis: its title, its ticks and their format. */
   readonly xAxis?: AxisOptions;
+  /** Settings of the y axis: its title, its ticks and their format. */
   readonly yAxis?: AxisOptions;
 }
 
@@ -189,7 +191,8 @@ export function axes(
   const y = fitYAxis(
     plot,
     env.width,
-    axis(yDomain, plot.height, 36, options.yAxis, "yAxis", yCategories),
+    // Names in a column need a line each; numbers read better with air between them.
+    axis(yDomain, plot.height, yCategories ? 20 : 36, options.yAxis, "yAxis", yCategories),
   );
   const group = renderFrame(svg, {
     plot,

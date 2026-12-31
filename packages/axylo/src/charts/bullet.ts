@@ -22,6 +22,7 @@ import { clamp, dotFocus, finite, numberFormat, plotOf, readOf, wrapPrepared, cu
 
 /** One measure with its own scale. */
 export interface BulletItem {
+  /** Name of the measure. */
   readonly label: string;
   /** Zero or more. */
   readonly value: number;
@@ -38,6 +39,7 @@ export interface BulletItem {
 }
 /** Several measures in one chart. */
 export interface BulletItemsOptions extends BasicOptions {
+  /** One bar each, on a scale of its own. */
   readonly items: readonly BulletItem[];
   /** Defaults to `horizontal`. */
   readonly orientation?: "horizontal" | "vertical";

@@ -29,6 +29,7 @@ import {
 import { BG_INK, INK, inkOn, cursorPass, open, put } from "./polar-core.js";
 
 export interface FunnelStage {
+  /** Name of the stage. */
   readonly name: string;
   /** Zero or more. */
   readonly value: number;
@@ -41,6 +42,7 @@ export interface FunnelOptions extends BasicOptions {
   readonly stages?: readonly FunnelStage[];
   /** Stage names, with one entry in `values` each. */
   readonly categories?: readonly string[];
+  /** One value per name in `categories`, in place of `stages`. */
   readonly values?: ArrayLike<number>;
   /** Defaults to `funnel`. A `pyramid` gives each stage a height proportional to its value. */
   readonly mode?: "funnel" | "pyramid";

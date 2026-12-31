@@ -8,7 +8,9 @@ export interface RowFields<Row> {
 }
 /** Columns ready for `data` of a line or area chart. */
 export interface RowColumns {
+  /** The x column. */
   readonly x: Float64Array;
+  /** One column of values per series. */
   readonly series: readonly { readonly name: string; readonly values: Float64Array }[];
 }
 

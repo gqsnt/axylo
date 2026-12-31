@@ -57,6 +57,7 @@ export interface BubbleSeries {
 }
 /** Options of `bubble()`. */
 export interface BubbleOptions extends CartesianOptions {
+  /** One group of bubbles each. */
   readonly series: readonly BubbleSeries[];
   /** Radius in CSS px of the largest size (default 24); area stays proportional to size (r ∝ √size). */
   readonly maxRadius?: number;

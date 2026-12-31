@@ -33,6 +33,7 @@ import {
 } from "./extension-core.js";
 
 interface DumbbellData {
+  /** One name per row. */
   readonly categories: readonly string[];
   /** One value per category. */
   readonly start: ArrayLike<number>;
@@ -48,7 +49,10 @@ interface DumbbellSettings extends CartesianOptions {
   readonly orientation?: "horizontal" | "vertical";
 }
 /** Options of `dumbbell()`. */
-export type DumbbellOptions = DumbbellSettings & (DumbbellData | { readonly data: DumbbellData });
+export type DumbbellOptions = DumbbellSettings & (DumbbellData | {
+  /** The data as one object, in place of the same fields at the top level. */
+  readonly data: DumbbellData;
+});
 export interface DumbbellPoint {
   readonly index: number;
   readonly category: string;

@@ -41,7 +41,11 @@ import { alignedColumn, createAlignedLookup, groupedGrids, project, renderGridFr
 /** Options of `area()` and `themeRiver()`. */
 export interface AreaOptions extends CartesianOptions {
   /** Columns: one x position and one value per series for each row. Read in place, never copied. */
-  readonly data: { readonly x: ArrayLike<number>; readonly series: readonly AlignedSeries[] };
+  readonly data: {
+        /** Numbers, each once. Epoch milliseconds for time. */
+        readonly x: ArrayLike<number>;
+        /** One area each, from the bottom up when stacked. */
+        readonly series: readonly AlignedSeries[] };
   /** Defaults to `overlay`. Use `normalized` for percentages, stacking each sign separately. */
   readonly mode?: "overlay" | "stacked" | "normalized";
   /** `wiggle` stacks the series around a flowing centre line, as a stream graph. Normalized stacks always start at zero. */

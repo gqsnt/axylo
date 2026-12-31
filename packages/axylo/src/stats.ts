@@ -33,6 +33,7 @@ export type XValue = number | string | Date;
 /** Rows, or the same values as columns by field name (the structural input the transforms read). */
 export type Data<Row> = readonly Row[] | { readonly columns: { readonly [K in keyof Row]: ArrayLike<Row[K]> } };
 
+/** How quantiles are interpolated: type 7, the default of R and NumPy. */
 export const QUANTILE_CONVENTION = 'R-7' as const;
 export const BOXPLOT_CONVENTION = {
   quantile: QUANTILE_CONVENTION,

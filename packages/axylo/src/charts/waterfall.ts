@@ -33,6 +33,7 @@ import {
 
 export type WaterfallKind = "delta" | "subtotal" | "total";
 export interface WaterfallStep {
+  /** Name of the bar. */
   readonly label: string;
   /** The change this step adds. A subtotal or total can leave it out. */
   readonly value?: number;
@@ -41,20 +42,26 @@ export interface WaterfallStep {
   /** Any CSS paint. Defaults to a colour for increases, decreases or totals. */
   readonly color?: string;
 }
-type WaterfallData =
-  | { readonly steps: readonly WaterfallStep[] }
-  | {
-      readonly categories: readonly string[];
-      readonly values: ArrayLike<number>;
-      readonly kinds?: readonly WaterfallKind[];
-    };
+type WaterfallData = {
+  /** The bars, in reading order. */
+  readonly steps: readonly WaterfallStep[];
+} | {
+  /** Names of the bars, when the data is in columns. */
+  readonly categories: readonly string[];
+  /** One change per category. */
+  readonly values: ArrayLike<number>;
+  /** What each bar is. Defaults to `delta` for all. */
+  readonly kinds?: readonly WaterfallKind[];
+};
 interface WaterfallSettings extends CartesianOptions {
   /** Defaults to `vertical`. */
   readonly orientation?: "vertical" | "horizontal";
 }
 /** Options of `waterfall()`. */
-export type WaterfallOptions = WaterfallSettings &
-  (WaterfallData | { readonly data: WaterfallData });
+export type WaterfallOptions = WaterfallSettings & (WaterfallData | {
+  /** The data as one object, in place of the same fields at the top level. */
+  readonly data: WaterfallData;
+});
 export interface WaterfallPoint {
   readonly index: number;
   readonly label: string;

@@ -47,6 +47,7 @@ import {
 } from "./polar-core.js";
 
 export interface RadarAxis {
+  /** Name of the measure, at the end of its axis. */
   readonly name: string;
   /** Value at the centre. Defaults to 0. */
   readonly min?: number;
@@ -67,6 +68,7 @@ export interface RadarSeries {
 export interface RadarOptions extends BasicOptions {
   /** Three or more. A string is a name with the default range. */
   readonly axes: readonly (string | RadarAxis)[];
+  /** One outline each. */
   readonly series: readonly RadarSeries[];
   /** Defaults to `polygon`. */
   readonly grid?: "polygon" | "circle";

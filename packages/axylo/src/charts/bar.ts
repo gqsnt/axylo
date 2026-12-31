@@ -41,10 +41,19 @@ import {
 } from "./aligned-core.js";
 import { alignedColumn, lowerBound, project, renderGridFrame, xAt, type Domain } from "./cartesian-core.js";
 
-type Positions =
-  | { readonly categories: readonly string[]; readonly x?: never }
-  | { readonly x: ArrayLike<number>; readonly categories?: never };
-type BarData = Positions & { readonly series: readonly AlignedSeries[] };
+type Positions = {
+  /** One name per group of bars. */
+  readonly categories: readonly string[];
+  readonly x?: never;
+} | {
+  /** Numeric positions, in place of `categories`. */
+  readonly x: ArrayLike<number>;
+  readonly categories?: never;
+};
+type BarData = Positions & {
+  /** One set of bars each. */
+  readonly series: readonly AlignedSeries[];
+};
 interface BarSettings extends CartesianOptions {
   /** Defaults to `vertical`. */
   readonly orientation?: "vertical" | "horizontal";
@@ -52,10 +61,15 @@ interface BarSettings extends CartesianOptions {
   readonly mode?: "grouped" | "stacked" | "normalized";
 }
 /** Options of `bar()`. */
-export type BarOptions = BarSettings & (
-  | (BarData & { readonly data?: never })
-  | { readonly data: BarData; readonly categories?: never; readonly x?: never; readonly series?: never }
-);
+export type BarOptions = BarSettings & ((BarData & {
+  readonly data?: never;
+}) | {
+  /** The data as one object, in place of the same fields at the top level. */
+  readonly data: BarData;
+  readonly categories?: never;
+  readonly x?: never;
+  readonly series?: never;
+});
 
 export interface BarPoint extends AlignedPoint {
   readonly category?: string;

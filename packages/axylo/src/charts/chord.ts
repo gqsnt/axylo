@@ -24,6 +24,7 @@ import { selectRank } from "./select.js";
 export interface ChordLink {
   /** A string is a node id; a number is a node index. With `nodes` omitted, every reference is an id (numbers as `String(n)`). */
   readonly source: string | number;
+  /** Where the flow ends: a node id, or a position in `nodes`. */
   readonly target: string | number;
   /** Zero or more. */
   readonly value: number;
@@ -50,7 +51,14 @@ export interface ChordMatrixOptions extends ChordBaseOptions {
 /** Flows as a list of links. */
 export interface ChordLinksOptions extends ChordBaseOptions {
   /** The groups, in display order. Defaults to those the links name. */
-  readonly nodes?: readonly (string | { readonly id: string; readonly label?: string; readonly color?: string })[];
+  readonly nodes?: readonly (string | {
+        /** Unique. Links refer to it. */
+        readonly id: string;
+        /** Defaults to `id`. */
+        readonly label?: string;
+        /** Any CSS paint. Defaults to the next series colour of the theme. */
+        readonly color?: string })[];
+  /** Flows between groups, in place of a `matrix`. */
   readonly links: readonly ChordLink[];
   readonly labels?: never;
   readonly matrix?: never;
@@ -346,7 +354,7 @@ function chordDraw(s: ChordState, { width, height }: RenderEnv, svg: SVGSVGEleme
     // Names of thin neighbouring groups slide along the ring rather than overprint each other.
     t = last[+right] = Math.max(t, last[+right]! + labelGap);
     const x = c.x + side * ((r * r - t * t) ** 0.5 || 0), y = c.y + side * t;
-    put("text", { x, y: Math.min(height - 8, Math.max(8, y)), "dominant-baseline": "middle", "text-anchor": right ? "start" : "end", class: "axylo-slice-label axylo-text-halo" }, fitTick(s.labels[i]!, (right ? width - x : x) - 4));
+    put("text", { x, y: Math.min(height - 8, Math.max(8, y)), "font-size": 12, "dominant-baseline": "middle", "text-anchor": right ? "start" : "end", class: "axylo-slice-label axylo-text-halo" }, fitTick(s.labels[i]!, (right ? width - x : x) - 4));
   }
   if (hidden) report(s.sink, { code: "AX143", severity: "hint", count: hidden }, __DEV__ ? "Some chord group labels were hidden to fit the ring." : "");
 }

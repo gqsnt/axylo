@@ -36,9 +36,13 @@ import { BG_INK } from "./polar-core.js";
 export interface CandlestickOptions extends CartesianOptions {
   /** Columns are borrowed, never copied. */
   readonly x: ArrayLike<number>;
+  /** First price of each period. */
   readonly open: ArrayLike<number>;
+  /** Highest price of each period. */
   readonly high: ArrayLike<number>;
+  /** Lowest price of each period. */
   readonly low: ArrayLike<number>;
+  /** Last price of each period. */
   readonly close: ArrayLike<number>;
   /** Drawn as bars in a pane under the prices. */
   readonly volume?: ArrayLike<number>;

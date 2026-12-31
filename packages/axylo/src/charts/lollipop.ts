@@ -45,17 +45,33 @@ export interface LollipopSeries {
   /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
-type Positions =
-  | { readonly categories: readonly string[]; readonly x?: never }
-  | { readonly x: ArrayLike<number>; readonly categories?: never };
-type LollipopData = Positions &
-  ({ readonly series: readonly LollipopSeries[]; readonly values?: never } | { readonly values: ArrayLike<number>; readonly series?: never });
+type Positions = {
+  /** One name per position. */
+  readonly categories: readonly string[];
+  readonly x?: never;
+} | {
+  /** Numeric positions, in place of `categories`. */
+  readonly x: ArrayLike<number>;
+  readonly categories?: never;
+};
+type LollipopData = Positions & ({
+  /** One set of heads each. */
+  readonly series: readonly LollipopSeries[];
+  readonly values?: never;
+} | {
+  /** One value per position, for a chart with a single series. */
+  readonly values: ArrayLike<number>;
+  readonly series?: never;
+});
 interface LollipopSettings extends CartesianOptions {
   /** Defaults to `vertical`. */
   readonly orientation?: "vertical" | "horizontal";
 }
 /** Options of `lollipop()`. */
-export type LollipopOptions = LollipopSettings & (LollipopData | { readonly data: LollipopData });
+export type LollipopOptions = LollipopSettings & (LollipopData | {
+  /** The data as one object, in place of the same fields at the top level. */
+  readonly data: LollipopData;
+});
 export interface LollipopPoint {
   readonly seriesIndex: number;
   readonly pointIndex: number;

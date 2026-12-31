@@ -128,7 +128,9 @@ export function createTooltip(
 
 /** Options of `interactive()`. */
 export interface InteractiveOptions<Point = unknown> {
+  /** Options of the tooltip. */
   readonly tooltip?: TooltipOptions<Point>;
+  /** Options of the guide. */
   readonly crosshair?: CrosshairOptions;
 }
 

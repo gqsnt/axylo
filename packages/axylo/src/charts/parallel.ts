@@ -23,7 +23,9 @@ import { listen } from "../features/pointer-frame.js";
 
 /** One vertical axis and its column of values. */
 export interface ParallelDimension {
+  /** An identifier of your own. The chart does not read it. */
   readonly key?: string;
+  /** Name above the axis. */
   readonly label: string;
   /** Borrowed column: never copied or mutated. */
   readonly values: ArrayLike<number>;

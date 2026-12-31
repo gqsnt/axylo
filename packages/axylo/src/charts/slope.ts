@@ -40,11 +40,16 @@ export interface SlopeSeries {
   readonly color?: string;
 }
 interface SlopeData {
+  /** Names of the moments compared, at least two. */
   readonly columns: readonly string[];
+  /** One line each. */
   readonly series: readonly SlopeSeries[];
 }
 /** Options of `slope()`. */
-export type SlopeOptions = CartesianOptions & (SlopeData | { readonly data: SlopeData });
+export type SlopeOptions = CartesianOptions & (SlopeData | {
+  /** The data as one object, in place of the same fields at the top level. */
+  readonly data: SlopeData;
+});
 export interface SlopePoint {
   readonly seriesIndex: number;
   readonly columnIndex: number;
@@ -198,6 +203,7 @@ function renderSlope(
           class: "axylo-label axylo-text-halo",
           x: right + 8,
           y: labelY[k]!,
+          "font-size": 12,
           "dominant-baseline": "central",
           "data-series": batches ? k : null,
         },

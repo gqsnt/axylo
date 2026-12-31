@@ -58,7 +58,9 @@ export interface LineSeries {
 export interface LineOptions {
   /** Columns: one x position and one value per series for each row. Read in place, never copied. */
   readonly data: {
+    /** Numbers in any order, each once. Epoch milliseconds for time. `regularX()` describes evenly spaced positions without a column. */
     readonly x: ArrayLike<number> | RegularX;
+    /** One line each. */
     readonly series: readonly LineSeries[];
   };
   /** The accessible name, which also opens the text summary. Without it the name is the chart type. */
@@ -67,14 +69,23 @@ export interface LineOptions {
   readonly xDomain?: readonly [number, number];
   /** The visible y range, as `[min, max]`. Defaults to a round range that fits the data. */
   readonly yDomain?: readonly [number, number];
+  /** Settings of the x axis: its title, its ticks and their format. */
   readonly xAxis?: {
+    /** Axis title. */
     readonly label?: string;
+    /** Formats a value on this axis, in tick labels and readings. */
     readonly format?: (v: number) => string;
     /** Optional label format for ticks only. Readings keep the full format. */
     readonly tickFormat?: (value: number) => string;
+    /** Returns the tick values for a domain and a suggested count. Defaults to round steps. */
     readonly ticks?: (min: number, max: number, count: number) => readonly number[];
   };
-  readonly yAxis?: { readonly label?: string; readonly format?: (v: number) => string };
+  /** Settings of the y axis: its title, its ticks and their format. */
+  readonly yAxis?: {
+        /** Axis title. */
+        readonly label?: string;
+        /** Formats a value on this axis, in tick labels and readings. */
+        readonly format?: (v: number) => string };
   /** Shared axis and reading format, with precedence over xAxis.format. */
   readonly xFormat?: (v: number) => string;
   /** Shared axis and reading format, with precedence over yAxis.format. */

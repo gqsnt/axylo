@@ -315,7 +315,9 @@ function gaugeDraw(
       }
       major += d;
       let [x, y] = polarPoint(c, innerR - 18, t);
-      if (Math.hypot(x - lx, y - ly) < 22) continue;
+      // The needle would strike through the inner number it points at; its tick stays, as do both range ends.
+      if (Math.hypot(x - lx, y - ly) < 22 || (k % n && Math.abs(t - a) * (innerR - 18) < tickSize))
+        continue;
       // The band below the hub is the readout's. Inner labels there are dropped; the range ends are
       // kept, and below R ≈ 80 they sit on the readout's row, so they rise above it, clear of the hub.
       // The band is as wide as the readout's text at 0.6em a character plus this label's half, never

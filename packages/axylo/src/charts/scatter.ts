@@ -52,6 +52,7 @@ export interface ScatterSeries {
 }
 /** Options of `scatter()`. */
 export interface ScatterOptions extends CartesianOptions {
+  /** One group of points each. */
   readonly series: readonly ScatterSeries[];
   /**
    * Coalesce filled interiors of dense radius-three clouds at device pixel ratio 1.

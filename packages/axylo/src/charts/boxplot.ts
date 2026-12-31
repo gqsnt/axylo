@@ -37,6 +37,7 @@ export interface BoxplotOptions extends BasicOptions {
   readonly series: readonly BoxplotSeries[];
   /** Multiplier of the IQR for the Tukey fences. Defaults to 1.5. */
   readonly whiskerFactor?: number;
+  /** Settings of the value axis: its title, its ticks and their format. */
   readonly yAxis?: AxisOptions;
 }
 

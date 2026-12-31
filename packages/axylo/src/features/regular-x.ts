@@ -8,8 +8,11 @@
  */
 
 export interface RegularX extends ArrayLike<number> {
+  /** The first position. */
   readonly start: number;
+  /** The distance between two positions. */
   readonly step: number;
+  /** The number of positions. */
   readonly length: number;
 }
 

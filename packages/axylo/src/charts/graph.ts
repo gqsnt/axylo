@@ -55,6 +55,7 @@ export interface GraphNode {
   readonly value?: number;
   /** Used by the `fixed` layout; any finite scale, normalized to the plot. */
   readonly x?: number;
+  /** Used by the `fixed` layout, growing downwards. */
   readonly y?: number;
   /** Any CSS paint. Defaults to the colour of the group. */
   readonly color?: string;
@@ -62,6 +63,7 @@ export interface GraphNode {
 export interface GraphEdge {
   /** A string is a node id; a number is a position in `nodes` (the input array, duplicates included). */
   readonly source: string | number;
+  /** Where the edge ends: a node id, or a position in `nodes`. */
   readonly target: string | number;
   /** Defaults to 1. */
   readonly weight?: number;
@@ -72,7 +74,9 @@ export interface GraphEdge {
 }
 /** Options of `graph()`. */
 export interface GraphOptions extends BasicOptions {
+  /** The nodes, in reading order. */
   readonly nodes: readonly GraphNode[];
+  /** The connections between them. */
   readonly edges: readonly GraphEdge[];
   /** Defaults to `force`, which gives the same positions for the same data. */
   readonly layout?: "force" | "circular" | "grid" | "fixed";

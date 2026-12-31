@@ -47,6 +47,7 @@ export interface HeatmapOptions extends BasicOptions {
   readonly cols?: number;
   /** Number of rows, when there are no `yLabels`. Defaults to what `values` fills. */
   readonly rows?: number;
+  /** The colour scale: its scheme, range and stops. */
   readonly color?: HeatmapColor;
   /** Draws each cell's value when the cell is large enough for the text. */
   readonly showValues?: boolean;

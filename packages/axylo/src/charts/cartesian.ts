@@ -75,25 +75,49 @@ interface LayerStyle {
 }
 interface XY {
   readonly x: ArrayLike<number>;
+  /** One value per position. A value that is not finite is a gap. */
   readonly y: ArrayLike<number>;
 }
 interface Range {
+  /** Lower bound of each row. */
   readonly low: ArrayLike<number>;
+  /** Upper bound of each row. */
   readonly high: ArrayLike<number>;
 }
 interface Group {
+  /** Name on the x axis. */
   readonly label: string;
+  /** Raw samples, in any order. */
   readonly values: ArrayLike<number>;
 }
-type BaselineLayer = LayerStyle & XY & { readonly kind: "area" | "bar" };
-type OtherLayer = LayerStyle &
-  (
-    | (XY & { readonly kind: "line" })
-    | (XY & { readonly kind: "scatter"; readonly radius?: number; readonly opacity?: number })
-    | (Range & { readonly kind: "band"; readonly x: ArrayLike<number> })
-    | (XY & Range & { readonly kind: "errorBar" })
-    | { readonly kind: "boxplot" | "violin"; readonly groups: readonly Group[] }
-  );
+type BaselineLayer = LayerStyle & XY & {
+  /** What the layer draws. */
+  readonly kind: "area" | "bar";
+};
+type OtherLayer = LayerStyle & ((XY & {
+  /** What the layer draws. */
+  readonly kind: "line";
+}) | (XY & {
+  /** What the layer draws. */
+  readonly kind: "scatter";
+  /** Radius of a point, in CSS pixels. */
+  readonly radius?: number;
+  /** Opacity of a point, from 0 to 1. */
+  readonly opacity?: number;
+}) | (Range & {
+  /** What the layer draws. */
+  readonly kind: "band";
+  /** One position per row. */
+  readonly x: ArrayLike<number>;
+}) | (XY & Range & {
+  /** What the layer draws. */
+  readonly kind: "errorBar";
+}) | {
+  /** What the layer draws. */
+  readonly kind: "boxplot" | "violin";
+  /** One distribution each, for `boxplot` and `violin`. */
+  readonly groups: readonly Group[];
+});
 
 export type CartesianLayer = BaselineLayer | OtherLayer;
 
@@ -114,35 +138,48 @@ interface CartesianBase extends BasicOptions {
   readonly yDomain?: Domain;
   /** Range of the right axis, which appears when a layer uses it. */
   readonly yRightDomain?: Domain;
+  /** Settings of the x axis: its title, its ticks and their format. */
   readonly xAxis?: AxisOptions;
+  /** Settings of the left axis: its title, unit, ticks and their format. */
   readonly yAxis?: AxisOptions;
+  /** Settings of the right axis: its title, unit, ticks and their format. */
   readonly yRightAxis?: AxisOptions;
 }
 
 /** Options of `cartesian()`. */
-export type CartesianOptions = CartesianBase &
-  (
-    | {
-        readonly yScale?: "linear";
-        readonly yRightScale?: "linear";
-        readonly layers: readonly CartesianLayer[];
-      }
-    | {
-        readonly yScale: "log";
-        readonly yRightScale?: "linear";
-        readonly layers: readonly (OtherLayer | (BaselineLayer & { readonly yAxis: "right" }))[];
-      }
-    | {
-        readonly yScale?: "linear";
-        readonly yRightScale: "log";
-        readonly layers: readonly (OtherLayer | (BaselineLayer & { readonly yAxis?: "left" }))[];
-      }
-    | {
-        readonly yScale: "log";
-        readonly yRightScale: "log";
-        readonly layers: readonly OtherLayer[];
-      }
-  );
+export type CartesianOptions = CartesianBase & ({
+  /** Scale of the left axis. Defaults to `linear`. Bars and areas need a linear one. */
+  readonly yScale?: "linear";
+  /** Scale of the right axis. Defaults to `linear`. */
+  readonly yRightScale?: "linear";
+  /** What is drawn, from back to front. */
+  readonly layers: readonly CartesianLayer[];
+} | {
+  /** Scale of the left axis. Defaults to `linear`. Bars and areas need a linear one. */
+  readonly yScale: "log";
+  /** Scale of the right axis. Defaults to `linear`. */
+  readonly yRightScale?: "linear";
+  /** What is drawn, from back to front. */
+  readonly layers: readonly (OtherLayer | (BaselineLayer & {
+    readonly yAxis: "right";
+  }))[];
+} | {
+  /** Scale of the left axis. Defaults to `linear`. Bars and areas need a linear one. */
+  readonly yScale?: "linear";
+  /** Scale of the right axis. Defaults to `linear`. */
+  readonly yRightScale: "log";
+  /** What is drawn, from back to front. */
+  readonly layers: readonly (OtherLayer | (BaselineLayer & {
+    readonly yAxis?: "left";
+  }))[];
+} | {
+  /** Scale of the left axis. Defaults to `linear`. Bars and areas need a linear one. */
+  readonly yScale: "log";
+  /** Scale of the right axis. Defaults to `linear`. */
+  readonly yRightScale: "log";
+  /** What is drawn, from back to front. */
+  readonly layers: readonly OtherLayer[];
+});
 
 export interface CartesianPoint {
   readonly kind: CartesianLayer["kind"];
@@ -640,6 +677,8 @@ function envelope(
   const start = Math.max(0, lowerBound(count, state.xd[0], at) - 1);
   const end = Math.min(count, lowerBound(count, state.xd[1], at, true) + 1);
   const dense = end - start > 2 * plot.width * ratio;
+  // A short line marks every observation; a longer one is thinned.
+  const markerGap = plot.width >= 16 * (end - start) ? 0 : 52;
   const w = new Uint32Array(6);
   let run = "",
     rev = "",
@@ -707,7 +746,7 @@ function envelope(
       continue;
     }
     last = k;
-    if (!band && x - markerX >= 52) mark(k);
+    if (!band && x - markerX >= markerGap) mark(k);
     if (!dense) {
       append(k);
       continue;

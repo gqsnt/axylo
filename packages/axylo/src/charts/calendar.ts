@@ -15,9 +15,22 @@ import { inRange, numberText, plotFor, plotGeometry, round } from "./basic-carte
 import type { Plot } from "./cartesian-core.js";
 import { cursorSlots, beginCursor, gridLayer } from "./cursor.js";
 
-type CalendarData =
-  | { readonly dates: readonly string[]; readonly values: ArrayLike<number>; readonly entries?: never }
-  | { readonly entries: readonly { readonly date: string; readonly value: number }[]; readonly dates?: never };
+type CalendarData = {
+  /** Days as `YYYY-MM-DD`, each once. */
+  readonly dates: readonly string[];
+  /** One value per date. */
+  readonly values: ArrayLike<number>;
+  readonly entries?: never;
+} | {
+  /** The days as rows, in place of the two columns. */
+  readonly entries: readonly {
+    /** A day as `YYYY-MM-DD`. */
+    readonly date: string;
+    /** The value of the day. */
+    readonly value: number;
+  }[];
+  readonly dates?: never;
+};
 interface CalendarSettings extends BasicOptions {
   /** 0 = weeks start on Sunday (default), 1 = Monday. */
   readonly weekStart?: 0 | 1;
@@ -29,7 +42,10 @@ interface CalendarSettings extends BasicOptions {
   readonly colorRange?: readonly [number, number];
 }
 /** Options of `calendar()`. */
-export type CalendarOptions = CalendarSettings & (CalendarData | { readonly data: CalendarData });
+export type CalendarOptions = CalendarSettings & (CalendarData | {
+  /** The data as one object, in place of the same fields at the top level. */
+  readonly data: CalendarData;
+});
 export interface CalendarPoint {
   readonly index: number;
   readonly date: string;

@@ -206,6 +206,7 @@ export interface AnimateHost {
   readonly svg?: SVGSVGElement;
 }
 
+/** Moves marks to their new place after a data change. Does nothing under reduced motion. */
 export function animate(options: AnimateOptions = {}): AnyFeature<AnimateHost> {
   return {
     id: "animate",

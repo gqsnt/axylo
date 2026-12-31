@@ -40,7 +40,9 @@ export interface HistogramOptions extends BasicOptions {
   readonly bins?: number | "sturges" | "scott" | "fd";
   /** Any CSS paint. Defaults to the first series colour. */
   readonly color?: string;
+  /** Settings of the x axis: its title, its ticks and their format. */
   readonly xAxis?: AxisOptions;
+  /** Settings of the axis of counts: its title, its ticks and their format. */
   readonly yAxis?: AxisOptions;
 }
 export interface HistogramBin {

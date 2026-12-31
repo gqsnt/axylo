@@ -20,11 +20,19 @@ import { fitTick } from "./cartesian-core.js";
 import { color, inRange, navigateIndex, noHit, pageOf, report, type BasicOptions } from "./basic-core.js";
 import { BG_INK, clamp, dotFocus, edgeKeyOf, edgeResolveKey, finite, flowError, indexNodes, numberFormat, percentFormat, plotOf, readOf, rectFocus, wrapPrepared, cursorPass, open, put } from "./polar-core.js";
 
-export type SankeyNode = string | { readonly id: string; readonly label?: string; readonly color?: string };
+export type SankeyNode = string | {
+  /** Unique. Links refer to it. */
+  readonly id: string;
+  /** Defaults to `id`. */
+  readonly label?: string;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
+  readonly color?: string;
+};
 /** A flow between two nodes. */
 export interface SankeyLink {
   /** A string is a node id; a number is a node index. With `nodes` omitted, every reference is an id (numbers as `String(n)`). */
   readonly source: string | number;
+  /** Where the link ends: a node id, or a position in `nodes`. */
   readonly target: string | number;
   /** Zero or more. */
   readonly value: number;

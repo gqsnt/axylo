@@ -11,7 +11,9 @@ export interface TimeAxisOptions {
 }
 /** Ticks and labels for x values in epoch milliseconds. Pass it as `xAxis`. */
 export interface TimeAxis {
+  /** Calendar steps for a domain and a suggested count. */
   readonly ticks: (min: number, max: number, count: number) => readonly number[];
+  /** Writes an instant at the detail of the current ticks. */
   readonly format: (v: number) => string;
 }
 
@@ -51,6 +53,7 @@ export function timeTicks(min: number, max: number, count: number): number[] {
   return out;
 }
 
+/** Calendar ticks and labels in one time zone, for charts whose x axis holds instants. */
 export function createTimeAxis(opts: TimeAxisOptions = {}): TimeAxis {
   // Labels follow the step timeTicks snaps up to, read off the requested spacing at the bounds of its step
   // table (anything above 12 hours becomes whole days, above 7 days whole months), not the spacing itself,
@@ -112,6 +115,7 @@ export function createTimeAxis(opts: TimeAxisOptions = {}): TimeAxis {
   Object.assign(result.ticks, { calendar: true });
   return result;
 }
+/** The same function as `createTimeAxis`. */
 export const timeAxis = createTimeAxis;
 
 /** A feature form for symmetry with the other plugins; the axis itself is passed through `xAxis`. */

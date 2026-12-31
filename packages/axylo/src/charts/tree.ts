@@ -209,7 +209,9 @@ function drawTree(state: TreeState, env: { readonly width: number; readonly heig
     });
     const leaf = !childCount(m, i);
     if (layout === "dendrogram" && !leaf) continue;
-    let x = a[i]! + (hz ? (leaf ? 7 : -7) : 0), y = b[i]! + (hz ? 4 : leaf ? 16 : -8),
+    // A branch of a horizontal tree is named on the side its incoming link does not arrive from, so the link never crosses it.
+    const p = m.parent[i]!, off = hz && !leaf && i > 0;
+    let x = a[i]! + (off ? RADIUS : hz ? (leaf ? 7 : -7) : 0), y = b[i]! + (off ? (b[i]! > b[p]! ? 16 : -8) : hz ? 4 : leaf ? 16 : -8),
       anchor = hz ? (leaf ? "start" : "end") : "middle", turn: string | null = null;
     if (radial && leaf && c[i]! > 0) {
       // Flat labels centred under ring leaves stack on their neighbours; along the spoke each one owns its angle.

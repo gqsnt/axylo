@@ -266,6 +266,7 @@ function bake(svg: SVGSVGElement, view: (Window & typeof globalThis) | null, pag
   return new Serializer().serializeToString(copy).replace(/[\0-\x08\v\f\x0E-\x1F\uFFFE\uFFFF]/g, (c) => (c === '\v' || c === '\f' ? ' ' : ''));
 }
 
+/** The chart as a standalone SVG file. */
 export function exportSvg(target: ExportTarget, options?: SvgOptions): Blob {
   return new Blob([toSvgString(target, options)], { type: 'image/svg+xml' });
 }

@@ -32,6 +32,7 @@ export function legend(opts?: LegendOptions): ReturnType<typeof createLegend> {
   });
 }
 
+/** Draws a heading and a line under it above the plot. */
 export function title(opts: TitleOptions): ReturnType<typeof createTitle> {
   return createTitle(opts, (element) => {
     adoptFeelCss(elementRoot(element), AXYLO_FEEL_TITLE_CSS);
