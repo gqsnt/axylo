@@ -85,6 +85,7 @@ export type TableDriver<O, S, P, D = never> = Omit<ChartDriver<O, S, P, D>, "tab
     readonly preservesOverlay?: true;
   };
   /** Visibility key for marks whose reading doesn't carry a seriesIndex. */
+  visibility?(state: S, hidden: ReadonlySet<number>): void;
   seriesIndex?(state: S, index: number): number;
   /** Shape outline for marks whose geometry is not represented by their keyboard focus coordinates. */
   hoverPath?(state: S, index: number): string | null;
@@ -126,6 +127,8 @@ export interface MountInternals {
   readonly point: (index?: number) => void;
   filterFocus?: (index: number, back: boolean) => number;
   legendChanged?: () => void;
+  visibility?: () => ReadonlySet<number>;
+  refresh: () => void;
   /** Optional feature measurement in the shared read phase. */
   measure?: () => void;
   /**
@@ -395,6 +398,7 @@ export function mountRuntime<Options, State, Point, Delta>(
   let options = mountOptions.options;
   let dirty = DIRTY_ALL;
   let focusIndex = -1;
+  let focusKey: SyncKey | null = null, focusSeries: number | undefined;
   let hoverIndex = -1;
   // Where arrow keys continue from: the keyboard focus or, if later, the datum the pointer hovered or pinned.
   let cursor = -1;
@@ -558,6 +562,7 @@ export function mountRuntime<Options, State, Point, Delta>(
         reported = undefined;
         if (__DEV__) drawing = true;
         try {
+          if (mask & DIRTY_DATA && inner.visibility) driver.visibility?.(state, inner.visibility());
           driver.measureAndRender(
             state,
             {
@@ -576,6 +581,14 @@ export function mountRuntime<Options, State, Point, Delta>(
           reported = null;
         }
         if (destroyed) return;
+        if (mask & DIRTY_DATA) {
+          const label = figureLabel(options);
+          if (currentLabel !== label) {
+            figure.setAttribute("aria-label", currentLabel = label);
+            svg.setAttribute("aria-label", label);
+          }
+          reconcileFocus();
+        }
         syncFocusRing();
         if (
           overlayEl &&
@@ -593,8 +606,6 @@ export function mountRuntime<Options, State, Point, Delta>(
         if (destroyed) return;
       }
       if (mask & DIRTY_DATA) {
-        const nextLabel = figureLabel(options);
-        if (nextLabel !== currentLabel) figure.setAttribute("aria-label", currentLabel = nextLabel);
         if (painted || !initialSummaryCurrent) setSummary();
       }
       // An open table follows accepted data, so it never describes a state the chart no longer draws.
@@ -650,7 +661,7 @@ export function mountRuntime<Options, State, Point, Delta>(
     const at = clampPage(page, rows.total, TABLE_PAGE_SIZE);
     table = openTable(
       stage,
-      `${driver.kind} data`,
+      currentLabel === driver.kind ? `${driver.kind} data` : currentLabel,
       at === rows.page ? rows : tablePage(at),
       showTable,
       chart.closeTable,
@@ -677,6 +688,7 @@ export function mountRuntime<Options, State, Point, Delta>(
     if (!driver.patchFast?.(state, delta, svg)) return false;
     if (destroyed) return true;
     lookup = null;
+    reconcileFocus();
     if (focusRingEl) syncFocusRing();
     // Only a table the reader opened pays for streaming, and a burst of patches coalesces into one refresh.
     if (table) invalidate(DIRTY_TABLE);
@@ -694,21 +706,45 @@ export function mountRuntime<Options, State, Point, Delta>(
     invalidate(prepared.dirty | DIRTY_DATA);
     return true;
   };
+  // Re-resolve the keyboard datum after ring-buffer eviction or replacement.
+  // Refreshing a reading is not another navigation event.
+  const announce = (index: number) => {
+    const reading = readPoint(index);
+    focusIndex = reading ? index : -1;
+    focusKey = reading ? driver.keyOf?.(state, index) ?? null : null;
+    focusSeries = (reading?.point as { seriesIndex?: number } | undefined)?.seriesIndex;
+    setText(live, reading?.text ?? "");
+    return reading;
+  };
+  const reconcileFocus = () => {
+    if (focusIndex < 0) return;
+    const at = focusKey == null ? -1 : driver.resolveKey?.(state, focusKey, focusSeries) ?? -1;
+    announce(at < 0 ? focusIndex : at);
+    if (hoverIndex < 0) cursor = focusIndex;
+  };
   const moveFocus = (index: number): KeyboardReading<Point> | null => {
     focusIndex = cursor = index = inner.filterFocus?.(index, index < focusIndex) ?? index;
     hoverIndex = -1;
-    const reading = readPoint(index);
-    live.textContent = reading?.text ?? "";
+    const reading = announce(index);
     emit("focus", reading);
     invalidate(DIRTY_FOCUS);
     return reading;
   };
   // Typed as the keyboard fields an event may carry, so the chord is read off the event with no second binding.
+  let touchInput = false;
   function handleEvent(
     event: Event & Partial<Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey">>,
   ): void {
     const key = event.key as NavigationKey;
     // Only keyboard input names a key: a pointerdown has none and a DOM adapter may send an empty one.
+    // Chrome matches :focus-visible for programmatic focus during a tap.
+    const touch = (event as PointerEvent).pointerType === "touch";
+    if (touch && !touchInput) {
+      touchInput = true;
+      svg.addEventListener("blur", handleEvent);
+    }
+    if (touchInput) setAttr(svg, "data-axylo-touch", touch ? "" : null);
+    if (event.type === "blur") return;
     if (!key) return svg.focus();
     // Alt+Left is the browser's Back and Ctrl/Cmd+Home/End scroll the page: a chord is never chart navigation.
     if (!navigationKey.test(key) || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -884,13 +920,14 @@ export function mountRuntime<Options, State, Point, Delta>(
     svg,
     host: host as ShellHost<unknown, unknown, unknown>,
     state: () => state,
+    refresh: () => invalidate(DIRTY_DATA),
     point: (index = focusIndex) => {
       if (!destroyed) moveFocus(index);
     },
     hover(index, detail = null, coords) {
       if (destroyed) return;
       hoverIndex = index;
-      if (index >= 0) cursor = index;
+      cursor = index >= 0 ? index : focusIndex;
       syncFocusRing(coords);
       emit("hover", detail);
     },
@@ -909,7 +946,10 @@ export function mountRuntime<Options, State, Point, Delta>(
       driver.dispose?.(svg, state);
       stopSize?.();
       stopSize = undefined;
-      if (focusable) for (const type of FOCUS_INPUT) svg.removeEventListener(type, handleEvent);
+      if (focusable) {
+        for (const type of FOCUS_INPUT) svg.removeEventListener(type, handleEvent);
+        if (touchInput) svg.removeEventListener("blur", handleEvent);
+      }
     });
     if (focusable) for (const type of FOCUS_INPUT) svg.addEventListener(type, handleEvent);
     observeSize();

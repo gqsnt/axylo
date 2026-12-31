@@ -33,12 +33,12 @@ export interface EditorialLine {
     extras: LineMount<Features & FeatureIdCheck<Features>> & {
       readonly features: Features & FeatureIdCheck<Features>;
     },
-  ): ShellChart<LineOptions, LinePoint, CapabilitiesOf<Features>>;
+  ): ShellChart<EditorialLineOptions, LinePoint, CapabilitiesOf<Features>>;
   <const Features extends readonly LineFeature[] | undefined = undefined>(
     element: HTMLElement,
     options: EditorialLineOptions,
     extras?: LineMount<Features & FeatureIdCheck<NonNullable<Features>>>,
-  ): ShellChart<LineOptions, LinePoint>;
+  ): ShellChart<EditorialLineOptions, LinePoint>;
 }
 
 export interface TrustedStreamDelta {

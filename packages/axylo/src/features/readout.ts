@@ -61,6 +61,10 @@ export function beside(at: number, size: number, span: number, touch?: boolean):
   );
 }
 
+export function covers(x: number, y: number, w: number, h: number, point: FocusCoords) {
+  return point.x >= x - 6 && point.x <= x + w + 6 && point.y >= y - 6 && point.y <= y + h + 6;
+}
+
 function paintHover(
   inner: MountRecord,
   mark: SVGElement,
@@ -168,6 +172,7 @@ export function bindReadout(
     strip = true,
     tipWidth = 0,
     tipHeight = 0,
+    activePoint: FocusCoords | null | undefined,
     anchorX = 0,
     anchorY = 0,
     lastX = -1,
@@ -180,6 +185,7 @@ export function bindReadout(
     visibleRows = 0,
     // The class this module last wrote, so steady hover moves skip reading the attribute back.
     tipClass = TIP;
+  let offOutside: (() => void) | undefined;
   let offEscape: (() => void) | undefined;
   let columnLookup: Readable | null | undefined;
   let column: ColumnReading | null | undefined;
@@ -209,8 +215,13 @@ export function bindReadout(
       tipWidth = el.offsetWidth;
       tipHeight = el.offsetHeight;
     }
-    const x = strip ? 0 : beside(anchorX, tipWidth, width);
-    const y = beside(anchorY, tipHeight, height, touch);
+    let x = strip ? 0 : beside(anchorX, tipWidth, width);
+    let y = beside(anchorY, tipHeight, height, touch);
+    // The nearest mark can be far from the pointer on a sparse chart.
+    if (activePoint && covers(x, y, tipWidth, tipHeight, activePoint)) {
+      if (!strip) x = beside(activePoint.x, tipWidth, width);
+      y = beside(activePoint.y, tipHeight, height, touch);
+    }
     const side = +(x > anchorX) + 2 * +(y > anchorY);
     const now = performance.now();
     const distance = Math.max(Math.abs(x - lastX), Math.abs(y - lastY));
@@ -299,8 +310,14 @@ export function bindReadout(
       column = undefined;
       snap();
     }
-    keyboard = false;
     if (!offEscape) return;
+    if (keyboard && inner && !pinned) {
+      if (columnLookup === host.lookup?.() && rect) return;
+      const reading = inner.host.chart.readout();
+      if (!reading) return clearHover();
+      const p = driver?.focusCoords?.(inner.state(), reading.index);
+      return apply(p?.x ?? anchorX, p?.y ?? anchorY, reading, p);
+    }
     if (inner && (pinned || hasHiddenSeries(chart))) {
       const index = pinned ? pinned() : current;
       const reading = inner.readPoint(index);
@@ -314,7 +331,7 @@ export function bindReadout(
         return apply(coords?.x ?? anchorX, coords?.y ?? anchorY, reading, coords);
       }
     }
-    if (overlay?.active) return rect ? apply(anchorX, anchorY) : clearHover();
+    if (overlay?.active || columnLookup !== host.lookup?.()) return rect ? apply(anchorX, anchorY) : clearHover();
     const emphasis = stage.getAttribute("data-axylo-emphasis");
     if (emphasis) emphasizeSeries(svg, +emphasis, true);
     // A render or streamed append repaints inside the same box: re-reading geometry here would force a
@@ -379,6 +396,8 @@ export function bindReadout(
   };
   const clearHover = (): void => {
     if (!offEscape) return;
+    offOutside?.();
+    offOutside = undefined;
     offEscape();
     offEscape = undefined;
     overlay?.clear();
@@ -425,8 +444,16 @@ export function bindReadout(
           ? displayed
           : rows.filter(visibleRow);
     }
+    if (rows && rows.length > MAX_ROWS) {
+      const active = rows.findIndex(hitRow);
+      if (active >= MAX_ROWS) {
+        const ordered = rows.slice();
+        ordered.splice(MAX_ROWS - 1, 0, ...ordered.splice(active, 1));
+        rows = ordered;
+      }
+    }
+    if (!pinned && rows?.length && !rows.some(hitRow)) index = rows[0]!.index;
     if (!rows?.[1]) rows = undefined;
-    if (!pinned && rows && !rows.some(hitRow)) index = rows[0]!.index;
     if (index === dismissed) return clearHover();
     const reading = focus?.index === index ? focus : (inner?.readPoint(index) ?? null);
     const series = rows ? -1 : seriesAt(inner, index, reading);
@@ -444,8 +471,17 @@ export function bindReadout(
       anchorY = py;
     }
     current = index;
-    const point = coords ?? driver?.focusCoords?.(inner!.state(), index);
+    const point = activePoint = coords ?? driver?.focusCoords?.(inner!.state(), index);
+    keyboard = !!focus && !pinned;
     offEscape ??= listen(doc, { keydown: key });
+    if (touch) offOutside ??= listen(doc, {
+      pointerdown(e) {
+        if (touch && !e.composedPath?.().includes(stage) && !stage.contains?.(e.target as Node)) {
+          pin();
+          clearHover();
+        }
+      },
+    }, true);
     const painted =
       rows &&
       !focus &&
@@ -489,7 +525,6 @@ export function bindReadout(
         displayed = rows;
         syncScrub(index);
       }
-      keyboard = !!focus && !pinned;
       place();
     }
     if (inner) {
@@ -504,6 +539,7 @@ export function bindReadout(
 
   const move = (clientX: number, clientY: number): void => {
     if (pinned) return;
+    if (keyboard) snap();
     const box = viewport();
     const x = (clientX - box.left) / sx,
       y = (clientY - box.top) / sy;
@@ -542,18 +578,39 @@ export function bindReadout(
     setStageState();
   };
   // Click pins the active datum; a second click releases it and the readout follows the pointer again.
+  let contact: PointerEvent | undefined, suppressClick = false;
   const click = (): void => {
-    if (!offEscape) return;
+    if (!offEscape || suppressClick) return;
     pin(pinned ? undefined : inner ? captureDatum(inner, current) : () => current);
     if (overlay?.active) onRender();
     snap();
   };
   const off = listen(svg, {
     pointermove(e) {
+      if (contact && contact.pointerId === e.pointerId &&
+          Math.hypot(contact.clientX - e.clientX, contact.clientY - e.clientY) >= 2)
+        suppressClick = true;
       if ((touch = e.pointerType === "touch")) lastSide = -1;
       pointer.move(e);
     },
+    pointerup(e) {
+      if (!contact || contact.pointerId !== e.pointerId) return;
+      contact = undefined;
+      if (touch && !suppressClick && offEscape) {
+        click();
+        suppressClick = true;
+      }
+    },
+    pointercancel() {
+      contact = undefined;
+      suppressClick = true;
+      pointer.cancel();
+      clearHover();
+    },
     pointerdown(e) {
+      contact = e;
+      suppressClick = false;
+      if (touch && pinned) pin();
       // Touch and pen have no hover. A tap inspects while leaving page scrolling alone.
       if (!e.pointerType || e.pointerType === "mouse") return;
       touch = e.pointerType === "touch";
@@ -566,13 +623,12 @@ export function bindReadout(
   });
   const offFocus = chart.on?.("focus", (detail) => {
     const reading = detail as KeyboardReading<unknown> | null;
-    if (!reading || !inner || elementRoot(svg).activeElement !== svg) return;
+    if (!reading) return clearHover();
+    if (!inner || elementRoot(svg).activeElement !== svg) return;
     if (pinned) pin();
     const coords = driver?.focusCoords?.(inner.state(), reading.index);
-    if (coords) {
-      viewport();
-      apply(coords.x, coords.y, reading, coords);
-    }
+    viewport();
+    apply(coords?.x ?? anchorX, coords?.y ?? anchorY, reading, coords);
   });
   return () => {
     gone = true;
@@ -583,6 +639,7 @@ export function bindReadout(
     off();
     offFocus?.();
     setAttr(stage, "data-axylo-coord", null);
+    offOutside?.();
     offEscape?.();
     overlay?.clear();
     emphasizeSeries(svg, null);

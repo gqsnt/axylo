@@ -358,6 +358,8 @@ describe("structured column readout", () => {
       .filter((n) => n.className === "axylo-tip-row")
       .map((r) => r.children[1]!.textContent);
     expect(names).not.toContain("S3");
+    svgOf(e).dispatch("pointermove", { clientX: 338, clientY: 38 });
+    expect(tip.children[8]!.children[1]!.textContent).toBe("S9");
     c.destroy();
 
     const f = doc.createElement("div");

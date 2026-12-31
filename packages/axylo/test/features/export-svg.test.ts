@@ -628,7 +628,7 @@ describe("axylo/export backdrop", () => {
     expect(backdrop(dark, { background: "transparent" }).count).toBe(0);
   });
 
-  it("exportSvg takes the same options, and exportPng keeps its own background as the only fill", async () => {
+  it("exportSvg takes the same options, and PNG inherits the theme unless transparency is requested", async () => {
     const s = stage(MARKS, dark);
     expect(await exportSvg(s.chart).text()).toBe(toSvgString(s.chart));
     expect(await exportSvg(s.chart, { background: "none" }).text()).toBe(
@@ -636,10 +636,11 @@ describe("axylo/export backdrop", () => {
     );
     expect(await exportSvg(s.chart, { background: "#fff" }).text()).toContain('fill="#fff"');
     const blobs: Blob[] = [];
+    let fills = 0;
     const canvas = {
       width: 0,
       height: 0,
-      getContext: () => ({ drawImage: () => {}, fillRect: () => {} }),
+      getContext: () => ({ drawImage: () => {}, fillRect: () => fills++ }),
       toBlob: (done: (b: Blob) => void) => done(new Blob(["png"])),
     };
     Object.assign(s.doc, {
@@ -662,7 +663,14 @@ describe("axylo/export backdrop", () => {
       },
     });
     await exportPng(s.chart);
-    expect(await blobs[0]!.text()).toBe(toSvgString(s.chart, { background: "none" }));
+    expect(await blobs[0]!.text()).toBe(toSvgString(s.chart));
+    for (const background of ["none", "transparent"]) {
+      await exportPng(s.chart, { background });
+      expect(await blobs.at(-1)!.text()).toBe(toSvgString(s.chart, { background: "none" }));
+    }
+    expect(fills).toBe(0);
+    await exportPng(s.chart, { background: "#fff" });
+    expect(fills).toBe(1);
     s.destroy();
   });
 });

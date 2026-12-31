@@ -197,7 +197,7 @@ function renderSlope(
           "dominant-baseline": "central",
           "data-series": batches ? k : null,
         },
-        fitTick(nameOf(one.name, k), availRight),
+        fitTick(nameOf(one.name, k), availRight, true),
       );
     }
     if (!batches) marks.writer.finish();

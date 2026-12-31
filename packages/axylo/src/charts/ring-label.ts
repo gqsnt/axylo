@@ -33,8 +33,16 @@ export function ringLabel(
 ): void {
   const mid = Math.abs(x - c.x) < 1,
     room = (mid ? width : x > c.x ? width - x : x) - 4,
-    lines = wrap && name.length * 7 > room ? name.split(/ (?=\S+$)/) : [name];
-  let ty = y - 7 * (lines.length + 1);
+    text = String(name ?? "");
+  const lines = [text];
+  if (wrap && text.length * 7 > room) {
+    // Prefer a whole first line, moving words down until it fits.
+    const split = text.lastIndexOf(" ", Math.floor(room / 7));
+    const at = split > 0 ? split : text.indexOf(" ");
+    if (at > 0) lines.splice(0, 1, text.slice(0, at), text.slice(at + 1));
+  }
+  const pad = 7 * lines.length;
+  let ty = Math.max(pad, Math.min(2 * c.y - pad, y)) - pad - 7;
   for (const line of lines)
     put(
       "text",
@@ -43,9 +51,10 @@ export function ringLabel(
         y: (ty += 14),
         "text-anchor": mid ? "middle" : x > c.x ? "start" : "end",
         "dominant-baseline": "middle",
+        "font-size": 12,
         class: "axylo-axis-label axylo-text-halo",
       },
       // A missing name (a SQL NULL group is JSON null) is blank, as textContent = null is: not the word "null".
-      fitTick(line ?? "", room),
+      fitTick(line, room, true),
     );
 }

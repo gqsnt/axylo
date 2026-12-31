@@ -37,6 +37,7 @@ import {
 
 export interface AxisOptions {
   readonly label?: string;
+  readonly ticks?: (min: number, max: number, count: number) => readonly number[];
   readonly format?: (value: number) => string;
 }
 
@@ -125,6 +126,18 @@ export function categoryTicks(length: number, count: number): number[] {
   return ticks;
 }
 
+export function axisTicks(domain: Domain, count: number, opt: AxisOptions | undefined, sink: DiagnosticSink, field: string) {
+  if (opt?.ticks) {
+    try {
+      return opt.ticks(...domain, count).filter(Number.isFinite);
+    } catch {
+      report(sink, { code: "AX199", severity: "warning", field: field + ".ticks" },
+        __DEV__ ? "Tick callback failed. Using linear ticks." : "");
+    }
+  }
+  return linearTicks(...domain, count);
+}
+
 export function axes(
   svg: SVGSVGElement,
   env: RenderEnv,
@@ -140,6 +153,7 @@ export function axes(
   retainMarks = false,
   renderFrame = renderLineFrame,
 ): Element {
+  if (options.xAxis?.label) plot.height = Math.max(1, plot.height - 18);
   const axis = (
     domain: Domain,
     span: number,
@@ -151,7 +165,7 @@ export function axes(
     const count = Math.max(2, Math.floor(span / space));
     const ticks = categories
       ? categoryTicks(categories.length, count)
-      : linearTicks(domain[0], domain[1], count);
+      : axisTicks(domain, count, opt, sink, field);
     if ((field === "xAxis" ? zero === "x" : zero === "y") && !ticks.includes(0)) {
       ticks.push(0);
       ticks.sort((a, b) => a - b);
@@ -162,7 +176,7 @@ export function axes(
       format: categories
         ? // A year or an id given as a number is measured and drawn as its text, as the DOM would print it.
           (v) => "" + (categories[v] ?? "")
-        : safeFormat(opt?.format, sink, field, (v) => tickText(v, env.locale, formatSig6)),
+        : safeFormat(opt?.format, sink, field, (v) => domain[1] - domain[0] < Math.abs(v) / 1e4 ? String(v) : tickText(v, env.locale, formatSig6)),
     };
   };
   const y = fitYAxis(

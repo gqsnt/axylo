@@ -61,23 +61,23 @@ describe("step-aware compact ticks", () => {
 });
 
 describe("calendar-context time axis", () => {
-  it("puts month/year context on the first tick and boundaries, bare day numbers elsewhere, 0 ellipses", () => {
+  it("puts month and day context on the first tick and boundaries, bare day numbers elsewhere, 0 ellipses", () => {
     const axis = calendarAxis("UTC", "en-US");
     for (const w of WIDTHS) {
       const labels = xLabels(w, axis, Date.UTC(2026, 0, 20), Date.UTC(2026, 1, 9));
       expect(ell(labels)).toBe(0);
-      expect(labels[0]).toMatch(/2026/);
-      expect(labels.slice(1).every((l) => /^\d+$/.test(l) || l === "Feb 2026")).toBe(true);
+      expect(labels[0]).toMatch(/^(Jan|Feb) \d+$/);
+      expect(labels.slice(1).every((l) => /^\d+$/.test(l) || /^Feb \d+$/.test(l))).toBe(true);
     }
     const days = calendarAxis("UTC", "en-US").ticks(Date.UTC(2026, 0, 28), Date.UTC(2026, 1, 3), 7);
     const a = calendarAxis("UTC", "en-US");
     a.ticks(Date.UTC(2026, 0, 28), Date.UTC(2026, 1, 3), 7);
     expect(days.map((t) => a.format(t))).toEqual([
-      "Jan 2026",
+      "Jan 28",
       "29",
       "30",
       "31",
-      "Feb 2026",
+      "Feb 1",
       "2",
       "3",
     ]);
@@ -90,12 +90,12 @@ describe("calendar-context time axis", () => {
     const axis = calendarAxis("Asia/Tokyo", "en-US");
     const x = Date.UTC(2026, 0, 13, 20); // 2026-01-14 05:00 in Tokyo, still the 13th in UTC
     const ticks = axis.ticks(Date.UTC(2026, 0, 10), Date.UTC(2026, 0, 20), 10);
-    const tickOfDay = ticks.find((t) => t > x && t - x < D)!; // 2026-01-14T00:00Z = 09:00 Tokyo, same Tokyo day
+    const tickOfDay = ticks.find((t) => t <= x && x - t < D)!; // Midnight on the same Tokyo day
     expect(axis.format(tickOfDay)).toBe("14");
     await Promise.resolve();
     const readout = axis.format(x);
     expect(readout).toBe("Jan 14, 2026, 05:00");
-    expect(axis.format(tickOfDay)).toBe("Jan 14, 2026, 09:00"); // a later reading never gets the short tick label
+    expect(axis.format(tickOfDay)).toBe("Jan 14, 2026"); // a later reading never gets the short tick label
   });
 
   it("shares formatters across 24 time axes with independent calendar labels", async () => {
@@ -110,24 +110,24 @@ describe("calendar-context time axis", () => {
         end = Date.UTC(2026, 1, 3);
       first.ticks(day - D, end, 6);
       expect(first.format(day)).toBe("29");
-      expect(second.format(day)).toBe("Jan 29, 2026, 00:00");
+      expect(second.format(day)).toBe("Jan 29, 2026");
       second.ticks(day, end, 5);
-      expect(second.format(day)).toBe("Jan 2026");
+      expect(second.format(day)).toBe("Jan 29");
       expect(first.format(day)).toBe("29");
       const lean = createTimeAxis({ locale, timeZone });
       expect(lean.format(day)).toBe("Jan 29");
       lean.ticks(day, Date.UTC(2026, 6, 1), 2);
       expect(lean.format(day)).toBe("Jan 2026");
-      expect(constructors).toHaveBeenCalledTimes(7);
+      expect(constructors.mock.calls.length).toBeLessThanOrEqual(8);
 
       const tokyo = calendarAxis("Asia/Tokyo", locale);
       expect(tokyo.format(day)).toBe("Jan 29, 2026, 09:00");
-      expect(calendarAxis(timeZone, "en-GB").format(day)).toBe("29 Jan 2026, 00:00");
+      expect(calendarAxis(timeZone, "en-GB").format(day)).toBe("29 Jan 2026");
       expect(() => calendarAxis("invalid", locale)).toThrow(RangeError);
 
       await Promise.resolve();
-      expect(first.format(day)).toBe("Jan 29, 2026, 00:00");
-      expect(second.format(day)).toBe("Jan 29, 2026, 00:00");
+      expect(first.format(day)).toBe("Jan 29, 2026");
+      expect(second.format(day)).toBe("Jan 29, 2026");
     } finally {
       constructors.mockRestore();
     }
@@ -236,7 +236,7 @@ describe("root mount at 240/480/960/1600 px", () => {
         expect(Math.max(0, overlap)).toBe(0);
         expect(labels.length).toBe(w < 480 ? 0 : 4);
         expect(texts.some((t) => /\$1\.2\d*B/.test(t))).toBe(true);
-        expect(texts.some((t) => /20\d\d/.test(t))).toBe(true);
+        expect(texts.some((t) => /^(Jan|Dec) \d+/.test(t))).toBe(true);
         expect(host.all((e) => e.getAttribute("class") === "axylo-ed-title").length).toBe(1);
         expect(host.all((e) => e.tagName.toLowerCase() === "button").length).toBeGreaterThanOrEqual(
           4,

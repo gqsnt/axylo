@@ -292,8 +292,8 @@ export function brush(opts: BrushOptions = {}): FeaturePlugin<BrushHost, BrushCa
           (host.chart.update as (u: unknown) => void)({
             ...options,
             ...(data && { data }),
-            ...(x && { xDomain: x }),
-            ...(y && { yDomain: y }),
+            ...(x && (geom?.horizontal ? { yDomain: x } : { xDomain: x })),
+            ...(y && (geom?.horizontal ? { xDomain: y } : { yDomain: y })),
           });
           host.emit?.("view", x ?? null);
         } else {

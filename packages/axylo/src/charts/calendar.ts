@@ -215,7 +215,7 @@ export const calendarDriver: TableDriver<CalendarOptions, CalendarState, Calenda
       inset = (size - cell) / 2,
       sz = round3(cell),
       gridW = size * s.weeks,
-      left = Math.max(32, Math.floor((env.width - gridW + 24) / 2)),
+      left = Math.max(36, Math.floor((env.width - gridW + 24) / 2)),
       plot = (s.plot = { left, top: 18, width: gridW, height: size * 7 }),
       start = s.options.weekStart ?? 0;
     // Keep the series in a fixed cursor slot even when a resize hides weekday labels.
@@ -228,7 +228,7 @@ export const calendarDriver: TableDriver<CalendarOptions, CalendarState, Calenda
       const w = (r + start) % 7;
       out.write(
         "text",
-        { class: "axylo-tick", x: left - 4, y: round(y), "text-anchor": "end", "dominant-baseline": "central" },
+        { class: "axylo-tick", "font-size": 12, x: left - 4, y: round(y), "text-anchor": "end", "dominant-baseline": "central" },
         WEEKDAYS.slice(w * 3, w * 3 + 3),
       );
     }
@@ -249,7 +249,7 @@ export const calendarDriver: TableDriver<CalendarOptions, CalendarState, Calenda
         const stub = day > 1 && nextMonth < s.values.length && (((nextMonth + s.lead) / 7) | 0) * size < 28;
         if (!stub && mx - lastMonthX >= 28 && mx + 20 <= env.width) {
           lastMonthX = mx;
-          out.write("text", { class: "axylo-tick", x: round(mx), y: 12 }, MONTHS.slice(month * 3 - 3, month * 3));
+          out.write("text", { class: "axylo-tick", "font-size": 12, x: round(mx), y: 12 }, MONTHS.slice(month * 3 - 3, month * 3));
         }
       }
       const v = s.values[i]!,

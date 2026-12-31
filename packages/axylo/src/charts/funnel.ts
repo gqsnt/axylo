@@ -20,7 +20,7 @@ import type { NumberText, TableDriver } from "../shell/runtime.js";
 import { fastNumberFormatter, fastPercentFormatter } from "../format/fast.js";
 import {
   color,
-  explainPreset,
+  preservePreset,
   inRange,
   navigateIndex,
   pageOf,
@@ -430,6 +430,6 @@ export function pyramid(
   extra?: Omit<MountOptions<FunnelOptions, readonly FunnelFeature[] | undefined>, "options">,
 ): ShellChart<FunnelOptions, FunnelPoint> {
   const chart = mount(element, funnelDriver, { ...extra, options: { ...options, mode: "pyramid" } });
-  if (__DEV__) explainPreset(chart, "pyramid", { mode: "pyramid" });
+  preservePreset(chart, "pyramid", { mode: "pyramid" });
   return chart;
 }

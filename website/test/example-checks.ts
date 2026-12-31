@@ -102,8 +102,8 @@ export const checks: Record<string, Check> = {
   lifecycle: one("Daily sessions", async (t) => {
     // Mounted and refreshed on one element: one chart, showing the three rows of the refresh.
     expect(await t.page.evaluate(() => document.querySelectorAll("#chart figure").length)).toBe(1);
-    await reads(t, 0, LAST, "Sessions", 3290);
-    await reads(t, 0, FIRST, "Sessions", 3120);
+    expect(await reads(t, 0, LAST, "Sessions")).toMatch(/: 3\.29K$/);
+    expect(await reads(t, 0, FIRST, "Sessions")).toMatch(/: 3\.12K$/);
   }),
   "line-base": one("Queue depth by hour"),
   "line-defaults": one("Response time by service", async (t) => {

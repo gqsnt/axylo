@@ -22,6 +22,7 @@ import type { NumberText, TableDriver } from "../shell/runtime.js";
 import {
   boxPath,
   clampIndex,
+  axisTicks,
   categoryTicks,
   diskPath,
   inPlot,
@@ -46,7 +47,6 @@ import {
 } from "./basic-core.js";
 import {
   domainOf,
-  linearTicks,
   lowerBound,
   project,
   renderLineFrame,
@@ -94,6 +94,7 @@ type OtherLayer = LayerStyle &
 export type CartesianLayer = BaselineLayer | OtherLayer;
 
 interface AxisOptions {
+  readonly ticks?: (min: number, max: number, count: number) => readonly number[];
   readonly label?: string;
   readonly unit?: string;
   readonly format?: (value: number) => string;
@@ -897,7 +898,7 @@ function frameAxis(
   field: string,
 ): FrameAxis {
   const { r: [lo, hi], d: domain, o: opt, s: scale } = axis;
-  const ticks = scale === "linear" ? linearTicks(...domain, count) : [];
+  const ticks = scale === "linear" ? axisTicks(domain, count, opt, sink, field) : [];
   if (scale === "log") {
     const first = Math.ceil(Math.log10(lo)),
       last = Math.floor(Math.log10(hi)),
@@ -907,9 +908,9 @@ function frameAxis(
       if (v >= lo && v <= hi) ticks.push(logValue(v, lo));
     }
     if (ticks.length < 2) ticks.splice(0, ticks.length, ...domain);
-  } else if (!ticks.length) ticks.push(...domain);
+  } else if (!ticks.length && !opt?.ticks) ticks.push(...domain);
   const fmt = safeFormat(opt?.format, sink, field, (v) =>
-    tickText(
+    hi - lo < Math.abs(v) / 100 ? String(v) : tickText(
       v,
       locale,
       cachedNumberFormat(locale, "c4", {
@@ -1274,6 +1275,7 @@ export const cartesianDriver: TableDriver<CartesianOptions, CartesianState, Cart
     return p
       ? Object.assign(
           { plot: p, xDomain: s.xd, yDomain: l.r },
+          s.r && { projectYRight: (v: number) => yPixel(s.r!, p, v) },
           l.s === "log" && {
             projectY: (v: number) => (v > 0 && finite(v) ? yPixel(l, p, v) : NaN),
             invertY: (py: number) => l.r[0] * 10 ** (((p.top + p.height - py) / p.height) * l.d[1]),

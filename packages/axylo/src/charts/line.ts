@@ -60,6 +60,8 @@ export interface LineOptions {
   readonly xAxis?: {
     readonly label?: string;
     readonly format?: (v: number) => string;
+    /** Optional label format for ticks only. Readings keep the full format. */
+    readonly tickFormat?: (value: number) => string;
     readonly ticks?: (min: number, max: number, count: number) => readonly number[];
   };
   readonly yAxis?: { readonly label?: string; readonly format?: (v: number) => string };
@@ -111,6 +113,7 @@ export interface LineState {
   plot: Plot | null;
   spec: LineFrame | null;
   dpr?: number;
+  forced?: boolean;
   locale?: string;
   formats?: readonly [FrameAxis["format"], FrameAxis["format"]];
   indices?: ReturnType<typeof indexLine>[] | null;
@@ -264,6 +267,7 @@ function prepare(
       delta: undefined,
       dpr: undefined,
       formats: undefined,
+      forced: false,
       locale: prev?.locale,
       indices,
     },
@@ -293,21 +297,30 @@ function viewSpec<T extends { plot: Plot }>(state: LineState, frame: T, domain =
     xDomain: domain,
     x: {
       ticks: ticks ?? linearTicks(...domain, count),
-      format: formats(state)[0],
+      format: axis?.tickFormat || (custom && "calendar" in custom)
+        ? axisFormat(state, "x", undefined, axis?.tickFormat)
+        : formats(state)[0],
       label: axis?.label,
     },
   };
 }
 
-function axisFormat(state: LineState, axis: "x" | "y", prev?: LineState): FrameAxis["format"] {
+function needsExact([lo, hi]: Domain): boolean {
+  return hi - lo < Math.max(Math.abs(lo), Math.abs(hi)) / 1e4;
+}
+
+function axisFormat(state: LineState, axis: "x" | "y", prev?: LineState, tick?: (v: number) => string): FrameAxis["format"] {
   const { options, sink, locale } = state;
   const key = `${axis}Format` as const,
     axisKey = `${axis}Axis` as const;
   const alias = options[key],
-    custom = alias ?? options[axisKey]?.format;
+    custom = tick ?? alias ?? options[axisKey]?.format;
+  const domain = axis === "x" ? "xDomain" : "yDomain";
+  const tight = needsExact(state[domain]);
   const prior = prev?.formats?.[axis === "x" ? 0 : 1];
   if (
     prior &&
+    (custom || tight === needsExact(prev[domain])) &&
     prev.locale === locale &&
     prev.sink === sink &&
     prev.options[key] === alias &&
@@ -316,7 +329,9 @@ function axisFormat(state: LineState, axis: "x" | "y", prev?: LineState): FrameA
     return prior;
   let reported = false;
   return (v) => {
-    if (!custom || !Number.isFinite(v)) return text(v, locale);
+    if (!custom || !Number.isFinite(v)) {
+      return tight && Number.isFinite(v) ? String(v) : text(v, locale);
+    }
     return lineCallback(sink, () => {
       try {
         return String(custom(v));
@@ -416,11 +431,12 @@ export const lineDriver: TableDriver<LineOptions, LineState, LinePoint, LineStre
     accepted.set(svg, state);
     const dpr = env.dpr ?? 1;
     if (!(dirty & 3) && state.plot && state.dpr === dpr) return;
+    state.forced = env.theme.forcedColors || state.ys.length > 1 && svg.ownerDocument.defaultView?.matchMedia?.("(forced-colors: active)")?.matches;
     state.dpr = dpr;
     const w = env.width,
       h = env.height,
       width = w - 60,
-      height = h - 40;
+      height = h - (state.options.xAxis?.label ? 58 : 40);
     if (!(width > 1 && height > 1 && width + height < Infinity)) {
       state.plot = state.spec = null;
       clearSvg(svg);

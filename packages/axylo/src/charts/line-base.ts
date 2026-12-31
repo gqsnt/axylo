@@ -22,7 +22,7 @@ import {
 
 import { clampPage, openTable, TABLE_PAGE_SIZE, type OpenTable } from "../shell/table.js";
 import { report } from "./basic-core.js";
-import { linearTicks, lowerBound, fitTick, niceDomain, type Domain } from "./cartesian-core.js";
+import { autoDash, linearTicks, lowerBound, fitTick, niceDomain, type Domain } from "./cartesian-core.js";
 import type { RegularX } from "../features/regular-x.js";
 
 const finite = (value: number) => Number.isFinite(value);
@@ -284,7 +284,8 @@ function prepare(options: LineOptions, sink: DiagnosticSink, locale: string) {
           }
         }
       }
-      return formatNumber(v);
+      const [a, b] = axis === "x" ? xDomain : yDomain;
+      return b - a < Math.abs(v) / 1e4 ? String(v) : formatNumber(v);
     };
   };
   const formatX = formatter("x"),
@@ -441,7 +442,7 @@ function renderer(
 ) {
   return (svg: SVGSVGElement, width: number, height: number, dpr: number) => {
     const top = 12,
-      plotHeight = height - 40,
+      plotHeight = height - (options.xAxis?.label ? 58 : 40),
       initialWidth = width - 60;
     if (!(initialWidth > 1 && plotHeight > 1 && finite(width + height))) {
       svg.replaceChildren();
@@ -498,7 +499,7 @@ function renderer(
           if (!title) break;
           label = title;
           x = vertical ? 12 : left + plotWidth / 2;
-          y = vertical ? top + plotHeight / 2 : bottom + 25;
+          y = vertical ? top + plotHeight / 2 : bottom + 39;
         } else {
           const t = ticks[i]!;
           // Callback ticks may be BigInt or NaN; only finite numbers can be projected.
@@ -516,7 +517,7 @@ function renderer(
             right = pos + half + 6;
           }
           x = vertical ? left - 6 : pos;
-          y = vertical ? pos + 4 : bottom + 16;
+          y = vertical ? pos + 4 : bottom + 21;
         }
         child(
           group,
@@ -560,6 +561,7 @@ function renderer(
     const bucketScale = end - start > 2 * plotWidth * dpr ? dpr : 0;
     const dense = bucketScale > 0 && hi - lo >= 2000;
     const coordX = (rank: number) => toX(xValue(rank));
+    const forced = svg.ownerDocument.defaultView?.matchMedia?.("(forced-colors: active)")?.matches;
     options.data.series.forEach((s, i) => {
       child(marks, "path", i, {
         class: "axylo-line",
@@ -568,7 +570,7 @@ function renderer(
         d: pathFor(coordX, toY, (rank) => s.values[index(rank)]!, bucketScale, start, end),
         stroke: s.color ?? paintOf(i),
         "stroke-width": dense && !s.dash ? (dpr < 2 ? Math.floor(100 / dpr) / 100 : 1) : 2,
-        "stroke-dasharray": s.dash || null,
+        "stroke-dasharray": s.dash ?? autoDash(i, forced) ?? null,
         "stroke-linejoin": dense ? "bevel" : "round",
         "data-axylo-dense": dense ? "" : null,
       });
@@ -670,7 +672,7 @@ export function line(element: HTMLElement, options: LineOptions, extra?: BaseOpt
     const m = model;
     const data = m.page(page);
     if (model === m)
-      table = openTable(stage, "line data", data, showTable, chart.closeTable, table);
+      table = openTable(stage, m.name() === "line" ? "line data" : m.name(), data, showTable, chart.closeTable, table);
   }
   function paint() {
     cancelPaint = undefined;
@@ -708,6 +710,7 @@ export function line(element: HTMLElement, options: LineOptions, extra?: BaseOpt
       const name = model.name();
       for (const node of [figure, svg]) setAttr(node, "aria-label", name);
       summary.textContent = m.summary();
+      if (focusIndex >= 0 || live.textContent) live.textContent = m.read(focusIndex)?.text ?? "";
       if (table) showTable(table.page);
     }
     if (!painted) {

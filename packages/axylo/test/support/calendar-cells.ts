@@ -52,7 +52,7 @@ export function calendarCells(
 ) {
   const weeks = Math.ceil((days + lead) / 7);
   const size = Math.min((width - 40) / weeks, (height - 24) / 7);
-  const left = Math.max(32, Math.floor((width - weeks * size + 24) / 2));
+  const left = Math.max(36, Math.floor((width - weeks * size + 24) / 2));
   const side = Math.max(0.25, size - Math.min(2, size / 5));
   const inset = (size - side) / 2;
   const round = (n: number) => Math.round(n * 1000) / 1000;

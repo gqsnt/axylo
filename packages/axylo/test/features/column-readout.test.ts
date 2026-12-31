@@ -96,7 +96,7 @@ describe("column readings", () => {
     );
     if (!b.ok) throw new Error("prepare");
     const bc = (barDriver.createLookup!(b.state) as Describing).describe!(1)!;
-    expect(bc.header).toBe("Mon");
+    expect(bc.header).toBe("Mon · Total 4");
     expect(bc.rows.map((row) => row.value)).toEqual(["1", "3"]);
   });
 

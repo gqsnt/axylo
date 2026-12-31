@@ -46,7 +46,7 @@ function reference(
   };
   let previous = 0;
   for (let i = start; i < end; i++) {
-    if (!Number.isFinite(high[i])) {
+    if (!Number.isFinite(high[i]) || !Number.isFinite(low[i])) {
       close();
       previous = 0;
       continue;
@@ -72,17 +72,23 @@ function reference(
     group[5] = i;
   }
   close();
+  // These fixtures use unit signs, so each transition meets halfway between baselines.
+  const crossing = (i: number, j: number) => i + 1 === j
+    ? `${px(i) + (px(j) - px(i)) / 2},${py(low[i]!) + (py(low[j]!) - py(low[i]!)) / 2}`
+    : "";
   return runs
-    .map(
-      (r) =>
-        r.map((i, j) => (j ? "L" : "M") + `${px(i)},${py(high[i]!)}`).join("") +
+    .map((r, k) => {
+      const first = crossing(runs[k - 1]?.at(-1) ?? NaN, r[0]!);
+      const last = crossing(r.at(-1)!, runs[k + 1]?.[0] ?? NaN);
+      return "M" + (first && first + "L") +
+        r.map(i => `${px(i)},${py(high[i]!)}`).join("L") + (last && "L" + last) +
         r
           .slice()
           .reverse()
           .map((i) => `L${px(i)},${py(low[i]!)}`)
           .join("") +
-        "Z",
-    )
+        "Z";
+    })
     .join("");
 }
 
@@ -175,7 +181,7 @@ describe("band path", () => {
     );
   });
 
-  it("keeps non-finite entries of an explicit low column", () => {
+  it("breaks at non-finite entries of an explicit low column", () => {
     const x = [0, 1, 2];
     const low = [0, NaN, 1];
     const high = [2, 2, 2];
@@ -183,7 +189,7 @@ describe("band path", () => {
     expect(encodeBandPath(x, low, high, null, [0, 2], [0, 2], plot, 1)).toBe(
       reference(x, low, high, [0, 2], [0, 2], plot, 1),
     );
-    expect(encodeBandPath(x, low, high, null, [0, 2], [0, 2], plot, 1)).toContain("NaN");
+    expect(encodeBandPath(x, low, high, null, [0, 2], [0, 2], plot, 1)).not.toContain("NaN");
   });
 
   it("finds exact 100k extrema without a 100k scratch array", () => {

@@ -287,16 +287,16 @@ describe("retained Cartesian geometry", () => {
       chart.update(horizontal);
       doc.frame();
       expect(one(svg, "axylo-zero")).toBe(zero);
-      expectSame(byClass(svg, "axylo-bar"), bars);
-      expect(bars[0]!.getAttribute("display")).toBe("none");
-      expect(bars[0]!.getAttribute("d")).not.toContain("Q");
+      expectSame(byClass(svg, "axylo-bar"), [bars[1]!]);
+      expect(bars[0]!.parentNode).toBeNull();
       expect(bars[1]!.getAttribute("d")!.match(/Q/g)).toHaveLength(4);
       const plot = geometry(chart),
         cat = plot.top + plot.height / 4;
       expect(zero.getAttribute("d")).toBe(
         `M${plot.left + plot.width / 2},${plot.top}v${plot.height}`,
       );
-      expect(lookup(chart).hit(plot.left + 0.975 * plot.width, cat)).toEqual({
+      expect(lookup(chart).hit(plot.left + 0.975 * plot.width, cat)).toBeNull();
+      expect(lookup(chart).hit(plot.left + 0.55 * plot.width, cat)).toEqual({
         index: 1,
         distance: 0,
       });

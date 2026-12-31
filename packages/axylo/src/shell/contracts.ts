@@ -149,6 +149,9 @@ export interface ChartGeometry {
   readonly yDomain?: readonly [number, number];
   readonly projectX?: (value: number) => number;
   readonly invertX?: (px: number) => number;
+  /** Horizontal bars map the screen x scale to the value (y) options. */
+  readonly horizontal?: boolean;
+  readonly projectYRight?: (value: number) => number;
   readonly projectY?: (value: number) => number;
   readonly invertY?: (px: number) => number;
 }

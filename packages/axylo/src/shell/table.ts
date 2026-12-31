@@ -8,7 +8,7 @@ export const TABLE_PAGE_SIZE = 100;
 export interface OpenTable {
   close(returnFocus?: SVGSVGElement): void;
   readonly page: number;
-  refresh(page: TablePage): void;
+  refresh(page: TablePage, label?: string): void;
 }
 
 export const clampPage = (page: number, total: number, size: number): number =>
@@ -23,7 +23,7 @@ export function openTable(
   previous: OpenTable | null,
 ): OpenTable {
   if (previous) {
-    previous.refresh(page);
+    previous.refresh(page, label);
     return previous;
   }
 
@@ -60,7 +60,9 @@ export function openTable(
   announcer.setAttribute("aria-live", "polite");
 
   const table = el("table", scroll);
-  el("caption", table).textContent = label;
+  const caption = el("caption", table);
+  const obscured = Array.from(stage.children).filter(node => node.getAttribute?.("inert") == null);
+  for (const node of obscured) node.setAttribute("inert", "");
   const head = el("tr", el("thead", table));
   const body = el("tbody", table);
   // A row's first cell is always its header, even when a custom driver changes the row width.
@@ -76,7 +78,11 @@ export function openTable(
     });
     trimChildren(tr, values.length);
   };
-  const refresh = ({ page, columns, rows, total, pageSize }: TablePage): void => {
+  const refresh = ({ page, columns, rows, total, pageSize }: TablePage, name = label): void => {
+    if (caption.textContent !== name) {
+      setText(caption, name);
+      scroll.setAttribute("aria-label", name);
+    }
     row(head, columns);
     rows.forEach((values, i) => row(body.children[i] ?? el("tr", body), values));
     trimChildren(body, rows.length);
@@ -84,6 +90,7 @@ export function openTable(
     const number = page + 1;
     const text = `${number} / ${pages}`;
     if (status.textContent === text) return;
+    back.hidden = next.hidden = status.hidden = pages === 1;
     status.textContent = text;
     if (view.page !== page) announcer.textContent = `Page ${number} of ${pages}`;
     view.page = page;
@@ -100,6 +107,7 @@ export function openTable(
     refresh,
     close(returnFocus?: SVGSVGElement) {
       classes?.remove("axylo-table-open");
+      for (const node of obscured) node.removeAttribute?.("inert");
       root.remove();
       returnFocus?.focus();
     },

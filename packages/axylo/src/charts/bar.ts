@@ -29,6 +29,8 @@ import {
   alignedKeyOf,
   alignedNavigate,
   alignedReading,
+  restack,
+  stackText,
   alignedResolveKey,
   alignedTable,
   sourceIndex,
@@ -109,6 +111,9 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
         categoryDomain: categoryDomain[0] < categoryDomain[1] ? categoryDomain : state.xDomain,
       }),
     );
+  },
+  visibility(s, hidden) {
+    if (s.positive && (hidden.size || s.hidden?.size)) restack(s, hidden, s.options.yDomain && s.yDomain);
   },
   measureAndRender(s, env, svg, dirty) {
     if (!(dirty & 3) && s.plot) return;
@@ -312,12 +317,24 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
   // Private structural extension: the tooltip reads every series in the hovered category.
   createLookup: (s) => ({
     hit: s.hit ?? noHit,
-    describe: (index: number) => alignedColumn(s, index, numberText),
+    describe(index: number) {
+      const column = alignedColumn(s, index);
+      if (!column || !s.positive) return column;
+      const i = sourceIndex(s, Math.floor(index / s.ys.length));
+      return { ...column, header: column.header + " · " + stackText(s, i) };
+    },
   }),
-  geometry: (s) =>
-    s.options.orientation === "horizontal"
-      ? alignedGeometry(s, s.yDomain, s.categoryDomain)
-      : alignedGeometry(s, s.categoryDomain, s.yDomain),
+  geometry(s) {
+    const p = s.plot;
+    if (!p || s.options.orientation !== "horizontal")
+      return alignedGeometry(s, s.categoryDomain, s.yDomain);
+    const [lo, hi] = s.categoryDomain;
+    return {
+      plot: p, horizontal: true, xDomain: s.yDomain, yDomain: s.categoryDomain,
+      projectY: (v) => project(v, s.categoryDomain, p.top, p.height),
+      invertY: (y) => lo + (y - p.top) / p.height * (hi - lo),
+    };
+  },
   focusCoords(s, index) {
     if (s.options.orientation !== "horizontal")
       return alignedFocusCoords(s, index, s.categoryDomain);

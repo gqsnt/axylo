@@ -274,6 +274,7 @@ export function createTitle(
 
 export interface LineAnnotation {
   readonly kind: "line";
+  readonly yAxis?: "left" | "right";
   readonly axis: "x" | "y";
   readonly value: number;
   readonly label?: string;
@@ -282,6 +283,7 @@ export interface LineAnnotation {
 
 export interface BandAnnotation {
   readonly kind: "band";
+  readonly yAxis?: "left" | "right";
   readonly axis: "x" | "y";
   readonly from: number;
   readonly to: number;
@@ -291,6 +293,7 @@ export interface BandAnnotation {
 
 export interface PointAnnotation {
   readonly kind: "point";
+  readonly yAxis?: "left" | "right";
   readonly x: number;
   readonly y: number;
   readonly label: string;
@@ -345,7 +348,8 @@ export function annotations(
           bottom = top + height;
         g.replaceChildren();
         const placed: [left: number, right: number, baseline: number][] = [];
-        const project = (v: number, x: boolean): number => {
+        const project = (v: number, x: boolean, axis?: "left" | "right"): number => {
+          if (!x && axis === "right") return geom.projectYRight?.(v) ?? NaN;
           const fn = x ? geom.projectX : geom.projectY;
           if (fn) return fn.call(geom, v);
           const [lo, hi] = (x ? geom.xDomain : geom.yDomain) ?? [NaN, NaN];
@@ -357,7 +361,7 @@ export function annotations(
           let x: number, y: number;
           if (kind === "point") {
             x = project(item.x, true);
-            y = project(item.y, false);
+            y = project(item.y, false, item.yAxis);
             if (!(x >= left && x <= right && y >= top && y <= bottom)) continue;
             appendSvg(g, "circle", { class: cls, cx: x, cy: y, r: 4, fill: color });
             x += 6;
@@ -367,8 +371,8 @@ export function annotations(
             const low = isX ? left : top,
               high = isX ? right : bottom;
             const line = kind === "line";
-            const a = project(line ? item.value : item.from, isX);
-            const b = line ? a : project(item.to, isX);
+            const a = project(line ? item.value : item.from, isX, item.yAxis);
+            const b = line ? a : project(item.to, isX, item.yAxis);
             const start = Math.max(low, Math.min(a, b));
             const span = Math.min(high, Math.max(a, b)) - start;
             if (!(line ? span === 0 : Number.isFinite(a + b) && span > 0)) continue;

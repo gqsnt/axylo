@@ -2,6 +2,7 @@
 export const AXYLO_TABLE_CSS = `@layer axylo {
   /* Toggled by shell/table.ts while the data table is open, so a tall table scrolls inside the figure. */
   .axylo-figure.axylo-table-open { overflow: auto; }
+  .axylo-stage > [inert] { visibility: hidden; }
   .axylo {
     /* Keep a committed data window readable without wrapping its description inside a 1px box. */
     p.axylo-sr { white-space: nowrap !important; }
@@ -23,7 +24,13 @@ export const AXYLO_TABLE_CSS = `@layer axylo {
       thead th { position: sticky; top: 0; border-bottom-color: var(--axylo-axis, var(--axylo-default-axis)); background: var(--axylo-background, var(--axylo-backdrop, var(--axylo-default-background))); }
     }
     .axylo-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: max(12px, .875em); }
-    .axylo-pager button { min-height: 24px; font: inherit; &:disabled { color: var(--axylo-muted, var(--axylo-default-muted)); } }
+    :is(.axylo-pager button, .axylo-cartesian-table-button) {
+      min-height: 26px; font: inherit; font-size: 12px; color: var(--axylo-text,currentColor);
+      background: var(--axylo-background,var(--axylo-backdrop, var(--axylo-default-background))); cursor: pointer;
+      border: 1px solid var(--axylo-axis,var(--axylo-default-axis)); border-radius: 5px; padding: 3px 8px;
+      &:hover { background: var(--axylo-grid,var(--axylo-default-grid)); }
+      &:disabled { color: var(--axylo-muted, var(--axylo-default-muted)); }
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .axylo :is(.axylo-table-scroll, .axylo-pager button) { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

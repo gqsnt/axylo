@@ -11,6 +11,7 @@ import type { NumberText } from "../shell/runtime.js";
 import { color, nameOf, navigateIndex, pageOf, report, resolveKeyMap } from "./basic-core.js";
 import {
   numberText,
+  safeFormat,
   plotGeometry,
   validDomains,
   xReadout,
@@ -44,6 +45,8 @@ export interface AlignedState {
   readonly x: ArrayLike<number>;
   readonly categories?: readonly string[];
   readonly formatX: NumberText;
+  readonly formatY: NumberText;
+  hidden?: ReadonlySet<number>;
   readonly ys: readonly ArrayLike<number>[];
   readonly order: Uint32Array | null;
   readonly bands: readonly Band[];
@@ -168,7 +171,9 @@ function alignColumns(
   const stacked = stack?.(ys, n, at, nonnegative && !gaps);
   if (stacked === null) return null;
   if (stacked) ({ min, max } = stacked);
+  const format = safeFormat(options.yAxis?.format, sink, "yAxis.format", numberText);
   return {
+    formatY: (v) => Number.isFinite(v) ? format(v) : "No data",
     x,
     categories,
     formatX: xReadout(options, sink, defaultXText),
@@ -196,6 +201,7 @@ function stackBands(
   strict: boolean | undefined,
   wiggle: boolean,
   nonnegative: boolean,
+  hidden?: ReadonlySet<number>,
 ) {
   const shared = nonnegative && !wiggle;
   const negative = new Float64Array(n);
@@ -238,7 +244,8 @@ function stackBands(
     overflow++;
     return Math.sign(result) * maxNumber;
   };
-  const bands = ys.map((y): Band => {
+  const bands = ys.map((y, index): Band => {
+    if (hidden?.has(index)) return { start: null, end: new Float64Array(n).fill(NaN) };
     const start = shared ? positive : new Float64Array(n),
       end = new Float64Array(n);
     if (shared) {
@@ -280,7 +287,18 @@ function stackBands(
   return { bands, positive, negative, incomplete, min, max };
 }
 
-export function stackText(s: AlignedState, i: number, text: NumberText = numberText): string {
+/** Keep source and reading indices stable while rebuilding the visible stack. */
+export function restack(s: AlignedState, hidden: ReadonlySet<number>, pinned?: Domain) {
+  const n = s.x.length;
+  const stack = stackBands(s.ys, n, rank => sourceIndex(s, rank), s.sink, false, false, false, hidden)!;
+  const { min, max } = stack;
+  Object.assign(s, stack, {
+    hidden,
+    yDomain: pinned ?? (min === max ? [0, 1] : domainOf(min, max)),
+  });
+}
+
+export function stackText(s: AlignedState, i: number, text: NumberText = s.formatY): string {
   if (!s.positive) return "";
   const positive = s.positive[i]!,
     negative = s.negative![i]!;
@@ -306,7 +324,7 @@ export function alignedReading(
   const y = s.ys[seriesIndex]![i]!;
   const point: AlignedPoint = { seriesIndex, seriesName, pointIndex: i, x: xAt(s.x, i), y };
   const total = stackText(s, i);
-  const values = s.ys.map((column, j) => `${s.names[j]}: ${numberText(column[i]!)}`);
+  const values = s.ys.map((column, j) => s.hidden?.has(j) ? "" : `${s.names[j]}: ${s.formatY(column[i]!)}`);
   if (selectedFirst && seriesIndex) values.unshift(values.splice(seriesIndex, 1)[0]!);
   return {
     index,
@@ -318,7 +336,7 @@ export function alignedReading(
           incomplete: !!s.incomplete![i],
         }
       : point,
-    text: `${s.categories?.[i] ?? s.formatX(point.x)}: ${values.join(", ")}${total ? `; ${total}` : ""}`,
+    text: `${s.categories?.[i] ?? s.formatX(point.x)}: ${values.filter(Boolean).join(", ")}${total ? `; ${total}` : ""}`,
   };
 }
 
@@ -350,7 +368,7 @@ export function alignedTable(
       const i = sourceIndex(s, rank);
       return [
         s.categories?.[i] ?? (format ?? s.formatX)(xAt(s.x, i)),
-        ...s.ys.map((y) => (format ?? numberText)(y[i]!)),
+        ...s.ys.map((y) => (format ?? s.formatY)(y[i]!)),
         ...(s.positive ? [stackText(s, i, format)] : []),
       ];
     },

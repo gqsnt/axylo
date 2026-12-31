@@ -195,34 +195,27 @@ export type Domain = readonly [number, number];
 export const validDomain = (d: Domain | undefined): d is Domain =>
   !!d && Number.isFinite(d[0]) && Number.isFinite(d[1]) && d[1] > d[0];
 
-/**
- * Development builds only; every call sits behind `__DEV__`. A preset mount (icicle, dendrogram, pyramid, rose,
- * themeRiver) is a base driver plus options the caller never wrote, and `update` replaces the options whole: an
- * update that leaves them out redraws the base chart (an icicle becomes a tidy tree). Nothing in the picture
- * explains that, so the first such update says so through the chart's own diagnostics. An update that states the
- * option, whatever its value, is the caller's decision and is not reported.
- */
-export function explainPreset<O>(
+/** Reapply constructor defaults on replacement updates. Explicit choices still win. */
+export function preservePreset<O>(
   chart: { readonly update: (options: O) => void } | undefined,
   name: string,
   preset: Readonly<Record<string, unknown>>,
 ): void {
-  // A mount replaced by a test double hands back no handle; there is nothing to explain on it.
   if (!chart) return;
   const update = chart.update;
   let told = false;
   (chart as { update: (options: O) => void }).update = (next) => {
-    const key = !told && next && Object.keys(preset).find((k) => (next as Record<string, unknown>)[k] === undefined);
+    const key = __DEV__ && !told && next && Object.keys(preset).find((k) => (next as Record<string, unknown>)[k] === undefined);
     // Read before the update: a rejected or destroyed chart has no sink left to hear it.
     const sink = key && mountOf(chart)?.host.sink;
-    update(next);
+    update({ ...preset, ...next });
     if (sink) {
       told = true;
       sink.report({
         code: "AX199",
         severity: "hint",
         field: key as string,
-        message: `${name}() wrote ${key}: ${JSON.stringify(preset[key as string])} at mount. update() replaces the options, so this update drew the base chart; pass ${key} again to keep the ${name}.`,
+        message: `${name}() wrote ${key}: ${JSON.stringify(preset[key as string])} at mount. update() kept that default.`,
       });
     }
   };

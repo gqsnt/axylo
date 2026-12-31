@@ -12,7 +12,7 @@ import {
   prepareHierarchy, prepareSvg, renderEmpty, type HierarchyOptions, type HierarchyPoint, type HierarchyState,
 } from "./hierarchy-core.js";
 import { adoptRootCursor, beginCursor, type SvgCursor } from "./cursor.js";
-import { boxPath, color, explainPreset, inRange, pageOf, report } from "./basic-core.js";
+import { boxPath, color, preservePreset, inRange, pageOf, report } from "./basic-core.js";
 import { MUTED_INK, TURN, dotFocus, finite, numberFormat, polarPoint, rectFocus } from "./polar-core.js";
 
 export type TreeLayout = "tree" | "dendrogram" | "icicle";
@@ -339,7 +339,7 @@ export function dendrogram<const Features extends readonly TreeFeature[] | undef
 ): ShellChart<TreeOptions, TreePoint>;
 export function dendrogram(element: HTMLElement, options: TreeOptions, extra?: TreeExtra<readonly TreeFeature[] | undefined>): ShellChart<TreeOptions, TreePoint> {
   const chart = mount(element, treeDriver, { ...extra, options: { ...options, layout: "dendrogram" } });
-  if (__DEV__) explainPreset(chart, "dendrogram", { layout: "dendrogram" });
+  preservePreset(chart, "dendrogram", { layout: "dendrogram" });
   return chart;
 }
 
@@ -352,6 +352,6 @@ export function icicle<const Features extends readonly TreeFeature[] | undefined
 ): ShellChart<TreeOptions, TreePoint>;
 export function icicle(element: HTMLElement, options: TreeOptions, extra?: TreeExtra<readonly TreeFeature[] | undefined>): ShellChart<TreeOptions, TreePoint> {
   const chart = mount(element, treeDriver, { ...extra, options: { ...options, layout: "icicle" } });
-  if (__DEV__) explainPreset(chart, "icicle", { layout: "icicle" });
+  preservePreset(chart, "icicle", { layout: "icicle" });
   return chart;
 }

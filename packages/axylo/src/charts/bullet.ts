@@ -161,16 +161,18 @@ function bulletDraw(s: BulletState, { width, height }: RenderEnv, svg: SVGSVGEle
       ? { x: x + w / 2, y: height - 8, "text-anchor": "middle", "font-size": 12, class: "axylo-axis-label" }
       : { x: gutter - 8, y: y + h / 2, "text-anchor": "end", "dominant-baseline": "middle", "font-size": 12, class: "axylo-axis-label" }, fitTick(p.label, vert ? slot - 8 : gutter - 16));
     // The end numerals hang inward from their ticks, so the last two meet first: a centred numeral needs half the
-    // widest label beside the end's whole width (7 px a character at 12 px) plus a gap; upright, a 12 px line
+    // widest label beside the end's whole width (8 px a character at 12 px) plus a gap; upright, a 12 px line
     // counts as 8 px of label. Numerals that cannot fit thin to every second, then to the ends; every tick stays.
     // Both sides are scaled by the four intervals, so the scale length is compared without a division.
+    const numerals = [0, 1, 2, 3, 4].map(t => s.values.format(p.max * (t / 4)));
+    const advance = Math.max(...numerals.map(text => text.length)) * 8;
     for (let t = 0; t <= 4; t++) {
-      const val = (p.max * t) / 4, pos = along(val), ty = y + h - pos, tx = x + pos;
+      const val = p.max * (t / 4), pos = along(val), ty = y + h - pos, tx = x + pos;
       ticks += vert ? `M${x - 4},${ty}H${x}` : `M${tx},${y + h}V${y + h + 4}`;
-      if ((vert ? !i && x >= 24 : i >= from) && !(t % 4 && size * (2 - (t % 2)) < (vert ? 8 : s.values.format(p.max).length * 7) * 6 + 16))
+      if ((vert ? !i && x >= advance + 6 : i >= from) && !(t % 4 && size * (2 - (t % 2)) < (vert ? 8 : advance) * 6 + 16))
         put("text", vert
-          ? { x: x - 6, y: ty, "text-anchor": "end", "dominant-baseline": "middle", class: "axylo-tick" }
-          : { x: tx, y: y + h + 14, "text-anchor": t ? (t === 4 ? "end" : "middle") : "start", class: "axylo-tick" }, s.values.format(val));
+          ? { x: x - 6, y: ty, "text-anchor": "end", "dominant-baseline": "middle", class: "axylo-tick", "font-size": 12 }
+          : { x: tx, y: y + h + 14, "text-anchor": t ? (t === 4 ? "end" : "middle") : "start", class: "axylo-tick", "font-size": 12 }, numerals[t]!);
     }
   }
   // Every measure's tick marks share one stroke style, so they are one path (5 lines per measure before).

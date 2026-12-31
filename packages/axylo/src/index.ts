@@ -34,7 +34,7 @@ import { cloudHover } from "./defaults/cloud-hover.js";
 import { groupGridRules } from "./charts/cartesian-core.js";
 import { resizeCurves } from "./defaults/curves.js";
 import { styledLegend, type LegendOptions } from "./features/chrome-core.js";
-import { color, explainPreset, mountCssChart } from "./charts/basic-core.js";
+import { color, preservePreset, mountCssChart } from "./charts/basic-core.js";
 import { tooltip } from "./features/tooltip.js";
 import { crosshair } from "./features/crosshair.js";
 import { line as defaultLine } from './defaults/line.js';
@@ -237,7 +237,7 @@ export const polarBar = ((element, options, extras) =>
 > as typeof leanPolarBar;
 export const rose = ((element, options, extras) => {
   const chart = polarBar(element, { mode: "rose", ...options }, extras);
-  if (__DEV__) explainPreset(chart, "rose", { mode: "rose" });
+  preservePreset(chart, "rose", { mode: "rose" });
   return chart;
 }) satisfies ChartCall<
   typeof leanRose
@@ -256,7 +256,7 @@ export const funnel = ((element, options, extras) =>
 > as typeof leanFunnel;
 export const pyramid = ((element, options, extras) => {
   const chart = funnel(element, { ...options, mode: "pyramid" }, extras);
-  if (__DEV__) explainPreset(chart, "pyramid", { mode: "pyramid" });
+  preservePreset(chart, "pyramid", { mode: "pyramid" });
   return chart;
 }) satisfies ChartCall<
   typeof leanPyramid
@@ -275,14 +275,14 @@ export const tree = ((element, options, extras) =>
 > as typeof leanTree;
 export const dendrogram = ((element, options, extras) => {
   const chart = tree(element, { ...options, layout: "dendrogram" }, extras);
-  if (__DEV__) explainPreset(chart, "dendrogram", { layout: "dendrogram" });
+  preservePreset(chart, "dendrogram", { layout: "dendrogram" });
   return chart;
 }) satisfies ChartCall<
   typeof leanDendrogram
 > as typeof leanDendrogram;
 export const icicle = ((element, options, extras) => {
   const chart = tree(element, { ...options, layout: "icicle" }, extras);
-  if (__DEV__) explainPreset(chart, "icicle", { layout: "icicle" });
+  preservePreset(chart, "icicle", { layout: "icicle" });
   return chart;
 }) satisfies ChartCall<
   typeof leanIcicle

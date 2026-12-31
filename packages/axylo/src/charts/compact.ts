@@ -9,6 +9,7 @@
  */
 
 import { SeriesPaint, validDomain } from "./basic-core.js";
+import { project } from "./cartesian-core.js";
 import { SVG_NS } from "../shell/dom.js";
 
 export interface CompactOptions {
@@ -83,8 +84,6 @@ function fmt(v: number): string {
   return d ? (n > 0 ? `${(n - d) / 10}.${d}` : `-${(-n + d) / 10}.${-d}`) : String(n / 10);
 }
 
-const isFiniteNum = (v: number): boolean => v === v && v !== Infinity && v !== -Infinity;
-
 function encodeCompactPath(
   values: ArrayLike<number>,
   kind: "line" | "area" | "bar",
@@ -104,7 +103,7 @@ function encodeCompactPath(
   } else {
     for (let i = 0; i < n; i++) {
       const v = values[i]!;
-      if (isFiniteNum(v)) {
+      if (Number.isFinite(v)) {
         if (v < y0) y0 = v;
         if (v > y1) y1 = v;
       }
@@ -116,19 +115,18 @@ function encodeCompactPath(
       if (y0 === y1) y1 = 1;
     } else if (y0 === y1) {
       const pad = Math.abs(y0) * 0.1 || 1;
-      y0 -= pad;
-      y1 += pad;
+      y0 = Math.max(-Number.MAX_VALUE, y0 - pad);
+      y1 = Math.min(Number.MAX_VALUE, y1 + pad);
     }
   }
 
   const scale = dpr > 1 && Number.isFinite(dpr) ? dpr : 1;
   const decimate = n > 2 * w * scale;
+  const domain = [y0, y1] as const;
   const baseVal = y0 <= 0 && y1 >= 0 ? 0 : y0 > 0 ? y0 : y1;
 
   if (kind === "bar") {
-    const ky = h / (y1 - y0);
-    const yOff = h + y0 * ky;
-    const baseY = yOff - baseVal * ky;
+    const baseY = project(baseVal, domain, h, -h);
     const cols = decimate ? Math.max(1, Math.floor(w * scale)) : n;
     const slot = w / cols;
     const bw = decimate ? slot : Math.max(0.5, slot * (n > w * 0.5 ? 1 : 0.8));
@@ -137,8 +135,8 @@ function encodeCompactPath(
       back = fmt(-bw);
     let d = "";
     const bar = (col: number, lo: number, hi: number) => {
-      const highY = yOff - hi * ky,
-        lowY = yOff - lo * ky;
+      const highY = project(hi, domain, h, -h),
+        lowY = project(lo, domain, h, -h);
       const top = baseY < highY ? baseY : highY;
       const height = (baseY > lowY ? baseY : lowY) - top;
       d += `M${fmt(col * slot + offset)},${fmt(top)}h${width}v${fmt(height > 0.5 ? height : 0.5)}h${back}Z`;
@@ -151,7 +149,7 @@ function encodeCompactPath(
           hi = -Infinity;
         for (; i < end; i++) {
           const value = values[i]!;
-          if (isFiniteNum(value)) {
+          if (Number.isFinite(value)) {
             if (value < lo) lo = value;
             if (value > hi) hi = value;
           }
@@ -161,7 +159,7 @@ function encodeCompactPath(
     } else {
       for (let i = 0; i < n; i++) {
         const value = values[i]!;
-        if (isFiniteNum(value)) bar(i, value, value);
+        if (Number.isFinite(value)) bar(i, value, value);
       }
     }
     return d;
@@ -172,15 +170,14 @@ function encodeCompactPath(
   const plotW = Math.max(1, w - 2 * padX);
   const plotH = Math.max(1, h - 2 * padY);
   const bottom = padY + plotH;
-  const ky = plotH / (y1 - y0);
-  const yOff = bottom + y0 * ky;
+  const py = (value: number) => project(value, domain, bottom, -plotH);
   const isArea = kind === "area";
-  const baseYStr = isArea ? fmt(yOff - baseVal * ky) : "";
+  const baseYStr = isArea ? fmt(py(baseVal)) : "";
 
   if (n === 1) {
     const v = values[0]!;
-    if (!isFiniteNum(v)) return "";
-    const yStr = fmt(yOff - v * ky);
+    if (!Number.isFinite(v)) return "";
+    const yStr = fmt(py(v));
     return isArea
       ? `M${fmt(padX)},${baseYStr}L${fmt(padX)},${yStr}L${fmt(padX + plotW)},${yStr}L${fmt(padX + plotW)},${baseYStr}Z`
       : `M${fmt(w / 2 - 0.5)},${yStr}L${fmt(w / 2 + 0.5)},${yStr}`;
@@ -202,7 +199,7 @@ function encodeCompactPath(
     const x = fmt(padX + rank * xScale);
     if (!inRun && isArea) d += `M${x},${baseYStr}`;
     lone = !inRun;
-    d += (inRun || isArea ? "L" : "M") + x + "," + fmt(yOff - value * ky);
+    d += (inRun || isArea ? "L" : "M") + x + "," + fmt(py(value));
     inRun = true;
     lastXStr = x;
   };
@@ -210,7 +207,7 @@ function encodeCompactPath(
   for (let i = 0; i < n;) {
     const first = i++;
     const value = values[first]!;
-    if (!isFiniteNum(value)) {
+    if (!Number.isFinite(value)) {
       closeRun();
       continue;
     }
@@ -227,7 +224,7 @@ function encodeCompactPath(
       high = first;
     for (; i < n && (i < stop || Math.floor(i * pixelsPerSample) === column); i++) {
       const next = values[i]!;
-      if (!isFiniteNum(next)) break;
+      if (!Number.isFinite(next)) break;
       if (next < min) {
         min = next;
         low = i;

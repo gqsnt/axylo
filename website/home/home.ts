@@ -25,7 +25,18 @@ function choose(group: HTMLElement, pick: (value: string) => void) {
   }
 }
 
-get("table").addEventListener("click", () => chart.openTable());
+const tableButton = get("table");
+const tableOpen = () => !!get("chart").querySelector(".axylo-table");
+const syncTable = () => {
+  const open = tableOpen();
+  tableButton.textContent = open ? "Hide data" : "View data";
+  tableButton.setAttribute("aria-expanded", String(open));
+};
+tableButton.addEventListener("click", () => tableOpen() ? chart.closeTable() : chart.openTable());
+chart.ready.then(() => {
+  syncTable();
+  new MutationObserver(syncTable).observe(get("chart").querySelector(".axylo-stage")!, { childList: true });
+});
 
 for (const button of document.querySelectorAll<HTMLButtonElement>("button.copy")) {
   button.addEventListener("click", async () => {

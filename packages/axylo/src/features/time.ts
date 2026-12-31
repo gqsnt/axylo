@@ -14,7 +14,7 @@ export interface TimeAxis {
 const M = 6e4,
   D = 864e5;
 const fixedSteps = [
-  1e3, 5e3, 15e3, 30e3, 6e4, 3e5, 9e5, 18e5, 36e5, 108e5, 216e5, 432e5, 864e5, 1728e5, 6048e5,
+  1, 2, 5, 10, 20, 50, 100, 200, 500, 1e3, 2e3, 5e3, 15e3, 30e3, 6e4, 3e5, 9e5, 18e5, 36e5, 108e5, 216e5, 432e5, 864e5, 1728e5, 6048e5,
 ];
 
 /** Fixed-length steps up to a week, then whole months and years in UTC, so ticks never drift across DST. */
@@ -52,7 +52,8 @@ export function createTimeAxis(opts: TimeAxisOptions = {}): TimeAxis {
   // table (anything above 12 hours becomes whole days, above 7 days whole months), not the spacing itself,
   // which would print a day's ticks as identical midnights. A clock-time step over more than a day adds the date.
   let span = D,
-    total = D;
+    total = D,
+    repeated = false;
   // Milliseconds east of UTC at `t`, read from the "GMT-8" or "GMT+5:30" the zone writes in English (plain
   // "GMT" is none). English whatever the axis locale: other locales write other digits and minus signs.
   const off = (t: number): number => {
@@ -61,14 +62,19 @@ export function createTimeAxis(opts: TimeAxisOptions = {}): TimeAxis {
     );
     return m ? +(m[1]! + M) * (+m[2]! * 60 + +m[3]!) : 0;
   };
-  return {
+  const result: TimeAxis = {
     ticks(min, max, count) {
       span = (total = max - min) / Math.max(1, count);
       // Every zone is a multiple of 15 minutes from UTC, so steps that fine already stand on its clock, and
       // the hour a clock change repeats keeps its ticks (9e5 ms is 15 minutes). A formatter throws near the ends
       // of the Date range.
       // UTC is its own wall clock, so it skips the offset formatter as well.
-      if (opts.timeZone == "UTC" || !(span > 9e5 && min > -8e15 && max < 8e15))
+      repeated = false;
+      if (opts.timeZone == "UTC" || !(min > -8e15 && max < 8e15))
+        return timeTicks(min, max, count);
+      repeated = span <= 432e5 && off(min) > off(max);
+      // Keep both passes through a repeated hour, including whole-hour ticks.
+      if (span <= 9e5 || (repeated && span <= 36e5))
         return timeTicks(min, max, count);
       // Labels are written in the zone, so a tick has to stand where the zone's own day, month or year
       // begins: a UTC month start is still the evening of the month before anywhere west of Greenwich, and
@@ -94,9 +100,13 @@ export function createTimeAxis(opts: TimeAxisOptions = {}): TimeAxis {
             : span <= 6048e5
               ? { month: "short", day: "numeric" }
               : { month: "short", year: "numeric" };
+      if (span <= 500) o.fractionalSecondDigits = 3;
+      if (repeated) o.timeZoneName = "shortOffset";
       return dateFormatter(opts.locale, opts.timeZone, o)(v);
     },
   };
+  Object.assign(result.ticks, { calendar: true });
+  return result;
 }
 export const timeAxis = createTimeAxis;
 

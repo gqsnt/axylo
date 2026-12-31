@@ -378,7 +378,7 @@ function sankeyDraw(s: SankeyState, { width, height }: RenderEnv, svg: SVGSVGEle
     put("text", {
       x: right ? c + 4 : a - 4, y: mid, "dominant-baseline": "middle", "font-size": 12,
       "text-anchor": right ? "start" : "end", class: "axylo-node-label axylo-text-halo",
-    }, fitTick(s.labels[v]!, Math.floor(((right ? width - c : k ? (a - px0) / k - (c - a) : a) - 8) * 0.9)));
+    }, fitTick(s.labels[v]!, Math.floor(((right ? width - c : k ? (a - px0) / k - (c - a) : a) - 8) * 0.9), true));
   }
 }
 

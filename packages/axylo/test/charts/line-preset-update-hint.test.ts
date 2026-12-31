@@ -1,9 +1,4 @@
-// A preset mount is a base driver plus options the caller never wrote: icicle() and dendrogram() are tree() with
-// a layout, pyramid() is funnel() with a mode, rose() is polarBar() with a mode, themeRiver() is area() stacked
-// on a wiggle baseline. `chart.update(options)` replaces the options whole (contract), so an update that leaves
-// the preset's option out redraws the base chart: an icicle silently becomes a tidy tree. never guess
-// silently. Development builds report that once, as an AX199 hint naming the option, through the chart's own
-// diagnostics; an update that states the option (any value) is the caller's decision and reports nothing.
+// Replacement updates retain the constructor defaults on both entry points.
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import * as root from "../../src/index.js";
@@ -96,9 +91,10 @@ for (const entry of ["lean", "default"] as const)
       });
 
       it("is reported once as an AX199 hint that names the preset and the option", async () => {
-        const { chart, presetHints } = await mounted(mount, preset.options(1));
+        const { chart, presetHints, adopted } = await mounted(mount, preset.options(1));
         chart.update(preset.options(2) as never);
         await settle();
+        expect(adopted()).toMatchObject(preset.pinned);
         const hints = presetHints();
         expect(hints).toHaveLength(1);
         expect(hints[0]!.field).toBe(first);
@@ -123,9 +119,10 @@ for (const entry of ["lean", "default"] as const)
           fc.asyncProperty(
             fc.array(fc.record({ scale: fc.integer({ min: 1, max: 5 }), keeps: fc.boolean() }), { minLength: 1, maxLength: 5 }),
             async (updates) => {
-              const { chart, presetHints } = await mounted(mount, preset.options(1));
+              const { chart, presetHints, adopted } = await mounted(mount, preset.options(1));
               for (const { scale, keeps } of updates) chart.update({ ...preset.options(scale), ...(keeps ? preset.pinned : {}) } as never);
               await settle();
+              expect(adopted()).toMatchObject(preset.pinned);
               expect(presetHints()).toHaveLength(updates.some((u) => !u.keeps) ? 1 : 0);
               chart.destroy();
             },

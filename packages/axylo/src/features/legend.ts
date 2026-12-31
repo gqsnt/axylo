@@ -309,6 +309,7 @@ export function setupLegend(
     inner?.legendChanged?.();
   };
   const sync = (): void => {
+    if (inner?.visibility) inner.refresh();
     syncReset();
     if (svg) paintMarks(svg, items, true);
     refreshFocus();
@@ -322,10 +323,14 @@ export function setupLegend(
     keydown,
     click,
   });
+  if (inner?.driver.visibility)
+    inner.visibility = () => new Set(items.filter(item => !item.visible).map(item => item.index));
   refreshItems(readItems(raw, inner));
   const render = (): void => {
     const incoming = host.options();
+    const hadHidden = hasHiddenSeries(chart);
     const changed = incoming !== raw && refreshItems(readItems((raw = incoming), inner));
+    if (changed && inner?.visibility && (hadHidden || hasHiddenSeries(chart))) inner.refresh();
     if (svg && (options || changed || hasHiddenSeries(chart))) paintMarks(svg, items, changed);
   };
   const offRender = chart.on?.("render", render);

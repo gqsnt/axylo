@@ -1,4 +1,4 @@
-import { beside, MAX_ROWS } from "../features/readout.js";
+import { beside, covers, MAX_ROWS } from "../features/readout.js";
 import type { ColumnOverlay } from "../features/pointer-frame.js";
 import type { MountRecord } from "../shell/runtime.js";
 
@@ -138,7 +138,7 @@ export function hoverCanvas(inner: MountRecord): ColumnOverlay | undefined {
         needed = Math.max(needed, 24 + ctx.measureText(name).width + ctx.measureText(value).width);
       }
       const widthNeeded = Math.ceil(22 + Math.max(needed, ctx.measureText(more).width));
-      if (widthNeeded > Math.min(320, width)) return false;
+      if (widthNeeded > Math.min(320, width / 2 - 12)) return false;
       // The card's Gaussian shadow is the costliest part of a move, so it is drawn once per size and theme and
       // blitted. Without an offscreen context the native readout takes over, as without roundRect.
       const key = [widthNeeded, heightNeeded, ratio, backgroundColor, borderTopColor] + "";
@@ -176,6 +176,10 @@ export function hoverCanvas(inner: MountRecord): ColumnOverlay | undefined {
       ctx.textBaseline = "middle";
       x = beside(px, widthNeeded, width);
       y = beside(py, heightNeeded, height);
+      if (point && covers(x, y, widthNeeded, heightNeeded, point)) {
+        x = beside(point.x, widthNeeded, width);
+        y = beside(point.y, heightNeeded, height);
+      }
       boxWidth = widthNeeded;
       boxHeight = heightNeeded;
       guide = marks.x;

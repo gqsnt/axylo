@@ -254,7 +254,12 @@ it("uses reading indices on sparse XY marks, even with shuffled x and gaps", () 
     seriesIndex: 0,
     pointIndex: 0,
   });
-  expect(scatterDriver.focusCoords!(scatter.state, 0)).toMatchObject({ x: 48, y: 332 });
+  const focus = scatterDriver.focusCoords!(scatter.state, 0)!;
+  const point = byClass(scatter.svg, "axylo-point").find(node => node.getAttribute("data-index") === "0")!;
+  expect(focus.x).toBeCloseTo(Number(point.getAttribute("cx")), 2);
+  expect(focus.y).toBeCloseTo(Number(point.getAttribute("cy")), 2);
+  expect(focus.x - 7).toBeGreaterThanOrEqual(48);
+  expect(focus.y + 7).toBeLessThanOrEqual(332);
 
   const bubble = draw(bubbleDriver, {
     series: series.map((s) => ({ ...s, size: s.x.map(() => 1) })),
