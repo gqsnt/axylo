@@ -86,6 +86,7 @@ export const checks: Record<string, Check> = {
   "bar-horizontal": one("Support tickets by product area"),
   "bar-stacked": one("Revenue gains and losses by quarter"),
   "bar-target": one("Customer satisfaction by team"),
+  "compact-basic": { charts: 0, compact: 1, names: ["Sign-ups over 14 days, up from 31 to 72"] },
   "compact-dirty": { charts: 0, compact: 1, names: ["Error rate over 14 days, day six missing"] },
   "compact-tiles": {
     charts: 0,

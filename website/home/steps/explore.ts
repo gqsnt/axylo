@@ -3,5 +3,5 @@ import { interactive } from "axylo/features/interactive";
 import { zoom } from "axylo/features/zoom";
 
 export function chart(host: HTMLElement, options: LineOptions) {
-  return line(host, options, { features: [...interactive(), zoom()] });
+  return line(host, options, { features: [...interactive(), zoom({ requireModifier: true })] });
 }

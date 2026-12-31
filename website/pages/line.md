@@ -2,6 +2,8 @@
 
 Use a line to compare measurements across an ordered numeric or time axis.
 
+[frameworks: line-defaults](../examples/line-defaults.ts)
+
 ## Options
 
 Pass a shared numeric x column and one equal-length values column per series. Use epoch milliseconds and a UTC time axis for the latency example. Its labelled annotations identify the objective and the incident period.
@@ -45,3 +47,7 @@ Give the series readable names. A dash pattern distinguishes the second group wh
 Convert unavailable readings to NaN to leave a gap in the line.
 
 [example: line-dirty](../examples/line-dirty.ts)
+
+## API
+
+[api: axylo/charts/line](../../packages/axylo/src/charts/line.ts)

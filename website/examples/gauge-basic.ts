@@ -8,8 +8,8 @@ gauge(document.getElementById("chart")!, {
   target: 99.5,
   unit: "%",
   zones: [
-    { from: 98, to: 99, label: "Breach" },
-    { from: 99, to: 99.5, label: "At risk" },
-    { from: 99.5, to: 100, label: "Healthy" },
+    { from: 98, to: 99, label: "Breach", color: "#d1495b" },
+    { from: 99, to: 99.5, label: "At risk", color: "#c27803" },
+    { from: 99.5, to: 100, label: "Healthy", color: "#2a9d58" },
   ],
 });

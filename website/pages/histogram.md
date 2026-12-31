@@ -6,4 +6,8 @@ Use a histogram to count observations in intervals of a numeric measure.
 
 Pass the observations as `values`. Choose a bin count or one of `"sturges"`, `"scott"` and `"fd"`. This example requests five bins over the measured latency range.
 
-[example: histogram-basic](../examples/histogram-basic.ts)
+[frameworks: histogram-basic](../examples/histogram-basic.ts)
+
+## API
+
+[api: axylo/charts/histogram](../../packages/axylo/src/charts/histogram.ts)

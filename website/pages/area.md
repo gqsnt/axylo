@@ -6,7 +6,7 @@ Use a stacked area to show how the components of a total change over time.
 
 Pass numeric x positions and one values column per band. The default `mode: "overlay"` draws each band from zero. Use `mode: "stacked"` to show the total and each series’ contribution.
 
-[example: area-stacked](../examples/area-stacked.ts)
+[frameworks: area-stacked](../examples/area-stacked.ts)
 
 ## Share of the total
 
@@ -33,3 +33,7 @@ Week three has no Mobile observation. The incomplete stack carries a missing val
 Align the weekly and daily observations to the same calendar before stacking them.
 
 [example: area-uneven](../examples/area-uneven.ts)
+
+## API
+
+[api: axylo/charts/area](../../packages/axylo/src/charts/area.ts)

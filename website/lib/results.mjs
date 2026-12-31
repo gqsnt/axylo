@@ -24,7 +24,7 @@ export function benchmarksPage() {
   const versions = results.libraries.map(l => `${l.name} ${l.version}`).join(', ');
   return layout({
     title: 'Benchmarks · Axylo', description: 'Axylo compared with uPlot, Chart.js and ECharts on line charts: drawing, updating, streaming, hovering, memory and download size.',
-    base: '../', section: 'benchmarks', strict: true,
+    base: '../', path: 'benchmarks/index.html', section: 'benchmarks', strict: true,
     body: `<main id="main" class="page">
 <h1>Benchmarks</h1>
 <p class="lead">The same line charts in four libraries. Shorter is better. Times are the main thread's work for script, style, layout and paint, as the median of ${results.samples} fresh pages.</p>

@@ -11,11 +11,7 @@
 .hero h1 em { font-family: Georgia, "Times New Roman", serif; font-weight: 500; color: var(--accent); }
 .hero .lead { margin-bottom: 1.75rem; font-size: 1.1875rem; }
 .hero .chart { height: 21rem; }
-.command { display: flex; align-items: center; max-width: 25rem; margin-bottom: 0.6rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
-.command pre { flex: 1; min-width: 0; margin: 0; padding: 0.6rem 0.9rem; border: 0; background: none; font-size: 0.875rem; }
-.command .copy.copy { margin-right: 0.35rem; border-color: transparent; color: var(--muted); }
-.actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1.5rem 0 0; }
-.actions .button { padding: 0.65rem 1.2rem; font-size: 0.9688rem; }
+.hero .tabs { max-width: 26rem; margin-bottom: 0; }
 
 .intro { max-width: 44rem; margin-bottom: 2.25rem; }
 .intro h2 { margin-bottom: 0.7rem; font-size: clamp(1.9rem, 3.6vw, 2.75rem); letter-spacing: -0.045em; }
@@ -23,10 +19,11 @@
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; }
 .panel { padding: 1.25rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; }
 .panel.columns { gap: 2rem; }
-.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
-.panel-head h2, .panel-head h3 { margin: 0; font-size: 1.0625rem; letter-spacing: -0.01em; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-bottom: 0.75rem; }
+.panel-head h2, .panel-head h3 { margin: 0 auto 0 0; font-size: 1.0625rem; letter-spacing: -0.01em; }
 .panel .small { margin: 0.75rem 0 0; }
-.code pre { margin: 0; height: 100%; }
+.code .code-block { height: 100%; margin: 0; }
+.code pre { height: 100%; }
 .points { list-style: none; margin: 0; padding: 0 0 0 1.75rem; }
 .points li { margin: 0; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
 .points li:first-child { padding-top: 0; }

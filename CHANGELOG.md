@@ -13,6 +13,7 @@ Notable changes to the Axylo packages, which share one version. Axylo follows [s
 ### Added
 
 - Bar and area charts support `mode: "normalized"` for 100% stacks. The visible series at each position determine the shares, separately for gains and losses.
+- `violin()` has a `trim` option that ends each shape at its smallest and largest sample.
 - `axylo/hydrate` exports `hydrate` and `hasSsrFrame`. Framework packages and Web Components no longer need `@axylo/ssr`. The existing `@axylo/ssr/client` import still works.
 
 - **Selection by pointer.** A click or a tap on a datum emits `select` with the same reading as Enter and Space. A drag that pans, zooms or brushes does not. In a treemap or a sunburst, a click selects a branch without opening it, which Enter still does. In a linked group, a click now selects in every chart, as the keyboard did.
@@ -25,10 +26,13 @@ Notable changes to the Axylo packages, which share one version. Axylo follows [s
 - **`@axylo/solid`**: renders its empty element on the server, passes on `class`, `style`, `id`, `data-*` and `aria-*`, and fills the element around it.
 - **`<axylo-chart>`** adopts a chart from `@axylo/ssr` in its light DOM, emits `axylo-ready`, and is known to TypeScript's DOM types and, through `@axylo/web-components/react`, `/preact` and `/solid`, to JSX.
 - **`@axylo/ssr`**: a shortened data table says so in its caption, and the types compile in a project without the `DOM` library.
-- Documentation comments on the public exports, and typed `data` for treemap, sunburst and tree: `HierarchyData`.
+- Documentation comments on the public exports and on every chart option, and typed `data` for treemap, sunburst and tree: `HierarchyData`.
 
 ### Fixed
 
+- Labels no longer collide or get cut off in several charts: slope and chord names keep their own size, the branches of a horizontal tree are named clear of their links, a gauge leaves out the scale number under its needle, and the total in a donut stays clear of its subtitle.
+- A horizontal chart left out every other category name when there was room for all.
+- A short line in a mixed chart marks each of its points.
 - Charts stayed blank after their element left the document and returned, as in Vue's `<KeepAlive>` or with cached Solid elements.
 - Refused options unmounted the surrounding React tree.
 - An axis that starts at 0 with steps of 10 or more could label it "-0".

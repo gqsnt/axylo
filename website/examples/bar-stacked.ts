@@ -13,7 +13,7 @@ bar(document.getElementById("chart")!, {
   series: [
     { name: "New", values: rows.map((row) => row.new) },
     { name: "Expansion", values: rows.map((row) => row.expansion) },
-    { name: "Churn", values: rows.map((row) => row.churn) },
+    { name: "Churn", values: rows.map((row) => row.churn), color: "#d1495b" },
   ],
   mode: "stacked",
   yAxis: { label: "k USD" },

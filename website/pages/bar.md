@@ -14,7 +14,7 @@ With horizontal bars, `yDomain` and `yAxis` configure the value scale, which run
 
 Choose `orientation: "horizontal"` to leave room for category names. Keep values in category order.
 
-[example: bar-horizontal](../examples/bar-horizontal.ts)
+[frameworks: bar-horizontal](../examples/bar-horizontal.ts)
 
 ## Compare shares across categories
 
@@ -29,3 +29,7 @@ The value axis, readings and table use percentage points. A custom `yAxis.format
 Use `mode: "stacked"` for components of the same quantity. Gains and losses accumulate on opposite sides of zero.
 
 [example: bar-stacked](../examples/bar-stacked.ts)
+
+## API
+
+[api: axylo/charts/bar](../../packages/axylo/src/charts/bar.ts)

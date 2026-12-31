@@ -6,6 +6,7 @@
  *   gallery/         every chart type, drawn by those examples
  *   benchmarks/      the results of benchmarks/results.json
  *   assets/          shared styles and scripts
+ *   404.html, sitemap.xml, robots.txt, search-index.json
  *
  * Examples are bundled as an application would bundle them, from the built workspace packages through their public
  * entries. The site is written next to its destination, checked for broken links, and only then replaces it.
@@ -18,6 +19,7 @@ import { writeDocs } from './docs.mjs';
 import { examplesDir, extractScripts, listExamples } from './examples.mjs';
 import { galleryEntries, galleryPage } from './gallery.mjs';
 import { homePage } from './home.mjs';
+import { addressOf, layout, SITE_URL } from './layout.mjs';
 import { escapeHtml } from './markdown.mjs';
 import { distDir, repoRoot, websiteRoot } from './repo.mjs';
 import { benchmarksPage } from './results.mjs';
@@ -39,14 +41,32 @@ export async function buildSite({ outDir = distDir } = {}) {
     write(staging, 'index.html', home);
     write(staging, 'gallery/index.html', galleryPage());
     write(staging, 'benchmarks/index.html', benchmarksPage());
+    write(staging, '404.html', notFoundPage());
+    const listed = ['index.html', 'gallery/index.html', 'benchmarks/index.html', ...docPages];
+    write(staging, 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(file => `<url><loc>${addressOf(file)}</loc></url>`).join('\n')}\n</urlset>\n`);
+    write(staging, 'robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
     const problems = checkSite(staging);
     if (problems.length) throw new Error(`The website has broken links or repeated ids:\n  ${problems.join('\n  ')}`);
     fs.rmSync(outDir, { recursive: true, force: true });
     fs.renameSync(staging, outDir);
-    return { outDir, pages: docPages + 3, examples: examples.length };
+    return { outDir, pages: docPages.length + 4, examples: examples.length };
   } finally {
     fs.rmSync(staging, { recursive: true, force: true });
   }
+}
+
+/** The host serves this page for any address without one, so its links start at the root of the site. */
+function notFoundPage() {
+  const base = `${new URL(SITE_URL).pathname}/`;
+  return layout({
+    title: 'Page not found · Axylo', description: 'There is no page at this address.', base, strict: true,
+    body: `<main id="main" class="page not-found">
+<svg viewBox="0 0 320 96" width="320" height="96" aria-hidden="true"><path d="M4 78 48 52l40 14 36-34" /><path class="gap" d="M124 32 196 58" /><path d="m196 58 40-22 36 10 44-34" /><circle cx="124" cy="32" r="4"/><circle cx="196" cy="58" r="4"/></svg>
+<h1>A gap in the data</h1>
+<p class="lead">There is no page at this address. Like a missing value in a chart, it is shown as what it is.</p>
+<p class="actions"><a class="button primary" href="${base}index.html">Home</a><a class="button" href="${base}docs/index.html">Documentation</a><a class="button" href="${base}gallery/index.html">Gallery</a></p>
+</main>`,
+  });
 }
 
 function write(root, file, text) {
@@ -94,6 +114,7 @@ function examplePage({ name, ext, source, targets, scripts }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Example: ${escapeHtml(name)}</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../assets/site.css">

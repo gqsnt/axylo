@@ -6,8 +6,10 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
+import { gzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { extractScripts } from "../lib/examples.mjs";
+import { downloadSize, kib } from "../lib/measure.mjs";
 import { cacheDir, repoRoot, websiteRoot } from "../lib/repo.mjs";
 
 const read = (...file: string[]) => fs.readFileSync(path.join(websiteRoot, ...file), "utf8").replace(/\r\n/g, "\n");
@@ -50,7 +52,7 @@ describe("code on the website type-checks", { timeout: 60_000 }, () => {
 
   // Of a Vue or Svelte component, the script and the configuration its template gives the chart. The example apps
   // compile whole templates.
-  it.each(["getting-started", "frameworks", "ssr-web-components", ...frameworks])("snippets of %s.md", async (page) => {
+  it.each(["getting-started", "frameworks", "ssr-web-components", "options", "api-features", "api-stats", "api-sync", "api-export", "migrate-recharts", ...frameworks])("snippets of %s.md", async (page) => {
     const directory = path.join(cacheDir, "snippets", page);
     fs.rmSync(directory, { recursive: true, force: true });
     fs.mkdirSync(directory, { recursive: true });
@@ -93,4 +95,12 @@ it("lists exactly the named charts each framework package exports", () => {
 it("shows the examples of the repository's README as they are", () => {
   const readme = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8").replace(/\r\n/g, "\n");
   for (const name of ["line-defaults", "line-features"]) expect(readme).toContain("```ts\n" + read("examples", `${name}.ts`) + "```");
+});
+
+it("gives the measured sizes of those examples in the README", async () => {
+  const readme = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8");
+  const size = async (file: string) => kib(await downloadSize(file));
+  const css = kib(gzipSync(fs.readFileSync(path.join(repoRoot, "packages/axylo/dist/style.css")), { level: 9 }).length);
+  expect(readme).toContain(`The page downloads ${await size("examples/line-defaults.ts")} of JavaScript, minified and gzipped, and a ${css} stylesheet.`);
+  expect(readme).toContain(`the page downloads ${await size("examples/line-features.ts")} of JavaScript. Without any, it is ${await size("home/steps/draw.ts")}, and with a tooltip, zoom and streaming ${await size("home/steps/follow.ts")}.`);
 });

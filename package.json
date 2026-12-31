@@ -25,6 +25,7 @@
     "check": "npm run build && npm run typecheck && npm test && npm run test:browser && npm run test:packed && npm run test:packed:browser && npm run size -- --check && npm run docs:build"
   },
   "devDependencies": {
+    "@babel/parser": "^7.29.21",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@types/node": "^26.6.6",
     "@types/react-dom": "^19.3.0",

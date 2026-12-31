@@ -38,14 +38,6 @@ chart.ready.then(() => {
   new MutationObserver(syncTable).observe(get("chart").querySelector(".axylo-stage")!, { childList: true });
 });
 
-for (const button of document.querySelectorAll<HTMLButtonElement>("button.copy")) {
-  button.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(button.parentElement!.querySelector("code")!.textContent!);
-    button.textContent = "Copied";
-    setTimeout(() => { button.textContent = "Copy"; }, 1500);
-  });
-}
-
 const x = Array.from({ length: 60 }, (_, i) => i);
 const rate = (i: number) => Math.round(120 + 19 * Math.sin(i / 6) + 6 * Math.sin(i * 1.4));
 const options: LineOptions = {
@@ -81,8 +73,11 @@ whenNear(get("steps"), async () => {
 
 whenNear(get("live"), async () => {
   const { dense, follow } = await import("./live");
-  follow(get("requests"), get("latency"), get("pause"));
+  follow(get("requests"), get("latency"), get("pause"), get("reset-live"));
   let chart = dense(get("dense"), 1000);
+  const reset = get<HTMLButtonElement>("reset-dense");
+  reset.disabled = false;
+  reset.addEventListener("click", () => chart.zoom.reset());
   choose(get("samples"), (count) => {
     chart.destroy();
     chart = dense(get("dense"), Number(count));

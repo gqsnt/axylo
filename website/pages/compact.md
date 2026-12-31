@@ -9,3 +9,7 @@ Import `compact` from `axylo/charts/compact` for a sparkline in a card or table.
 Mark a missing reading with NaN. Explain its meaning in the card's text or accessible label.
 
 [example: compact-dirty](../examples/compact-dirty.html)
+
+## API
+
+[api: axylo/charts/compact](../../packages/axylo/src/charts/compact.ts)

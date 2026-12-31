@@ -4,6 +4,7 @@
  */
 import fs from "node:fs";
 import { createRequire } from "node:module";
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { diagnostics } from "../data/diagnostics.mjs";
 import { pages } from "../data/nav.mjs";
@@ -16,7 +17,7 @@ beforeAll(async () => { site = await startSite(); });
 afterAll(async () => { await site?.close(); });
 
 const all = [
-  "index.html", "gallery/index.html", "benchmarks/index.html",
+  "index.html", "gallery/index.html", "benchmarks/index.html", "404.html",
   ...pages.map((p) => `docs/${p.page}.html`),
   ...diagnostics.map((d) => `docs/diagnostics/${d.code}.html`),
 ];
@@ -62,7 +63,7 @@ it("draws every chart of the gallery under its own Content Security Policy", asy
   const charts = page.locator("[data-example]");
   for (let i = 0; i < await charts.count(); i++) {
     await charts.nth(i).scrollIntoViewIfNeeded();
-    await charts.nth(i).locator("svg.axylo-svg > *").first().waitFor({ state: "attached" });
+    await charts.nth(i).locator("svg.axylo-svg > *, svg.axylo-compact > *").first().waitFor({ state: "attached" });
   }
   expect(errors).toEqual([]);
   await context.close();
@@ -88,6 +89,124 @@ it("runs the demos of the home page", async () => {
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe("dark");
   expect(errors).toEqual([]);
   await close();
+});
+
+it("zooms the live charts of the home page only with a modifier, and resets them", async () => {
+  const { page, errors, close } = await open("index.html", { width: 1280, colorScheme: "light" });
+  await page.locator("#live").scrollIntoViewIfNeeded();
+  const plot = page.locator("#dense svg.axylo-svg");
+  await plot.locator(".axylo-line").first().waitFor();
+  await plot.hover();
+  const ticks = () => plot.locator(".axylo-axis").allTextContents();
+  const whole = await ticks();
+  const top = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 120);
+  await page.waitForFunction((from) => scrollY > from, top);
+  expect(await ticks()).toEqual(whole);
+  await plot.hover();
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -400);
+  await page.keyboard.up("Control");
+  await expect.poll(ticks).not.toEqual(whole);
+  await page.click("#reset-dense");
+  await expect.poll(ticks).toEqual(whole);
+  expect(errors).toEqual([]);
+  await close();
+});
+
+it("finds pages, options and codes with the keyboard", async () => {
+  const { page, errors, close } = await open("docs/index.html", { width: 1280, colorScheme: "light" });
+  const input = page.locator("dialog.search input");
+  const first = page.locator("dialog.search li").first();
+  await page.keyboard.press("/");
+  await first.waitFor();
+  await page.addScriptTag({ content: axe });
+  const violations = await page.evaluate(async () => {
+    const { axe } = window as unknown as { axe: { run(context: string, options: unknown): Promise<{ violations: { id: string }[] }> } };
+    return (await axe.run("dialog.search", { resultTypes: ["violations"] })).violations.map((v) => v.id);
+  });
+  expect(violations).toEqual([]);
+  await input.fill("sankey");
+  await expect.poll(() => first.textContent()).toMatch(/^ChartSankey/);
+  await input.fill("ax131");
+  await expect.poll(() => first.textContent()).toMatch(/^CodeAX131/);
+  await input.fill("no such thing");
+  await page.locator("dialog.search .search-empty:visible").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("dialog.search").waitFor({ state: "hidden" });
+  await page.keyboard.press("Control+k");
+  await input.fill("bar orientation");
+  await expect.poll(() => first.textContent()).toContain("BarOptions");
+  await input.fill("domain");
+  await expect.poll(() => page.locator("dialog.search li").count()).toBeGreaterThan(5);
+  await page.keyboard.press("ArrowDown");
+  expect(await input.getAttribute("aria-activedescendant")).toBe("search-1");
+  await page.keyboard.press("ArrowUp");
+  expect(await input.getAttribute("aria-activedescendant")).toBe("search-0");
+  await input.fill("bar orientation");
+  await expect.poll(() => first.textContent()).toContain("BarOptions");
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/docs/bar.html#BarOptions.orientation");
+  expect(errors).toEqual([]);
+  await close();
+});
+
+it("answers every search entry with an address that exists", () => {
+  const index = JSON.parse(fs.readFileSync(path.join(site.outDir, "search-index.json"), "utf8")) as [string, string, string, string, string][];
+  const ids = new Map<string, Set<string>>();
+  const missing = index.filter(([, , url]) => {
+    const [file, hash] = url.split("#") as [string, string?];
+    if (!ids.has(file)) ids.set(file, new Set([...fs.readFileSync(path.join(site.outDir, file), "utf8").matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!)));
+    return hash !== undefined && !ids.get(file)!.has(hash);
+  });
+  expect(missing).toEqual([]);
+  expect(index.filter(([kind]) => kind === "Chart")).toHaveLength(33);
+  expect(index.filter(([kind]) => kind === "Code")).toHaveLength(49);
+  expect(new Set(index.filter(([kind]) => kind === "Option").map(([, , url]) => url)).size).toBeGreaterThan(500);
+  expect(index.some(([kind, title]) => kind === "Function" && title === "zoom()")).toBe(true);
+});
+
+it("remembers the framework, copies the code shown and follows the menu", async () => {
+  const context = await site.browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await context.newPage();
+  await page.goto(site.url("docs/pie.html"));
+  await page.getByRole("tab", { name: "Vanilla" }).focus();
+  await page.keyboard.press("ArrowRight");
+  expect(await page.getByRole("tab", { name: "React" }).getAttribute("aria-selected")).toBe("true");
+  await page.goto(site.url("docs/graph.html"));
+  const panel = page.getByRole("tabpanel", { name: "React" });
+  await panel.hover();
+  await panel.getByRole("button", { name: "Copy code" }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await panel.locator("code").textContent());
+  const link = page.locator(".nav-side a[aria-current=page]");
+  const box = (await link.boundingBox())!;
+  expect(box.y).toBeGreaterThan(60);
+  expect(box.y + box.height).toBeLessThan(900);
+  await context.close();
+});
+
+it("filters the gallery and keeps the choice in the address", async () => {
+  const { page, errors, close } = await open("gallery/index.html", { width: 1280, colorScheme: "light" });
+  const cards = page.locator(".card:visible h3");
+  expect(await cards.count()).toBe(33);
+  await page.getByRole("button", { name: /^Hierarchy/ }).click();
+  expect(await cards.allTextContents()).toEqual(["Treemap", "Sunburst", "Tree"]);
+  expect(await page.locator(".gallery:visible").count()).toBe(1);
+  await page.reload();
+  expect(await cards.count()).toBe(3);
+  expect(errors).toEqual([]);
+  await close();
+});
+
+it("answers an unknown address with a page whose links work", async () => {
+  const context = await site.browser.newContext();
+  const page = await context.newPage();
+  const response = await page.goto(site.url("axylo/docs/no-such-page.html"));
+  expect(response!.status()).toBe(404);
+  await page.getByRole("link", { name: "Documentation" }).click();
+  await page.waitForURL("**/axylo/docs/index.html");
+  expect(await page.locator("h1").textContent()).toContain("Introduction");
+  await context.close();
 });
 
 it("gives only tables of three or more columns a minimum width", async () => {

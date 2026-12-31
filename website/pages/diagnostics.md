@@ -25,3 +25,9 @@ Every chart exports a driver, whose `prepare` function validates options without
 ## Codes
 
 [table: diagnostic codes](../data/diagnostics.mjs)
+
+## Reserved codes
+
+The `DiagnosticCode` type also names these. No chart reports them in this version, so there is nothing to handle.
+
+[table: reserved codes](../../packages/axylo/src/shell/contracts.ts)

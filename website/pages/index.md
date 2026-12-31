@@ -16,4 +16,4 @@ Every full chart can be read with a keyboard, describes itself to assistive tech
 - [Getting started](getting-started.md): install Axylo and draw a first chart.
 - [Your data](data.md): rows, columns, dates and missing values.
 - [Frameworks](frameworks.md): React, Vue, Svelte, Solid, Preact, custom elements and server rendering.
-- [Options and handle](options.md): what a chart accepts and what it returns.
+- [API reference](options.md): what every chart accepts and what it returns.

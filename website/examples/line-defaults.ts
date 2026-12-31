@@ -8,7 +8,7 @@ const data = {
   ],
 };
 
-line(document.getElementById("chart")!, {
+const chart = line(document.getElementById("chart")!, {
   label: "Response time by service",
   data,
   yFormat: (value) => value + " ms",

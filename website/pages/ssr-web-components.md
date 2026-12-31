@@ -36,6 +36,30 @@ export function adopt(host: HTMLElement, options: LineOptions) {
 
 The chart becomes focusable and keeps the server's elements when they match what it would draw: the same driver, name, summary, size, locale and device pixel ratio, from a compatible version. Otherwise it replaces them in one step and keeps the keyboard focus. The markup has no inline styles or scripts, so a strict Content Security Policy needs no exception. The [server example](../../examples/ssr/server.ts) puts the two halves together.
 
+### A chart that follows its element
+
+The `size` above fixes the chart in the browser too: it keeps 640 by 360 pixels when its element changes. For a responsive chart, leave `size` out in the browser. The server still needs one, because it cannot measure a page, so draw at the size most readers will see and give the element that shape.
+
+```css
+#orders {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 16 / 9;
+}
+```
+
+```ts
+import { lineDriver, type LineOptions } from "axylo/charts/line";
+import { interactive } from "axylo/features/interactive";
+import { hydrate } from "axylo/hydrate";
+
+export function adoptResponsive(host: HTMLElement, options: LineOptions) {
+  return hydrate(host, lineDriver, { options, features: interactive() });
+}
+```
+
+Where the element measures what the server assumed, the chart adopts the markup. Anywhere else, on a phone for example, it draws once at the real size, in the same place. From then on it follows its element either way.
+
 ### In a framework
 
 The framework packages adopt a server-drawn chart that is already inside their element. In React and Preact, pass the `html` of `renderToString` to the component as `ssrHtml`. The other components render an empty element on the server, so place the markup in an element your framework leaves alone and use the action, hook or composable there. `<axylo-chart>` adopts a chart that the page already holds inside it, unless it uses a shadow root.

@@ -141,7 +141,8 @@ function attributes(html: string, tag: string): Record<string, string> {
   );
 }
 
-const examples = listExamples().filter((example) => example.ext === "ts");
+// compact() draws without a driver, so there is nothing to hand to @axylo/ssr; examples.browser.test.ts checks its example.
+const examples = listExamples().filter((example) => example.ext === "ts" && example.name !== "compact-basic");
 
 beforeAll(() => {
   for (const entry of CHART_ENTRIES) {

@@ -1,6 +1,6 @@
 /** The gallery: every chart type once, drawn by the example its documentation page explains. */
 import path from 'node:path';
-import { nav } from '../data/nav.mjs';
+import { kinds, nav } from '../data/nav.mjs';
 import { examplesDir } from './examples.mjs';
 import { layout } from './layout.mjs';
 import { escapeHtml } from './markdown.mjs';
@@ -28,15 +28,18 @@ export function galleryEntries(examples) {
 }
 
 export function galleryPage() {
-  const count = groups.reduce((sum, group) => sum + group.pages.length, 0);
+  const entries = groups.flatMap(group => group.pages);
+  const count = entries.length;
   return layout({
     title: 'Gallery · Axylo', description: `${count} chart types drawn live by the same examples the documentation explains.`,
-    base: '../', section: 'gallery', strict: true, scripts: ['assets/gallery.js'],
+    base: '../', path: 'gallery/index.html', section: 'gallery', strict: true, scripts: ['assets/gallery.js'],
     body: `<main id="main" class="page">
 <h1>Gallery</h1>
 <p class="lead">Every chart here is live. Hover it, or tab into it and use the arrow keys. Its title leads to the code that draws it.</p>
+<div class="filters" id="filters" role="group" aria-label="Show">${[['', 'All'], ...Object.entries(kinds)].map(([kind, label]) =>
+  `<button class="chip" type="button" value="${kind}" aria-pressed="${kind === ''}">${label} <span>${kind ? entries.filter(p => p.kinds.split(' ').includes(kind)).length : count}</span></button>`).join('')}</div>
 ${groups.map(group => `<section class="gallery"><h2>${escapeHtml(group.section)}</h2><div class="cards">
-${group.pages.map(p => `<article class="card"><h3><a href="../docs/${p.page}.html">${escapeHtml(p.label)}</a></h3><p>${escapeHtml(p.use)}</p><div class="chart" id="${p.example}" data-example="${p.example}"></div></article>`).join('\n')}
+${group.pages.map(p => `<article class="card" data-kinds="${p.kinds}"><h3><a href="../docs/${p.page}.html">${escapeHtml(p.label)}</a></h3><p>${escapeHtml(p.use)}</p><div class="chart" id="${p.example}" data-example="${p.example}"></div></article>`).join('\n')}
 </div></section>`).join('\n')}
 </main>`,
   });
