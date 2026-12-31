@@ -1,6 +1,6 @@
 import {
   createAxyloController,
-  tooltipSlot,
+  type TooltipRenderer,
   type AxyloController,
   type AxyloControllerConfig,
   type AxyloFeatures,
@@ -115,7 +115,7 @@ export function AxyloChart<
   ...rest
 }: AxyloChartProps<Options, State, Point, Delta, Features>): VNode<any> {
   const [tooltip, setTooltip] = useState<OpenTooltip<Point> | null>(null);
-  const drawTooltip = useRef(tooltipSlot<Point>(setTooltip)).current;
+  const drawTooltip: TooltipRenderer<Point> = (element, hover) => setTooltip(hover && { element, hover });
   // Keeps the chart's elements out of Preact's reconciliation, including during hydration.
   const markup = useRef({ __html: ssrHtml ?? "" }).current;
   const attributes: Record<string, unknown> = {};

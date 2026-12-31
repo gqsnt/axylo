@@ -1,7 +1,8 @@
 import type { KeyboardReading, ShellChartBase, SyncKey } from '../shell/contracts.js';
 import { hoverDetail, internalsOf, retired, type MountInternals } from '../shell/runtime.js';
 import { committedLineData } from './committed.js';
-import { onZoomDomain, type ZoomCapability } from './zoom.js';
+import { onZoomDomain } from './zoom-domain.js';
+import type { ZoomCapability } from './zoom.js';
 
 export type { SyncKey };
 

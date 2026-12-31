@@ -585,7 +585,8 @@ describe("bundles from source", () => {
   });
 });
 
-import { acceptedData, line } from "../../src/charts/line";
+import { acceptedData } from "../../src/charts/line-bridge";
+import { line } from "../../src/charts/line";
 import { tooltip } from "../../src/features/tooltip";
 import type { FeaturePlugin } from "../../src/shell/contracts";
 // Compile-time only: the sound mount boundary carried through line(). Never called.

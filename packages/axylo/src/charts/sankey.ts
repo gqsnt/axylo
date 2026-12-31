@@ -324,12 +324,7 @@ function ribbonFraction(f: number): number {
   return 3 * u * u - 2 * u * u * u;
 }
 
-export function ribbonTop(xs: number, ys: number, xt: number, yt: number, x: number): number | null {
-  if (!(xt > xs) || x < xs || x > xt) return null;
-  return ys + (yt - ys) * ribbonFraction((x - xs) / (xt - xs));
-}
-
-export function ribbonPath(xs: number, ys: number, xt: number, yt: number, t: number): string {
+function ribbonPath(xs: number, ys: number, xt: number, yt: number, t: number): string {
   const xm = (xs + xt) / 2, sb = ys + t, tb = yt + t;
   return `M${xs},${ys}C${xm},${ys} ${xm},${yt} ${xt},${yt}L${xt},${tb}C${xm},${tb} ${xm},${sb} ${xs},${sb}Z`;
 }

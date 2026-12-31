@@ -5,8 +5,8 @@ Pass the host element first, the chart's complete options second, and optional m
 | Chart | Required data | Common choices |
 |---|---|---|
 | Line | `data.x`, `data.series[].values` | `xAxis`, `yAxis`, `xDomain`, `yDomain`, `xFormat`, `yFormat`. The root `line` also reads `title`, `subtitle`, `source`, `time` and `unit` |
-| Area | `data.x`, `data.series[].values` | `stacked`, `baseline` |
-| Bar | `categories` or `x`, plus `series[].values` | `orientation`, `mode` |
+| Area | `data.x`, `data.series[].values` | `mode` (overlay, stacked, normalized), `baseline` |
+| Bar | `categories` or `x`, plus `series[].values`, together at the top level or inside `data` | `orientation`, `mode` (grouped, stacked, normalized) |
 | Scatter | `series[].x` and `series[].y` | `name`, `color`, `radius`, `opacity` on each series, and `pixelCull` for dense clouds |
 | Histogram | `values` | `bins` as a count or binning rule |
 | Donut | `data` array of labelled slices | `innerRadiusRatio`, `centerLabel`, `labels` |

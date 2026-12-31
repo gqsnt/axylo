@@ -19,7 +19,7 @@ area(document.getElementById("chart")!, {
       { name: "Chargebacks", values: rows.map((row) => row.chargebacks) },
     ],
   },
-  stacked: true,
+  mode: "stacked",
   xAxis: timeAxis({ timeZone: "UTC" }),
   yAxis: { label: "k USD" },
 });

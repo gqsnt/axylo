@@ -301,6 +301,21 @@ describe("source files", () => {
   } as const;
   const root = path.resolve(pkg, "../..");
 
+  it("keeps server frame adoption private and out of ordinary client bundles", async () => {
+    const { ESM_ENTRIES } = release as { ESM_ENTRIES: Record<string, string> };
+    expect(ESM_ENTRIES).not.toHaveProperty("shell/adopt");
+    for (const entry of ["index", "shell", "hydrate"]) {
+      const { metafile } = await build({
+        entryPoints: [ESM_ENTRIES[entry]!], absWorkingDir: root, bundle: true, format: "esm",
+        write: false, metafile: true, define: { __DEV__: "false" },
+      });
+      const output = Object.values(metafile.outputs)[0]!;
+      expect(output.exports).not.toContain("adoptServerFrame");
+      const adoption = output.inputs["packages/axylo/src/shell/adopt.ts"]?.bytesInOutput ?? 0;
+      expect(adoption > 0, entry).toBe(entry === "hydrate");
+    }
+  });
+
   it("every module is reached by a public entry, or listed with a reason", async () => {
     const { ESM_ENTRIES } = release as { ESM_ENTRIES: Record<string, string> };
     const { metafile } = await build({

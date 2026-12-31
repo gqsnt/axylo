@@ -146,7 +146,7 @@ function drawToString<O, S, P, D>(
   const svg = doc.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'axylo-svg');
   // An image until a script answers the keyboard: hydration adds the tab stop and the application role
-  // (axylo/shell/adopt), and keeps this name, so the chart is announced alike before and after.
+  // (axylo/hydrate), and keeps this name, so the chart is announced alike before and after.
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', label);
   svg.clientWidth = width;

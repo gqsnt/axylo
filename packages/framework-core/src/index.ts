@@ -6,7 +6,6 @@ import type {
   ShellChart,
   ShellEvent,
 } from "axylo/shell";
-import type { AxyloControllerConfig, AxyloFeatures } from "./controller.js";
 
 export {
   createAxyloController,
@@ -15,11 +14,12 @@ export {
   type AxyloFeatures,
 } from "./controller.js";
 export type { ChartEvents, HoverReading, KeyboardReading, TooltipRenderer } from "axylo/shell";
-export { bindFrameworkEvents, SHELL_EVENTS } from "./events.js";
-export { bindDriverConfig, type DriverBoundProps } from "./presets.js";
-export { observeContainerSize, type ContainerSize } from "./resize.js";
-export { hasSsrFrame, mountOrHydrate } from "./ssr.js";
-export { tooltipSlot, type OpenTooltip } from "./tooltip.js";
+
+/** A framework renderer's target and current reading. */
+export interface OpenTooltip<Point> {
+  readonly element: HTMLElement;
+  readonly hover: import("axylo/shell").HoverReading<Point>;
+}
 
 export interface AxyloFrameworkProps<
   Options,
@@ -42,21 +42,3 @@ export type AxyloChartHandle<Options, Point, Features = readonly []> = ShellChar
   Point,
   CapabilitiesOf<Features>
 >;
-
-/** Adds the driver to the rest of a config. */
-export function createDriverConfig<
-  Options,
-  State,
-  Point,
-  Delta = never,
-  const Features extends AxyloFeatures<NoInfer<Options>, NoInfer<Point>, NoInfer<Delta>> =
-    AxyloFeatures<Options, Point, Delta>,
->(
-  driver: ChartDriver<Options, State, Point, Delta>,
-  rest: Omit<
-    AxyloControllerConfig<NoInfer<Options>, NoInfer<State>, NoInfer<Point>, NoInfer<Delta>, Features>,
-    "driver"
-  >,
-): AxyloControllerConfig<Options, State, Point, Delta, Features> {
-  return { ...rest, driver };
-}

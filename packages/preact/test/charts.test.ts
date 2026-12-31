@@ -65,7 +65,7 @@ test("re-exports area and histogram components from the package barrel", () => {
 });
 
 test("area and histogram wrappers bind their corresponding drivers", () => {
-  AxyloArea({ ...props, options: { data: props.options.data, stacked: true } });
+  AxyloArea({ ...props, options: { data: props.options.data, mode: "stacked" } });
   expect(vi.mocked(AxyloChart).mock.lastCall?.[0].driver).toBe(areaDriver);
 
   AxyloHistogram({ ...props, options: { values: [1, 2, 2, 3], bins: 2 } });

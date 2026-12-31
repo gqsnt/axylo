@@ -12,7 +12,6 @@ describe('axylo/shell', () => {
   it('imports in Node with no DOM globals', async () => {
     expect(typeof (globalThis as { document?: unknown }).document).toBe('undefined');
     const shell = await import('../../src/shell/index');
-    expect(shell.SHELL_VERSION).toBe(0);
     expect(typeof shell.mount).toBe('function');
   });
 

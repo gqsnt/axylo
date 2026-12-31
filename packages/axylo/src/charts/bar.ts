@@ -15,7 +15,6 @@ import {
   boxPath,
   inPlot,
   inRange,
-  numberText,
   plotFor,
   pointFocusCoords,
   adoptSeriesMarks,
@@ -30,6 +29,8 @@ import {
   alignedNavigate,
   alignedReading,
   restack,
+  stackAxes,
+  valueRange,
   stackText,
   alignedResolveKey,
   alignedTable,
@@ -47,11 +48,14 @@ type BarData = Positions & { readonly series: readonly AlignedSeries[] };
 interface BarSettings extends CartesianOptions {
   /** Defaults to `vertical`. */
   readonly orientation?: "vertical" | "horizontal";
-  /** Places the series side by side or on top of each other. Defaults to `grouped`. */
-  readonly mode?: "grouped" | "stacked";
+  /** Defaults to `grouped`. Use `normalized` for percentages, stacking each sign separately. */
+  readonly mode?: "grouped" | "stacked" | "normalized";
 }
 /** Options of `bar()`. */
-export type BarOptions = BarSettings & (BarData | { readonly data: BarData });
+export type BarOptions = BarSettings & (
+  | (BarData & { readonly data?: never })
+  | { readonly data: BarData; readonly categories?: never; readonly x?: never; readonly series?: never }
+);
 
 export interface BarPoint extends AlignedPoint {
   readonly category?: string;
@@ -84,9 +88,9 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
   kind: "bar",
   defaultLookupMode: "x",
   prepare(options, sink) {
-    const { x, categories, series } = "data" in options ? options.data : options;
+    const { x, categories, series } = options.data ?? options;
     const positions = x ?? { start: 0, step: 1, length: categories!.length };
-    const state = align(options, sink, positions, categories, series, options.mode === "stacked");
+    const state = align(options, sink, positions, categories, series);
     if (!state) return { ok: false };
     const n = positions.length;
     // The aligned readings use the regular descriptor. Rendering can use category ordinals directly.
@@ -130,7 +134,7 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
       svg,
       env,
       plot,
-      options,
+      stackAxes(s, options),
       s.sink,
       categoryDomain,
       yDomain,
@@ -308,9 +312,9 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
     marks.finish();
   },
   summary: (s) =>
-    `${s.options.label ?? "Bar chart"}: ${s.ys.length} series, ${s.x.length} categories, value axis from ${numberText(s.yDomain[0])} to ${numberText(s.yDomain[1])}.`,
+    `${s.options.label ?? "Bar chart"}: ${s.ys.length} series, ${s.x.length} categories, ${valueRange(s)}`,
   readPoint(s, index) {
-    const reading = alignedReading(s, index, s.options.mode !== "stacked");
+    const reading = alignedReading(s, index, !s.positive);
     const category = reading && s.categories?.[reading.point.pointIndex];
     return reading && category != null
       ? { ...reading, point: { ...reading.point, category } }

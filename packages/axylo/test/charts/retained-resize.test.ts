@@ -229,7 +229,7 @@ describe("retained Cartesian geometry", () => {
       expectSame(byClass(svg, "axylo-area-fade"), [gradients[0]!]);
       expect(north!.getAttribute("display")).toBeNull();
       expect(south!.parentNode).toBeNull();
-      chart.update({ ...update, stacked: true, baseline: "wiggle" });
+      chart.update({ ...update, mode: "stacked", baseline: "wiggle" });
       doc.frame();
       expect(byClass(svg, "axylo-area")[0]).toBe(fills[0]);
       expect(fills[0]!.getAttribute("fill-opacity")).toBe("0.65");

@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { lineDriver } from "axylo/charts/line";
 import type { ChartDriver } from "axylo/shell";
-import { hydrate } from "../src/client.js";
+import { hasSsrFrame, hydrate } from "axylo/hydrate";
 import { renderToString } from "../src/index.js";
 import { SVG_NS, type VirtualElement } from "../src/vdom.js";
 import { loadFixture, type Parsed } from "./hydration-dom.js";
@@ -79,7 +79,16 @@ function fixture<O, S, P>(
 type Listening = { listeners: Map<string, Set<unknown>> };
 const focusinCount = (el: unknown) => (el as Listening).listeners.get("focusin")?.size ?? 0;
 
-// client.ts: "Adopts a compatible server frame, or mounts a replacement and transfers focus at first paint."
+it("detects only direct server frames and releases the marker on adoption", async () => {
+  const { element } = fixture(lineDriver, options);
+  expect(hasSsrFrame(element)).toBe(true);
+  expect(hasSsrFrame(element.firstElementChild!)).toBe(false);
+  const chart = hydrate(element, lineDriver, { options, size });
+  await chart.ready;
+  expect(hasSsrFrame(element)).toBe(false);
+  chart.destroy();
+});
+
 describe("hydrate() with a stale server figure ahead of the compatible one", () => {
   const withStaleFirst = () => {
     const result = fixture(lineDriver, options);

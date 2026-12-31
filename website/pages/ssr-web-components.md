@@ -23,11 +23,11 @@ Use a different `idPrefix` for each chart of a page. The result also has the `sv
 
 Add `includeTable: true` to put the data in the page as a table for assistive technology. It holds 500 rows unless you set `maxTableRows`, and its caption says when rows were left out.
 
-To make it interactive, `hydrate` it with the same driver, options and size.
+In the browser, import `hydrate` from `axylo/hydrate` and pass the same driver, options and size. It mounts a new chart if the container is empty. Use `hasSsrFrame(host)` to check for server markup before mounting. Only server rendering needs `@axylo/ssr`.
 
 ```ts
 import { lineDriver, type LineOptions } from "axylo/charts/line";
-import { hydrate } from "@axylo/ssr/client";
+import { hydrate } from "axylo/hydrate";
 
 export function adopt(host: HTMLElement, options: LineOptions) {
   return hydrate(host, lineDriver, { options, size: { width: 640, height: 360 } });

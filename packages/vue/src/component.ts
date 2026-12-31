@@ -13,7 +13,7 @@ import {
 } from "vue";
 import {
   createAxyloController,
-  tooltipSlot,
+  type TooltipRenderer,
   type AxyloController,
   type AxyloControllerConfig,
   type OpenTooltip,
@@ -51,7 +51,7 @@ export function setupChart(
     return !instance || !!(given?.[prop] || given?.[`${prop}Once`]);
   };
   const tooltip = shallowRef<OpenTooltip<any> | null>(null);
-  const drawTooltip = tooltipSlot<any>((open) => { tooltip.value = open; });
+  const drawTooltip: TooltipRenderer<any> = (element, hover) => { tooltip.value = hover && { element, hover }; };
   const events: ChartConfig["events"] = {
     focus: (detail) => emit("focus", detail),
     select: (detail) => emit("select", detail),

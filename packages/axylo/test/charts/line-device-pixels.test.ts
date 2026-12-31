@@ -170,7 +170,7 @@ describe.each([1, 2])("painted geometry at DPR %i", (dpr) => {
     );
     const band = area(
       host(doc),
-      { data: { x, series: [{ values: a }, { values: b }] }, stacked: true, yDomain: [0, 10] },
+      { data: { x, series: [{ values: a }, { values: b }] }, mode: "stacked", yDomain: [0, 10] },
       { size },
     );
     try {

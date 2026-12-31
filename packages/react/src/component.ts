@@ -1,6 +1,6 @@
 import {
   createAxyloController,
-  tooltipSlot,
+  type TooltipRenderer,
   type AxyloChartHandle,
   type AxyloController,
   type AxyloControllerConfig,
@@ -86,7 +86,7 @@ function renderChart(
   const host = useRef<HTMLDivElement>(null);
   const controller = useRef<AxyloController<any, any> | null>(null);
   const [tooltip, setTooltip] = useState<OpenTooltip<any> | null>(null);
-  const drawTooltip = useRef(tooltipSlot(setTooltip)).current;
+  const drawTooltip: TooltipRenderer<any> = (element, hover) => setTooltip(hover && { element, hover });
   // React writes the markup again whenever this object changes, which would erase the live chart.
   const markup = useRef(ssrHtml === undefined ? undefined : { __html: ssrHtml }).current;
 

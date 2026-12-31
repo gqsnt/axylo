@@ -144,7 +144,7 @@ const PROTOCOL = "1";
 const INTERACTIVE = { role: "application", tabindex: "0", "aria-roledescription": "chart" };
 const STATIC = { role: "img", tabindex: null, "aria-roledescription": null };
 
-/** @internal Used by @axylo/ssr/client. Client-only chart entries can shake out the adoption lifecycle. */
+/** @internal Used by axylo/hydrate. Client-only chart entries can shake out the adoption lifecycle. */
 export function adoptServerFrame<O, S, P, D>(
   chart: ChartDriver<O, S, P, D>,
   state: S,

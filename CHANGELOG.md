@@ -4,9 +4,16 @@ Notable changes to the Axylo packages, which share one version. Axylo follows [s
 
 ## [1.1.0] - 2026-12-31
 
-Code written for 1.0 keeps working. What can look or type-check differently is under "Changed".
+### Breaking changes
+
+- Area charts use `mode: "stacked"` in place of the boolean `stacked` option. Omit `mode` or use `"overlay"` for unstacked areas.
+- Bar charts accept positions and series together at the top level or inside `data`. TypeScript rejects options that combine both forms.
+- `@axylo/framework-core` exports `createAxyloController` and the adapter types. Use `axylo/hydrate` for direct hydration and server frame detection. The low-level adoption path and internal shell, line, zoom and Sankey helpers are private.
 
 ### Added
+
+- Bar and area charts support `mode: "normalized"` for 100% stacks. The visible series at each position determine the shares, separately for gains and losses.
+- `axylo/hydrate` exports `hydrate` and `hasSsrFrame`. Framework packages and Web Components no longer need `@axylo/ssr`. The existing `@axylo/ssr/client` import still works.
 
 - **Selection by pointer.** A click or a tap on a datum emits `select` with the same reading as Enter and Space. A drag that pans, zooms or brushes does not. In a treemap or a sunburst, a click selects a branch without opening it, which Enter still does. In a linked group, a click now selects in every chart, as the keyboard did.
 - **Typed events.** `ChartEvents<Point>` types the detail of every chart event, in the framework packages and for the events `<axylo-chart>` emits. A chart also emits `ready` after its first paint.

@@ -257,7 +257,7 @@ const signedData = {
 };
 it("preserves diverging stack bounds, rendered geometry and incomplete readouts", () => {
   const yDomain = [-4, 12] as const;
-  const area = prepare(areaDriver, { data: signedData, stacked: true, yDomain });
+  const area = prepare(areaDriver, { data: signedData, mode: "stacked", yDomain });
   const bar = prepare(barDriver, {
     data: signedData,
     mode: "stacked",
@@ -322,6 +322,60 @@ it("preserves diverging stack bounds, rendered geometry and incomplete readouts"
   expect(barDriver.createLookup!(bar).hit(198, 24)).toEqual({ index: 5, distance: 0 });
 });
 
+it("normalizes each sign in source order without overflowing or filling gaps", () => {
+  const { MAX_VALUE: max, MIN_VALUE: tiny } = Number;
+  const data = {
+    x: [2, 0, 1, 3],
+    series: [
+      { name: "A", values: [0, max, NaN, -tiny] },
+      { name: "B", values: [0, max, 3, -tiny] },
+      { name: "C", values: [0, -2, 1, 0] },
+      { name: "D", values: [0, -6, 0, 0] },
+    ],
+  };
+  const options = { data, mode: "normalized" } as const;
+  const area = prepare(areaDriver, options);
+  const bar = prepare(barDriver, options);
+  for (const s of [area, bar]) {
+    expect(s.yDomain).toEqual([-100, 100]);
+    expect(s.positive).toEqual(Float64Array.of(0, 100, 100, 0));
+    expect(s.negative).toEqual(Float64Array.of(0, -100, 0, -100));
+    expect(s.bands.map(b => [b.start![1], b.end[1]])).toEqual([[0, 50], [50, 100], [0, -25], [-25, -100]]);
+    expect(s.bands[0]!.end[2]).toBeNaN();
+  }
+  const rows = [
+    ["0", "50%", "50%", "-25%", "-75%", "Positive 100%, negative -100%"],
+    ["1", "No data", "75%", "25%", "0%", "Total 100% (incomplete)"],
+    ["2", "0%", "0%", "0%", "0%", "Total 0%"],
+    ["3", "-50%", "-50%", "0%", "0%", "Total -100%"],
+  ];
+  expect(areaDriver.table(area, 0, 4).rows).toEqual(rows);
+  expect(barDriver.table(bar, 0, 4).rows).toEqual(rows);
+  for (const reading of [barDriver.readPoint(bar, 5), areaDriver.readPoint(area, 5)]) {
+    expect(reading?.point).toMatchObject({ y: 75, pointIndex: 2, incomplete: true });
+    expect(reading?.text).toContain("B: 75%");
+  }
+  for (const d of [...paths(areaDriver, area), ...paths(barDriver, bar)]) expect(d).not.toMatch(/NaN|Infinity/);
+  expect(data.series[0]!.values[1]).toBe(max);
+  expect(areaDriver.prepare({ ...options, strict: true }, sink()).ok).toBe(false);
+  expect(barDriver.prepare({ ...options, strict: true }, sink()).ok).toBe(false);
+});
+
+it("keeps a zero baseline, pinned domains and custom percentage point formatting", () => {
+  const data = { x: [0, 1], series: [{ values: [1, 2] }, { values: [3, 2] }] };
+  const options = { data, mode: "normalized", yDomain: [0, 120], yAxis: { format: (v: number) => v + " pct" } } as const;
+  const area = prepare(areaDriver, { ...options, baseline: "wiggle" });
+  const bar = prepare(barDriver, options);
+  for (const s of [area, bar]) {
+    expect(s.yDomain).toEqual([0, 120]);
+    expect(s.bands[0]!.start).toEqual(Float64Array.of(0, 0));
+    expect(s.bands[1]!.start).toEqual(Float64Array.of(25, 50));
+    expect(s.bands[1]!.end).toEqual(Float64Array.of(100, 100));
+  }
+  expect(areaDriver.table(area, 0, 1).rows[0]).toEqual(["0", "25 pct", "75 pct", "Total 100 pct"]);
+  expect(barDriver.table(bar, 0, 1, String).rows[0]).toEqual(["0", "25", "75", "Total 100"]);
+});
+
 it("gives wiggle and ThemeRiver the same weighted baseline and unshifted totals", () => {
   const data = {
     x: [0, 1],
@@ -332,9 +386,9 @@ it("gives wiggle and ThemeRiver the same weighted baseline and unshifted totals"
   };
   const yDomain = [-2, 8] as const;
   const target = {} as HTMLElement;
-  themeRiver(target, { data, yDomain, stacked: false, baseline: "zero" });
+  themeRiver(target, { data, yDomain, mode: "overlay", baseline: "zero" });
   expect(mount).toHaveBeenCalledWith(target, areaDriver, {
-    options: { data, yDomain, stacked: true, baseline: "wiggle" },
+    options: { data, yDomain, mode: "stacked", baseline: "wiggle" },
   });
   const preset = vi.mocked(mount).mock.lastCall![2].options as Parameters<
     typeof areaDriver.prepare
@@ -381,7 +435,7 @@ it("clamps stack overflow on both signs and rejects it in strict mode", () => {
   const max = Number.MAX_VALUE;
   const data = { x: [0, 1], series: [{ values: [max, -max] }, { values: [max, -max] }] };
   const diagnostics = sink();
-  const area = prepare(areaDriver, { data, stacked: true }, diagnostics);
+  const area = prepare(areaDriver, { data, mode: "stacked" }, diagnostics);
   const bar = prepare(barDriver, { data, mode: "stacked" }, diagnostics);
   for (const state of [area, bar]) {
     expect(state.yDomain).toEqual([-max, max]);
@@ -389,7 +443,7 @@ it("clamps stack overflow on both signs and rejects it in strict mode", () => {
     expect(state.bands[1]!.end).toEqual(Float64Array.of(max, -max));
     expect(state.incomplete).toEqual(Uint8Array.of(0, 0));
   }
-  expect(areaDriver.prepare({ data, stacked: true, strict: true }, diagnostics)).toEqual({
+  expect(areaDriver.prepare({ data, mode: "stacked", strict: true }, diagnostics)).toEqual({
     ok: false,
   });
   expect(barDriver.prepare({ data, mode: "stacked", strict: true }, diagnostics)).toEqual({
@@ -417,7 +471,7 @@ it("conserves signed totals and tracks missing components for generated stacks",
       }),
       (values) => {
         const series = values.map((value) => ({ values: Float64Array.of(value) }));
-        const state = align({}, sink(), [0], undefined, series, true)!;
+        const state = align({ mode: "stacked" }, sink(), [0], undefined, series)!;
         let positive = 0;
         let negative = 0;
         let incomplete = false;

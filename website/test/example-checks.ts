@@ -74,6 +74,14 @@ export const checks: Record<string, Check> = {
   "area-incomplete": one("Weekly orders by platform"),
   "area-uneven": one("Orders by channel"),
   "area-mixed": one("Cash movements per week"),
+  "area-normalized": one("Share of weekly orders by platform", async t => {
+    expect(await t.value(0, FIRST)).toContain("Mobile: 30%");
+    expect(await t.hover(0)).toContain("%");
+  }),
+  "bar-normalized": one("Share of support requests by channel", async t => {
+    expect(await t.value(0, FIRST)).toContain("Chat: 50%");
+    expect(await t.desc(0)).toContain("0% to 100%");
+  }),
   "area-stacked": one("Monthly sessions by channel"),
   "bar-horizontal": one("Support tickets by product area"),
   "bar-stacked": one("Revenue gains and losses by quarter"),

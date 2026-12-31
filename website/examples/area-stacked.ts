@@ -7,7 +7,7 @@ const x = Array.from({ length: 12 }, (_, m) => Date.UTC(2025, m, 1));
 
 area(document.getElementById("chart")!, {
   label: "Monthly sessions by channel",
-  stacked: true,
+  mode: "stacked",
   xAxis: timeAxis({ timeZone: "UTC" }),
   data: {
     x,

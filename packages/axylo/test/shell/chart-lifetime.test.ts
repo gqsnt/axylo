@@ -1,7 +1,8 @@
 import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { compact } from "../../src/charts/compact";
-import { acceptedData, line, lineDriver, type LineOptions, type LineState } from "../../src/charts/line";
+import { acceptedData } from "../../src/charts/line-bridge";
+import { line, lineDriver, type LineOptions, type LineState } from "../../src/charts/line";
 import { line as defaultLine } from "../../src/defaults/wrap";
 import { brush } from "../../src/features/brush";
 import { crosshair } from "../../src/features/crosshair";

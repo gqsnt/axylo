@@ -1,4 +1,4 @@
-import { hydrate } from "@axylo/ssr/client";
+import { hydrate } from "axylo/hydrate";
 import {
   mount,
   type AnyFeature,
@@ -148,10 +148,17 @@ export function createAxyloController<
     if (sinkError) throw sinkError.error;
   };
 
+  // Give framework portals a stable child so clearing the outer tooltip leaves their nodes intact.
+  let slot: HTMLElement | undefined;
   const drawTooltip = (element: HTMLElement, hover: HoverReading<unknown> | null) => {
     const draw = hover ? drawContents : (drawnBy ?? drawContents);
     drawnBy = hover ? draw : undefined;
-    draw?.(element, hover);
+    if (hover && slot?.parentNode !== element) {
+      slot = element.ownerDocument.createElement("div");
+      element.replaceChildren(slot);
+    }
+    draw?.(slot ?? element, hover);
+    if (!hover) slot = undefined;
   };
 
   function clearChart() {

@@ -268,7 +268,7 @@ describe("area", () => {
 
   it("stacks signed totals independently and reports incomplete slots", () => {
     const s = prep(areaDriver, {
-      stacked: true,
+      mode: "stacked",
       data: { x: [0, 1], series: [{ values: [3, NaN] }, { values: [-2, 8] }, { values: [5, 4] }] },
     });
     expect(s.bands.map((b) => [b.start![0], b.end[0]])).toEqual([

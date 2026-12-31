@@ -14,7 +14,7 @@ beforeAll(async () => {
   const result = await build({
     stdin: {
       contents: `export * from "axylo/charts/line"; export * from "axylo/charts/bar";
-        export * from "axylo/charts/treemap"; export * from "@axylo/ssr"; export * from "@axylo/ssr/client";`,
+        export * from "axylo/charts/treemap"; export * from "@axylo/ssr"; export * from "axylo/hydrate";`,
       resolveDir: process.cwd(),
     },
     logOverride: { "ignored-bare-import": "silent" }, bundle: true, globalName: "Kit", format: "iife", write: false, tsconfigRaw: {},

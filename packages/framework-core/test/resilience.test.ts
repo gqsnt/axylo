@@ -5,7 +5,7 @@ import { zoom } from "axylo/features/zoom";
 import type { Diagnostic, ShellHost } from "axylo/shell";
 import { afterEach, expect, expectTypeOf, onTestFinished, test, vi } from "vitest";
 import { DocumentFixture } from "../../ssr/test/hydration-dom.js";
-import { createAxyloController, tooltipSlot, type AxyloControllerConfig, type ChartEvents } from "../src/index.js";
+import { createAxyloController, type AxyloControllerConfig, type ChartEvents } from "../src/index.js";
 
 const good = (label: string): LineOptions => ({ label, data: { x: [1, 2, 3], series: [{ name: "A", values: [4, 7, 5] }] } });
 const bad = (label = "Bad") => ({ label, data: 7 }) as unknown as LineOptions;
@@ -432,7 +432,7 @@ test("the tooltip renderer follows the config and is closed with the chart", () 
   draw(container, { index: 0 } as Parameters<typeof draw>[1]);
   controller.update({ ...config, options: null as LineOptions | null, renderTooltip: undefined });
   draw(container, null);
-  expect(second).toHaveBeenLastCalledWith(container, null);
+  expect(second).toHaveBeenLastCalledWith(second.mock.calls[1]![0], null);
   expect(second).toHaveBeenCalledTimes(3);
   controller.destroy();
 });
@@ -440,17 +440,23 @@ test("the tooltip renderer follows the config and is closed with the chart", () 
 test("a tooltip slot survives Axylo emptying the tooltip", () => {
   const { doc, container } = fixture();
   const show = vi.fn();
-  const draw = tooltipSlot<LinePoint>(show);
+  let host!: ShellHost<LineOptions, LinePoint>;
+  const controller = createAxyloController(container, {
+    driver: lineDriver, size, options: good("A"), renderTooltip: show,
+    features: [{ id: "tooltip", setup(given) { host = given; } }],
+  });
+  const draw = host.renderTooltip!;
   const hover = { index: 0 } as Parameters<typeof draw>[1];
   draw(container, hover);
-  const { element } = show.mock.lastCall![0];
+  const element = show.mock.lastCall![0];
   draw(container, hover);
-  expect(show.mock.lastCall![0].element).toBe(element);
+  expect(show.mock.lastCall![0]).toBe(element);
   element.append(doc.createElement("b"));
   container.replaceChildren();
   expect(element.children).toHaveLength(1);
   draw(container, null);
-  expect(show).toHaveBeenLastCalledWith(null);
+  expect(show).toHaveBeenLastCalledWith(element, null);
+  controller.destroy();
 });
 
 test("types events, readiness and the handle from the driver and its features", () => {

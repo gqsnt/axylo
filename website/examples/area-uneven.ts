@@ -17,6 +17,6 @@ area(document.getElementById("chart")!, {
       { name: "Call centre", values: days.map((day) => weekly.get(day) ?? NaN) },
     ],
   },
-  stacked: true,
+  mode: "stacked",
   xAxis: timeAxis({ timeZone: "UTC" }),
 });

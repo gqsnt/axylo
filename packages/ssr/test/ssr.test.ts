@@ -854,7 +854,7 @@ describe('@axylo/ssr bundle hygiene & gzip-9 budgets', () => {
     }
   });
 
-  it('standalone @axylo/ssr stays <= 3.625 KiB gz9 and @axylo/ssr/client stays <= 0.8 KiB gz9', async () => {
+  it('standalone @axylo/ssr stays <= 3.625 KiB gz9 and @axylo/ssr/client stays <= 192 B gz9', async () => {
     const serverRes = await build({
       stdin: {
         contents: `export * from ${JSON.stringify(path.join(pkgRoot, 'src/index.ts'))};`,
@@ -887,10 +887,10 @@ describe('@axylo/ssr bundle hygiene & gzip-9 budgets', () => {
 
     console.log(
       `@axylo/ssr: ${serverMin.length} B min, ${serverGz} B gz9 (budget ${3.625 * 1024} B); ` +
-        `@axylo/ssr/client: ${clientMin.length} B min, ${clientGz} B gz9 (budget ${0.8 * 1024} B)`,
+        `@axylo/ssr/client: ${clientMin.length} B min, ${clientGz} B gz9 (budget ${192} B)`,
     );
 
     expect(serverGz).toBeLessThanOrEqual(3.625 * 1024);
-    expect(clientGz).toBeLessThanOrEqual(0.8 * 1024);
+    expect(clientGz).toBeLessThanOrEqual(192);
   });
 });

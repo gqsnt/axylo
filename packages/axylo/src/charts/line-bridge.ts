@@ -82,3 +82,22 @@ export function lineCallback<T>(sink: DiagnosticSink, call: () => T): T {
     stack.pop();
   }
 }
+
+// Last frame drawn on each stage, used to diff repaints.
+export const accepted = new WeakMap<Element, LineState>();
+/** Internal: the data the given stage currently shows, as views of the committed columns. */
+export function acceptedData(svg: Element | null): LineOptions["data"] | null {
+  const st = svg && accepted.get(svg);
+  if (!st) return null;
+  // Only a typed stream delta can declare fewer points than its supplied column length.
+  const cut = (c: ArrayLike<number>): ArrayLike<number> =>
+    c instanceof Float64Array && c.length !== st.n ? c.subarray(0, st.n) : c;
+  return {
+    x: cut(st.x),
+    series: st.ys.map((values, i) => ({
+      ...st.options.data.series[i],
+      name: st.names[i],
+      values: cut(values),
+    })),
+  };
+}

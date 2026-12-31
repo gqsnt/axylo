@@ -1,6 +1,6 @@
 // @axylo/web-components: standards-based, zero-dependency, strict-CSP Custom Element (<axylo-chart>).
 // Zero top-level side effects and SSR-safe: never reads HTMLElement, window, or customElements at import time.
-import { hydrate } from '@axylo/ssr/client';
+import { hydrate } from 'axylo/hydrate';
 import {
   mount,
   type AnyFeature,

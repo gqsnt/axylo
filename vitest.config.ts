@@ -16,7 +16,6 @@ export default defineConfig(({ mode }) => {
       alias: [
         { find: "@axylo/ssr/client", replacement: source("ssr/src/client.ts") },
         { find: /^@axylo\/([\w-]+)$/, replacement: source("$1/src/index.ts") },
-        { find: "axylo/shell/adopt", replacement: source("axylo/src/shell/adopt.ts") },
         { find: "axylo/shell", replacement: source("axylo/src/shell/index.ts") },
         { find: /^axylo\/([\w-]+(?:\/[\w-]+)?)$/, replacement: source("axylo/src/$1.ts") },
         { find: /^axylo$/, replacement: source("axylo/src/index.ts") },

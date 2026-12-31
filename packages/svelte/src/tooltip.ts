@@ -1,5 +1,5 @@
 import {
-  tooltipSlot,
+  type TooltipRenderer,
   type AxyloControllerConfig,
   type AxyloFeatures,
   type HoverReading,
@@ -39,12 +39,12 @@ export function snippetTooltips(): <Config extends AnyConfig>(config: Config) =>
   } catch {
     // Created outside a component.
   }
-  const draw = tooltipSlot<any>((open) => {
+  const draw: TooltipRenderer<any> = (element, hover) => {
     if (shown) void unmount(shown);
     shown = undefined;
-    if (open && snippet)
-      shown = mount(Contents, { target: open.element, props: { tooltip: snippet, hover: open.hover }, context });
-  });
+    if (hover && snippet)
+      shown = mount(Contents, { target: element, props: { tooltip: snippet, hover }, context });
+  };
   return (config) => {
     snippet = config.tooltip;
     return snippet ? { ...config, renderTooltip: draw } : config;

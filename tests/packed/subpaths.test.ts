@@ -24,7 +24,7 @@ const FEATURES = ['tooltip', 'interactive', 'external-css', 'zoom', 'stream', 't
 const SUBPATHS: Record<string, { js: string; types: string }> = {
   '.': { js: 'index', types: 'index' },
   './shell': { js: 'shell', types: 'shell/index' },
-  ...Object.fromEntries(['cartesian', 'finance', 'spatial', 'hierarchy', 'stats', 'sync', 'export', 'polar', 'funnel', 'flow', 'network', 'parallel'].map(n => [`./${n}`, { js: n, types: n }])),
+  ...Object.fromEntries(['hydrate', 'cartesian', 'finance', 'spatial', 'hierarchy', 'stats', 'sync', 'export', 'polar', 'funnel', 'flow', 'network', 'parallel'].map(n => [`./${n}`, { js: n, types: n }])),
   ...Object.fromEntries(CHARTS.map(c => [`./charts/${c}`, { js: `charts/${c}`, types: `charts/${c}` }])),
   ...Object.fromEntries(FEATURES.map(f => [`./features/${f}`, { js: `features/${f}`, types: `features/${f}` }])),
 };
@@ -42,6 +42,7 @@ describe('package.json', () => {
       expect(json.exports?.[key], key).toEqual({ types: `./dist/${types}.d.ts`, development: `./dist/dev/${js}.js`, default: `./dist/prod/${js}.js` });
       for (const file of [`dev/${js}.js`, `prod/${js}.js`, `${types}.d.ts`]) expect(fs.existsSync(installed('axylo', 'dist', file)), file).toBe(true);
     }
+    expect(json.exports?.['./shell/adopt']).toBeUndefined();
     expect(json.exports?.['./static']).toBeUndefined();
     expect(json.exports?.['./stream']).toBeUndefined();
   });

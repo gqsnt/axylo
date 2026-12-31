@@ -47,10 +47,10 @@
       "development": "./dist/dev/shell.js",
       "default": "./dist/prod/shell.js"
     },
-    "./shell/adopt": {
-      "types": "./dist/shell/adopt.d.ts",
-      "development": "./dist/dev/shell/adopt.js",
-      "default": "./dist/prod/shell/adopt.js"
+    "./hydrate": {
+      "types": "./dist/hydrate.d.ts",
+      "development": "./dist/dev/hydrate.js",
+      "default": "./dist/prod/hydrate.js"
     },
     "./cartesian": {
       "types": "./dist/cartesian.d.ts",

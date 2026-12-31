@@ -13,7 +13,6 @@ import { preservePreset, svgChild, noHit } from "./basic-core.js";
 import {
   axes,
   plotFor,
-  numberText,
   adoptSeriesMarks,
   retainSvg,
   updateSvg,
@@ -21,6 +20,9 @@ import {
 } from "./basic-cartesian.js";
 import {
   align,
+  restack,
+  stackAxes,
+  valueRange,
   alignedFocusCoords,
   alignedGeometry,
   alignedKeyOf,
@@ -40,9 +42,9 @@ import { alignedColumn, createAlignedLookup, groupedGrids, project, renderGridFr
 export interface AreaOptions extends CartesianOptions {
   /** Columns: one x position and one value per series for each row. Read in place, never copied. */
   readonly data: { readonly x: ArrayLike<number>; readonly series: readonly AlignedSeries[] };
-  /** Stacks the series. Defaults to false. */
-  readonly stacked?: boolean;
-  /** `wiggle` stacks the series around a flowing centre line, as a stream graph. Defaults to `zero`. */
+  /** Defaults to `overlay`. Use `normalized` for percentages, stacking each sign separately. */
+  readonly mode?: "overlay" | "stacked" | "normalized";
+  /** `wiggle` stacks the series around a flowing centre line, as a stream graph. Normalized stacks always start at zero. */
   readonly baseline?: "zero" | "wiggle";
 }
 export type AreaPoint = AlignedPoint;
@@ -68,16 +70,11 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
   defaultLookupMode: "x",
   prepare(options, sink) {
     const { data, baseline } = options;
-    const state = align(
-      options,
-      sink,
-      data.x,
-      undefined,
-      data.series,
-      !!options.stacked,
-      baseline === "wiggle",
-    );
+    const state = align(options, sink, data.x, undefined, data.series, baseline === "wiggle");
     return state ? { ok: true, dirty: 31, state: { ...state, options } } : { ok: false };
+  },
+  visibility(s, hidden) {
+    if (s.raw && (hidden.size || s.hidden?.size)) restack(s, hidden, s.options.yDomain && s.yDomain);
   },
   measureAndRender(state, env, svg, dirty) {
     if (!(dirty & 3) && state.plot) return;
@@ -88,7 +85,7 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
       svg,
       env,
       plot,
-      options,
+      stackAxes(state, options),
       state.sink,
       xDomain,
       yDomain,
@@ -103,14 +100,13 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
     // Sparse unstacked areas fade toward the baseline under a crisp top line; stacked, dense and forced-colors
     // areas keep solid fills, where a fade would blur the boundaries between bands or vanish.
     const n = x.length;
-    const fade = !options.stacked && !env.theme.forcedColors && n > 0 && n <= plot.width;
+    const fade = !state.positive && !env.theme.forcedColors && n > 0 && n <= plot.width;
     const valueY = (v: number): number => project(v, yDomain, plot.top + plot.height, -plot.height);
     const base = valueY(Math.min(yDomain[1], Math.max(yDomain[0], 0)));
     // Both paths share the same top for a fully visible, unsimplified band. Reuse each projected x
     // for the flat return edge so resizing does not reproject the band to draw the top line.
     const flat =
       fade &&
-      !state.positive &&
       n <= 2 * plot.width * ratio &&
       x[order?.[0] ?? 0]! >= xDomain[0] &&
       x[order?.[n - 1] ?? n - 1]! <= xDomain[1];
@@ -229,7 +225,7 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
     marks.finish();
   },
   summary: (s) =>
-    `${s.options.label ?? "Area chart"}: ${s.ys.length} series, ${s.x.length} x positions, value axis from ${numberText(s.yDomain[0])} to ${numberText(s.yDomain[1])}.`,
+    `${s.options.label ?? "Area chart"}: ${s.ys.length} series, ${s.x.length} x positions, ${valueRange(s)}`,
   readPoint: alignedReading,
   navigate: alignedNavigate,
   table: alignedTable,
@@ -346,7 +342,7 @@ export function themeRiver(
   options: AreaOptions,
   extra?: Omit<MountOptions<AreaOptions, readonly AreaFeature[] | undefined>, "options">,
 ): ShellChart<AreaOptions, AreaPoint> {
-  const chart = area(element, { ...options, stacked: true, baseline: "wiggle" }, extra);
-  preservePreset(chart, "themeRiver", { stacked: true, baseline: "wiggle" });
+  const chart = area(element, { ...options, mode: "stacked", baseline: "wiggle" }, extra);
+  preservePreset(chart, "themeRiver", { mode: "stacked", baseline: "wiggle" });
   return chart;
 }

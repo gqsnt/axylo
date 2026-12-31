@@ -1,6 +1,6 @@
 // axylo/charts/line: the line chart driver on axylo/shell. Columns are borrowed, never copied.
 import { clearSvg, color, nameOf, noHit, pageOf, report } from "./basic-core.js";
-import { lineCallback, takeTrustedDelta } from "./line-bridge.js";
+import { accepted, lineCallback, takeTrustedDelta } from "./line-bridge.js";
 import { isRegularX, type RegularX } from "../features/regular-x.js";
 import type {
   AnyFeature,
@@ -390,26 +390,6 @@ function readPoint(state: LineState, index: number): KeyboardReading<LinePoint> 
   if (!point) return null;
   const [x, y] = formats(state);
   return { index, point, text: `${point.seriesName}, ${x(point.x)}: ${y(point.y)}` };
-}
-
-// The state a stage last drew, keyed by its <svg>. The shell's options() only advances on a full prepare, so a
-// feature that rebuilds options (zoom) reads the columns a fast patch committed from here instead.
-const accepted = new WeakMap<Element, LineState>();
-/** Internal: the data the given stage currently shows, as views of the committed columns. */
-export function acceptedData(svg: Element | null): LineOptions["data"] | null {
-  const st = svg && accepted.get(svg);
-  if (!st) return null;
-  // Only a typed stream delta can declare fewer points than its supplied column length.
-  const cut = (c: ArrayLike<number>): ArrayLike<number> =>
-    c instanceof Float64Array && c.length !== st.n ? c.subarray(0, st.n) : c;
-  return {
-    x: cut(st.x),
-    series: st.ys.map((values, i) => ({
-      ...st.options.data.series[i],
-      name: st.names[i],
-      values: cut(values),
-    })),
-  };
 }
 
 function paintView(state: LineState, frame: LineFrame) {

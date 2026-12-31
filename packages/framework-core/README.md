@@ -23,15 +23,7 @@ A controller compares each configuration with the last one by identity. New `opt
 
 `options` may be `null` while data loads. Refused options never throw: the last good chart stays, and the error goes to `onError` and to `events.diagnostic`, or to the console when neither is set. When the element leaves the document and returns, the chart is drawn again. `renderTooltip(element, hover)` draws the contents of the tooltip.
 
-| Export | Purpose |
-|---|---|
-| `createAxyloController(element, config)` | `chart`, `update(config)`, `resize(width?, height?)` and `destroy()` |
-| `mountOrHydrate(element, driver, options, hydrate?)` | Mount once, adopting server markup when there is some |
-| `hasSsrFrame(element)` | Whether there is |
-| `bindFrameworkEvents(chart, getEvents)` | Forward chart events to callbacks that may change; returns an unsubscribe function |
-| `observeContainerSize(element, callback)` | Follow the size of an element |
-| `tooltipSlot(show)` | A `renderTooltip` for a framework's own renderer |
-| `createDriverConfig(driver, config)`, `bindDriverConfig(driver, props)` | Typed configurations for one driver |
+The controller exposes `chart`, `update(config)`, `resize(width?, height?)` and `destroy()`. For one-time hydration without a controller, import `hydrate` from `axylo/hydrate`.
 
 [Integration guide](https://gqsnt.github.io/axylo/docs/frameworks.html#without-a-package)
 

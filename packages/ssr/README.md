@@ -37,9 +37,11 @@ The result also has the `svg` alone, the text `summary` and the `diagnostics`. `
 
 ## In the browser
 
+The client only needs `axylo`. The previous `@axylo/ssr/client` entry still re-exports `hydrate`.
+
 ```ts
 import { lineDriver, type LineOptions } from "axylo/charts/line";
-import { hydrate } from "@axylo/ssr/client";
+import { hydrate } from "axylo/hydrate";
 
 export function adopt(host: HTMLElement, options: LineOptions) {
   return hydrate(host, lineDriver, { options, size: { width: 640, height: 360 } });

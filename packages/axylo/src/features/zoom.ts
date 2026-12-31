@@ -8,6 +8,7 @@ import type {
 import type { LineState } from "../charts/line.js";
 import { mountOf, svgOf } from "../shell/runtime.js";
 import { validDomain, xAt } from "../charts/cartesian-core.js";
+import { domainListeners } from "./zoom-domain.js";
 import { committedLineData } from "./committed.js";
 import { announceView, capturePointer, listen, watchPosition } from "./pointer-frame.js";
 
@@ -61,24 +62,6 @@ type Domain = readonly [number, number];
 type Rect = Pick<DOMRectReadOnly, "left" | "width" | "height">;
 type Contact = { x: number; y: number };
 const separation = (a: Contact, b: Contact) => Math.hypot(b.x - a.x, b.y - a.y);
-
-// Internal, for axylo/sync: listeners for domain changes this capability actually applied (wheel, pan,
-// pinch, keyboard, setDomain, reset). Lazily allocated so a bare import stays 0 B.
-let domainListeners: WeakMap<object, Set<(domain: Domain | null) => void>> | undefined;
-
-/** Internal: subscribe to applied domain changes of one zoom capability; returns the unsubscribe. */
-export function onZoomDomain(
-  cap: ZoomCapability,
-  listener: (domain: Domain | null) => void,
-): () => void {
-  const map = (domainListeners ??= new WeakMap());
-  let set = map.get(cap);
-  if (!set) map.set(cap, (set = new Set()));
-  set.add(listener);
-  return () => {
-    set.delete(listener);
-  };
-}
 
 function extent(x: ArrayLike<number>): [number, number] | null {
   let lo = Infinity,

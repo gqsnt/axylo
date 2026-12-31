@@ -51,7 +51,10 @@ export interface AlignedState {
   readonly formatX: NumberText;
   readonly formatY: NumberText;
   hidden?: ReadonlySet<number>;
+  /** Plotted values, in percentage points for normalized stacks. */
   readonly ys: readonly ArrayLike<number>[];
+  /** Borrowed input for recomputing shares after a legend toggle. */
+  readonly raw?: readonly ArrayLike<number>[];
   readonly order: Uint32Array | null;
   readonly bands: readonly Band[];
   readonly names: readonly string[];
@@ -71,22 +74,24 @@ export const sourceIndex = (s: AlignedState, rank: number): number =>
   s.order ? s.order[rank]! : rank;
 
 export function align(
-  options: CartesianOptions,
+  options: CartesianOptions & { readonly mode?: "grouped" | "overlay" | "stacked" | "normalized" },
   sink: DiagnosticSink,
   x: ArrayLike<number>,
   categories: readonly string[] | undefined,
   series: readonly AlignedSeries[],
-  stacked: boolean,
   wiggle = false,
 ): AlignedState | null {
+  const normalized = options.mode === "normalized";
   const stack =
-    stacked || wiggle
+    normalized || options.mode === "stacked" || wiggle
       ? (
           ys: readonly ArrayLike<number>[],
           n: number,
           at: (rank: number) => number,
           nonnegative: boolean,
-        ) => stackBands(ys, n, at, sink, options.strict, wiggle, nonnegative)
+        ) => normalized
+          ? normalizedBands(ys, n)
+          : stackBands(ys, n, at, sink, options.strict, wiggle, nonnegative)
       : undefined;
   return alignColumns(options, sink, x, categories, series, stack);
 }
@@ -112,7 +117,7 @@ function alignColumns(
     n: number,
     at: (rank: number) => number,
     nonnegative: boolean,
-  ) => ReturnType<typeof stackBands>,
+  ) => ReturnType<typeof stackBands | typeof normalizedBands>,
 ): AlignedState | null {
   if (!validDomains(options, sink)) return null;
   const order = xOrder(x, sink);
@@ -175,14 +180,15 @@ function alignColumns(
   const stacked = stack?.(ys, n, at, nonnegative && !gaps);
   if (stacked === null) return null;
   if (stacked) ({ min, max } = stacked);
-  const format = safeFormat(options.yAxis?.format, sink, "yAxis.format", numberText);
+  const format = safeFormat(options.yAxis?.format, sink, "yAxis.format", stacked?.raw ? percent : numberText);
   return {
     formatY: (v) => Number.isFinite(v) ? format(v) : "No data",
     x,
     categories,
     formatX: xReadout(options, sink, defaultXText),
     order,
-    ys,
+    ys: stacked?.ys ?? ys,
+    raw: stacked?.raw,
     bands: stacked?.bands ?? ys.map((end): Band => ({ start: null, end })),
     positive: stacked?.positive,
     negative: stacked?.negative,
@@ -195,6 +201,72 @@ function alignColumns(
     yDomain: pinnedY ?? (min === 0 && max === 0 ? [0, 1] : domainOf(min, max)),
     peak: Math.max(-min, max) || 1,
   };
+}
+
+const percent = (v: number) => numberText(v) + "%";
+
+/** Use the same percentage formatter for ticks, including horizontal bars, and readings. */
+export function stackAxes(s: AlignedState, options: CartesianOptions): CartesianOptions {
+  return s.raw ? { ...options, yAxis: { ...options.yAxis, format: s.formatY } } : options;
+}
+
+export function valueRange(s: AlignedState): string {
+  const format = s.raw ? s.formatY : numberText;
+  return `value axis from ${format(s.yDomain[0])} to ${format(s.yDomain[1])}.`;
+}
+
+function normalizedBands(
+  raw: readonly ArrayLike<number>[],
+  n: number,
+  hidden?: ReadonlySet<number>,
+) {
+  const ys = raw.map(() => new Float64Array(n));
+  const bands = raw.map(() => ({ start: new Float64Array(n), end: new Float64Array(n) }));
+  const positive = new Float64Array(n), negative = new Float64Array(n);
+  const incomplete = new Uint8Array(n);
+  let min = 0, max = 0;
+  // Scale each sign by its largest magnitude before summing, even for subnormal or near-limit input.
+  // Accumulate in that same order so the final boundary lands exactly at +/-100.
+  for (let i = 0; i < n; i++) {
+    let high = 0, low = 0;
+    for (let k = 0; k < raw.length; k++) {
+      const v = raw[k]![i]!;
+      const skip = hidden?.has(k);
+      if (skip || !Number.isFinite(v)) {
+        if (!skip) incomplete[i] = 1;
+        ys[k]![i] = bands[k]!.end[i] = NaN;
+        continue;
+      }
+      high = Math.max(high, v);
+      low = Math.min(low, v);
+      ys[k]![i] = v;
+    }
+    let gains = 0, losses = 0;
+    for (const y of ys) {
+      const v = y[i]!;
+      if (v > 0) gains += (y[i] = v / high);
+      if (v < 0) losses += (y[i] = v / -low);
+    }
+    let up = 0, down = 0;
+    for (let k = 0; k < ys.length; k++) {
+      const v = ys[k]![i]!;
+      if (!Number.isFinite(v)) continue;
+      const band = bands[k]!;
+      if (v < 0) {
+        band.start[i] = negative[i]!;
+        band.end[i] = negative[i] = -100 * ((down += v) / losses);
+        ys[k]![i] = -100 * (v / losses);
+      } else {
+        band.start[i] = positive[i]!;
+        band.end[i] = positive[i] = gains ? 100 * ((up += v) / gains) : 0;
+        ys[k]![i] = gains ? 100 * (v / gains) : 0;
+      }
+    }
+    if (high) max = 100;
+    if (low) min = -100;
+  }
+  if (!min && !max) max = 100;
+  return { raw, ys, bands, positive, negative, incomplete, min, max };
 }
 
 function stackBands(
@@ -288,13 +360,15 @@ function stackBands(
     );
     if (strict) return null;
   }
-  return { bands, positive, negative, incomplete, min, max };
+  return { ys, raw: undefined, bands, positive, negative, incomplete, min, max };
 }
 
 /** Keep source and reading indices stable while rebuilding the visible stack. */
 export function restack(s: AlignedState, hidden: ReadonlySet<number>, pinned?: Domain) {
   const n = s.x.length;
-  const stack = stackBands(s.ys, n, rank => sourceIndex(s, rank), s.sink, false, false, false, hidden)!;
+  const stack = s.raw
+    ? normalizedBands(s.raw, n, hidden)
+    : stackBands(s.ys, n, rank => sourceIndex(s, rank), s.sink, false, false, false, hidden)!;
   const { min, max } = stack;
   Object.assign(s, stack, {
     hidden,

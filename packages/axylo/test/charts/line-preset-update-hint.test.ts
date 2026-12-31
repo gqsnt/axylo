@@ -58,7 +58,7 @@ const PRESETS: readonly Preset[] = [
   { name: "dendrogram", lean: dendrogram as Mount, base: tree as Mount, pinned: { layout: "dendrogram" }, options: (k) => ({ label: "Taxonomy", data: hierarchy(k) }) },
   { name: "pyramid", lean: pyramid as Mount, base: funnel as Mount, pinned: { mode: "pyramid" }, options: (k) => ({ label: "Conversion", stages: [{ name: "Visits", value: 100 * k }, { name: "Carts", value: 60 }, { name: "Orders", value: 20 }] }) },
   { name: "rose", lean: rose as Mount, base: polarBar as Mount, pinned: { mode: "rose" }, options: (k) => ({ label: "Causes", categories: ["Jan", "Feb", "Mar"], values: [3, 5 * k, 2] }) },
-  { name: "themeRiver", lean: themeRiver as Mount, base: area as Mount, pinned: { stacked: true, baseline: "wiggle" }, options: (k) => ({ label: "Topics", data: { x: [1, 2, 3], series: [{ name: "North", values: [3, 5 * k, 2] }, { name: "South", values: [1, 4, 6] }] } }) },
+  { name: "themeRiver", lean: themeRiver as Mount, base: area as Mount, pinned: { mode: "stacked", baseline: "wiggle" }, options: (k) => ({ label: "Topics", data: { x: [1, 2, 3], series: [{ name: "North", values: [3, 5 * k, 2] }, { name: "South", values: [1, 4, 6] }] } }) },
 ];
 
 const settle = () => new Promise((done) => setTimeout(done, 40));

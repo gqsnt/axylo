@@ -19,7 +19,7 @@ area(document.getElementById("chart")!, {
       { name: "Mobile", values: rows.map((row) => row.mobile ?? NaN) },
     ],
   },
-  stacked: true,
+  mode: "stacked",
   xAxis: timeAxis({ timeZone: "UTC" }),
   yAxis: { label: "Orders" },
 });

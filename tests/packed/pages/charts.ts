@@ -50,7 +50,7 @@ export function makeCharts(A: Library, useStyles = false): void {
   const compactFeatures = useStyles ? [A.styles()] : [];
   const charts = [
     A.line(el('line'), { label: `Sessions ${IMG}`, data: lineData }, { features: baseFeatures }),
-    A.area(el('area'), { label: `Stacked ${SCRIPT}`, data: lineData, stacked: true }, { features: baseFeatures }),
+    A.area(el('area'), { label: `Stacked ${SCRIPT}`, data: lineData, mode: 'stacked' }, { features: baseFeatures }),
     A.bar(el('bar'), { label: `Revenue ${IMG}`, data: barData }, { features: baseFeatures }),
     A.scatter(el('scatter'), { label: `Latency ${SCRIPT}`, series: scatterSeries }, { features: baseFeatures }),
     A.donut(el('donut'), { label: `Browsers ${IMG}`, data: donutData }, { features: baseFeatures }),

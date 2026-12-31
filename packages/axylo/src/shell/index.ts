@@ -9,8 +9,6 @@ export type * from './contracts.js';
 /** The widest chart handle: any mounted chart is assignable to it, for code that stores charts of mixed kinds. */
 export type AnyChart = import('./contracts.js').ShellChartBase<never, unknown>;
 
-export const SHELL_VERSION = 0;
-
 /**
  * Keeps the exact tuple type of a feature list declared apart from the chart, so the handle still has the
  * capabilities (`chart.zoom`, `chart.stream`) an inline list gives. Returns the list unchanged.

@@ -56,7 +56,7 @@ it("keeps isolated samples visible, without connecting through JSON gaps", async
     expect(path.getAttribute("stroke-linecap")).toBe("round");
     expect(path.getAttribute("d")!.match(/h0/g)).toHaveLength(values.length === 1 ? 1 : 2);
     expect(path.getAttribute("d")).not.toMatch(/NaN|L/);
-    chart.update({ data: { x: values.map((_, i) => i), series: [{ values }] }, stacked: true });
+    chart.update({ data: { x: values.map((_, i) => i), series: [{ values }] }, mode: "stacked" });
     await frame();
     expect(get("axylo-area-dot").getAttribute("d")!.match(/h0/g)).toHaveLength(values.length === 1 ? 1 : 2);
     chart.destroy();
@@ -150,6 +150,27 @@ it("recomputes visible stacks and carries units into totals and table cells", as
   chart.legend.toggle(0);
   await frame();
   expect(inner.readPoint(1)?.text).toContain("Total $104");
+  chart.destroy();
+});
+
+it.each(["area", "bar"])("recomputes normalized %s shares when series are toggled", async kind => {
+  const { target, get } = fixture();
+  const series = [{ name: "A", values: [1, 0] }, { name: "B", values: [3, 0] }];
+  const chart = kind === "area"
+    ? area(target, { mode: "normalized", data: { x: [0, 1], series } }, { features: [legend()] })
+    : bar(target, { mode: "normalized", orientation: "horizontal", categories: ["Q1", "Q2"], series }, { features: [legend()] });
+  await chart.ready;
+  const inner = internalsOf(chart)!;
+  const axis = get(kind === "area" ? "axylo-y" : "axylo-x");
+  expect(axis.children.map(t => t.textContent)).toContain("100%");
+  expect(inner.readPoint(1)?.text).toContain("A: 25%, B: 75%");
+  chart.legend.toggle(0);
+  await frame();
+  expect(inner.readPoint(1)?.text).toContain("B: 100%; Total 100%");
+  expect(inner.readPoint(1)?.text).not.toContain("A:");
+  chart.legend.toggle(0);
+  await frame();
+  expect(inner.readPoint(1)?.text).toContain("A: 25%, B: 75%");
   chart.destroy();
 });
 

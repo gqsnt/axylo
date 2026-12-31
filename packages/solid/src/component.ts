@@ -2,7 +2,7 @@ import * as solid from "solid-js";
 import type { Accessor } from "solid-js";
 import {
   createAxyloController,
-  tooltipSlot,
+  type TooltipRenderer,
   type AxyloController,
   type AxyloControllerConfig,
   type AxyloFeatures,
@@ -127,24 +127,24 @@ export function AxyloChart<
   let close: (() => void) | undefined;
   let move: ((hover: HoverReading<Point>) => void) | undefined;
   let drawnIn: HTMLElement | undefined;
-  const drawTooltip = tooltipSlot<Point>((tooltip) => {
-    if (move && tooltip?.element === drawnIn) {
-      move(tooltip!.hover);
+  const drawTooltip: TooltipRenderer<Point> = (element, reading) => {
+    if (reading && move && element === drawnIn) {
+      move(reading);
       return;
     }
     close?.();
     close = move = undefined;
-    drawnIn = tooltip?.element;
-    if (!tooltip) return;
+    drawnIn = element;
+    if (!reading) return;
     // The contents belong to this component, so they read its context and end with it.
     solid.runWithOwner(owner!, () => solid.createRoot((dispose) => {
-      const [hover, setHover] = solid.createSignal(tooltip.hover as unknown as object);
+      const [hover, setHover] = solid.createSignal(reading as unknown as object);
       close = dispose;
       move = (next) => void setHover(() => next);
       const accessor = hover as unknown as Accessor<HoverReading<Point>>;
-      fill(tooltip.element, solid.untrack(() => props.renderTooltip?.(accessor)));
+      fill(element, solid.untrack(() => props.renderTooltip?.(accessor)));
     }));
-  });
+  };
 
   const listener = (event: string, prop: string) => (detail: unknown) => {
     const { [prop]: own, events } = props as unknown as Record<string, unknown>;

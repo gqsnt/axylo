@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ChartDriver, Diagnostic, RenderEnv } from "../../src/shell/contracts";
 import { rawNumber, type TableDriver } from "../../src/shell/runtime";
 import { TURN, polarPoint } from "../../src/charts/polar-core";
-import { ribbonTop, sankeyDriver, sankeyLayout, type SankeyOptions } from "../../src/charts/sankey";
+import { sankeyDriver, sankeyLayout, type SankeyOptions } from "../../src/charts/sankey";
 import { chordDriver, type ChordOptions } from "../../src/charts/chord";
 import { themeRiver } from "../../src/charts/area";
 import { FakeDocument, FakeElement } from "../support/fake-dom";
@@ -146,7 +146,6 @@ describe("sankey", () => {
       expect(look.hit((box[4]! + box[6]!) / 2, (box[5]! + box[7]!) / 2)).toEqual({ index: 1, distance: 0 });
       const xm = (rb[0]! + rb[2]!) / 2,
         top = (rb[1]! + rb[3]!) / 2;
-      expect(ribbonTop(rb[0]!, rb[1]!, rb[2]!, rb[3]!, xm)).toBeCloseTo(top, 9);
       expect(look.hit(xm, top + rb[4]! / 2)).toEqual({ index: 3, distance: 0 });
       expect(look.hit(xm, top - 1)).toBeNull();
       expect(look.hit(xm, top + rb[4]! + 1)).toBeNull();
@@ -273,13 +272,13 @@ describe("chord", () => {
 });
 
 describe("themeRiver", () => {
-  it("delegates to area with stacked: true and baseline: wiggle, keeping the caller's extras", () => {
+  it("delegates to area with stacked mode and a wiggle baseline, keeping the caller's extras", () => {
     mounted.length = 0;
     const data = { x: [0, 1], series: [{ name: "s", values: [1, 2] }] };
-    themeRiver({} as HTMLElement, { data, stacked: false, baseline: "zero" }, { features: [] });
+    themeRiver({} as HTMLElement, { data, mode: "overlay", baseline: "zero" }, { features: [] });
     const call = mounted[0] as { driver: { kind: string }; extra: { options: Record<string, unknown>; features: unknown[] } };
     expect(call.driver.kind).toBe("area");
-    expect(call.extra.options).toEqual({ data, stacked: true, baseline: "wiggle" });
+    expect(call.extra.options).toEqual({ data, mode: "stacked", baseline: "wiggle" });
     expect(call.extra.features).toEqual([]);
   });
 });
