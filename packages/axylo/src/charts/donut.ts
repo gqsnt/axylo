@@ -486,11 +486,12 @@ export function polarRender(
   if (centre && visible && g.inner >= 32) {
     const { value, subtitle } = typeof centre === "string" ? { value: centre } : centre;
     // Sized to the hole and to its width at about 0.6 em per character, so the value never touches the ring.
+    // Over a subtitle, 18 px below, it stays small enough that a comma does not reach it.
     const center = (key: number, y: number, text: string, attrs: Record<string, string | number>) =>
       paint(key, "text", { x: g.x, y, "text-anchor": "middle", ...attrs }, text);
     center(-6, subtitle ? y - 6 : y, value, {
       "dominant-baseline": "central",
-      "font-size": Math.round(Math.max(12, Math.min(g.inner * 0.42, (g.inner * 2.6) / value.length))),
+      "font-size": Math.round(Math.max(12, Math.min(g.inner * 0.42, (g.inner * 2.6) / value.length, subtitle ? 30 : Infinity))),
       "font-weight": 700,
       "font-variant-numeric": "tabular-nums",
       class: "axylo-value",

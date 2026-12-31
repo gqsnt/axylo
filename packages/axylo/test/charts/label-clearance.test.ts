@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cartesianDriver } from "../../src/charts/cartesian";
 import { chordDriver } from "../../src/charts/chord";
+import { donutDriver } from "../../src/charts/donut";
 import { gaugeDriver } from "../../src/charts/gauge";
 import { slopeDriver } from "../../src/charts/slope";
 import { treeDriver } from "../../src/charts/tree";
@@ -77,5 +78,24 @@ describe("labels and the marks around them", () => {
     const ys = [...shape.getAttribute("d")!.matchAll(/,(-?[\d.]+)/g)].map((m) => Number(m[1]));
     expect(Math.max(...ys)).toBeCloseTo(px(2), 0);
     expect(Math.min(...ys)).toBeCloseTo(px(14), 0);
+  });
+
+  it("keeps a large total in a donut clear of the subtitle under it", () => {
+    const data = [{ label: "A", value: 60_000 }, { label: "B", value: 40_000 }];
+    const size = (centerLabel: string | { value: string; subtitle: string }) =>
+      Number(texts(draw(donutDriver, { data, centerLabel }, 640, 480).svg, "axylo-value")[0]!.getAttribute("font-size"));
+    // 18 px separate the middle of the value from the top of the subtitle, and a comma reaches 0.53 em below the middle.
+    expect(0.53 * size({ value: "100,000", subtitle: "sessions" })).toBeLessThan(18);
+    expect(size("100,000")).toBeGreaterThan(size({ value: "100,000", subtitle: "sessions" }));
+  });
+
+  it("keeps the long numbers at the sides of a gauge off their ticks", () => {
+    const { svg } = draw(gaugeDriver, { value: 99.62, min: 98, max: 100 }, 400, 360);
+    const [side] = texts(svg, "axylo-tick").filter((e) => e.textContent === "98.4");
+    const ends = svg.all((e) => e.getAttribute("class") === "axylo-gauge-ticks-major")[0]!.getAttribute("d")!
+      .split("M").slice(1).map((d) => d.split("L")[1]!.split(",").map(Number) as [number, number]);
+    // The second major tick, at 98.4, points at its number from the left. Digits are about 0.55 em wide.
+    const left = Number(side!.getAttribute("x")) - (4 * 0.55 * Number(side!.getAttribute("font-size"))) / 2;
+    expect(left - ends[1]![0]).toBeGreaterThan(2);
   });
 });

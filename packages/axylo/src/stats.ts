@@ -47,47 +47,77 @@ export interface BoxPlotOptions {
 }
 
 export interface BoxSummary {
+  /** How many finite values. */
   readonly count: number;
+  /** How many values were left out because they are not finite. */
   readonly missing: number;
+  /** The smallest value. */
   readonly min: number;
+  /** The smallest value inside the lower fence. */
   readonly whiskerLow: number;
+  /** The lower quartile. */
   readonly q1: number;
+  /** The median. */
   readonly median: number;
+  /** The upper quartile. */
   readonly q3: number;
+  /** The largest value inside the upper fence. */
   readonly whiskerHigh: number;
+  /** The largest value. */
   readonly max: number;
+  /** The distance between the quartiles. */
   readonly iqr: number;
+  /** The mean. */
   readonly mean: number;
+  /** The values outside the fences, in ascending order. */
   readonly outliers: Float64Array;
 }
 
 export interface BoxGroup {
+  /** The group, as the data gave it. */
   readonly x: XValue;
+  /** The group as text. */
   readonly label: string;
+  /** Its statistics. */
   readonly summary: BoxSummary;
 }
 
 export interface BoxPlotColumns {
+  /** The groups. */
   readonly x: readonly XValue[];
+  /** Smallest values. */
   readonly min: Float64Array;
+  /** Lower whisker ends. */
   readonly whiskerLow: Float64Array;
+  /** Lower quartiles. */
   readonly q1: Float64Array;
+  /** Medians. */
   readonly median: Float64Array;
+  /** Upper quartiles. */
   readonly q3: Float64Array;
+  /** Upper whisker ends. */
   readonly whiskerHigh: Float64Array;
+  /** Largest values. */
   readonly max: Float64Array;
+  /** Means. */
   readonly mean: Float64Array;
+  /** How many finite values each group has. */
   readonly count: Float64Array;
 }
 
 export interface BoxPlotOutlierColumns {
+  /** The group of each outlier. */
   readonly x: readonly XValue[];
+  /** Its value. */
   readonly y: Float64Array;
 }
 
 export interface BoxPlotResult {
+  /** How the quartiles and the whiskers were computed. */
   readonly convention: typeof BOXPLOT_CONVENTION;
+  /** The multiplier of the fences. */
   readonly whiskerFactor: number;
+  /** One entry per group, in the order of the data. */
   readonly groups: readonly BoxGroup[];
   /**
    * Columnar dataset ready to pass as `data` to `axylo/cartesian`. A native `boxplot` layer reads it as
@@ -247,11 +277,17 @@ export function boxplot<Row>(data: Data<Row>, options: BoxPlotTransformOptions<R
  *   given, a NaN bandwidth: nothing can be estimated, and nothing is thrown.
  */
 export interface KdeConvention {
+  /** The kernel. */
   readonly kernel: 'gaussian';
+  /** The rule that picks the bandwidth. */
   readonly bandwidth: 'silverman';
+  /** What the densities share. */
   readonly normalize: 'area';
+  /** How many points the grid has. */
   readonly points: 128;
+  /** How many bandwidths the grid extends past the data. */
   readonly cut: 3;
+  /** How the quartiles are interpolated. */
   readonly quantile: typeof QUANTILE_CONVENTION;
 }
 
@@ -275,16 +311,23 @@ export interface KdeOptions {
 
 /** Exact R-7 summary of the retained samples (the finite values inside `clamp`). */
 export interface KdeSummary {
+  /** How many finite values. */
   readonly n: number;
   /** Values that are not finite numbers. */
   readonly missing: number;
   /** Finite values outside `clamp`, left out of the estimate and the summary. */
   readonly outside: number;
+  /** The smallest value. */
   readonly min: number;
+  /** The lower quartile. */
   readonly q1: number;
+  /** The median. */
   readonly median: number;
+  /** The upper quartile. */
   readonly q3: number;
+  /** The largest value. */
   readonly max: number;
+  /** The mean. */
   readonly mean: number;
 }
 
@@ -293,8 +336,11 @@ export interface KdeResult {
   readonly grid: Float64Array;
   /** Density at each grid position (>= 0), aligned to `grid`. */
   readonly density: Float64Array;
+  /** The bandwidth used. */
   readonly bandwidth: number;
+  /** What the densities share. */
   readonly normalize: 'area' | 'width';
+  /** Statistics of the sample. */
   readonly summary: KdeSummary;
 }
 
@@ -329,30 +375,48 @@ export interface ViolinTransformOptions<Row> extends KdeOptions {
  * these column names: `{ type: 'violin', yAxis }` with `x: 'x'`. `grid` and `density` hold each group's own arrays.
  */
 export interface ViolinColumns {
+  /** The groups. */
   readonly x: readonly XValue[];
+  /** How many finite values each group has. */
   readonly n: Float64Array;
+  /** Smallest values. */
   readonly min: Float64Array;
+  /** Lower quartiles. */
   readonly q1: Float64Array;
+  /** Medians. */
   readonly median: Float64Array;
+  /** Upper quartiles. */
   readonly q3: Float64Array;
+  /** Largest values. */
   readonly max: Float64Array;
+  /** Means. */
   readonly mean: Float64Array;
+  /** The bandwidth of each group. */
   readonly bandwidth: Float64Array;
+  /** The positions of each density. */
   readonly grid: readonly Float64Array[];
+  /** The densities at those positions. */
   readonly density: readonly Float64Array[];
 }
 
 export interface ViolinGroup {
+  /** The group, as the data gave it. */
   readonly x: XValue;
+  /** The group as text. */
   readonly label: string;
+  /** Its density estimate. */
   readonly kde: KdeResult;
 }
 
 export interface ViolinResult {
+  /** The defaults behind the estimates. */
   readonly convention: KdeConvention;
+  /** What the densities share. */
   readonly normalize: 'area' | 'width';
+  /** One entry per group, in the order of the data. */
   readonly groups: readonly ViolinGroup[];
-  readonly data: { readonly columns: ViolinColumns };
+  /** The same as columns, for a `violin` layer. */
+  readonly data: { /** One row per group. */ readonly columns: ViolinColumns };
 }
 
 /**

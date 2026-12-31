@@ -331,7 +331,9 @@ function gaugeDraw(
         if (k % n) continue;
         y = c.y + radius * 0.22;
       }
-      text(x, y, "axylo-tick", tickSize, MUTED_INK, tick);
+      // A number of four characters or more reaches its tick at the sides, so it moves inwards by what it is too wide.
+      const wide = tick.length > 3 ? tick.length * tickSize * 0.3 - 7 : 0;
+      text(x - wide * Math.sin(t), y, "axylo-tick", tickSize, MUTED_INK, tick);
       lx = x;
       ly = y;
     }

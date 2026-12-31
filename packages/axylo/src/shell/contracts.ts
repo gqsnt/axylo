@@ -390,10 +390,9 @@ export interface ShellHost<Options = unknown, Point = unknown, Delta = never> {
   renderTooltip?(element: HTMLElement, hover: HoverReading<Point> | null): void;
 }
 
-/**
- * Mount options. Without `Features` (or with a list that may be absent) the handle carries no capabilities;
- * only a list that is certainly present promises `CapabilitiesOf<Features>`.
- */
+// Without `Features`, or with a list that may be absent, the handle carries no capabilities; only a list that is
+// certainly present promises `CapabilitiesOf<Features>`.
+/** How a chart is mounted. The chart you receive has what the features in the list add. */
 export interface MountOptions<Options, Features extends readonly unknown[] | undefined = undefined> {
   /** The chart's own options. */
   readonly options: Options;
@@ -403,8 +402,13 @@ export interface MountOptions<Options, Features extends readonly unknown[] | und
   readonly sink?: DiagnosticSink;
   /** Where the theme is read from. Defaults to the document root. */
   readonly theme?: ThemeRoot;
-  /** Fixed CSS pixel dimensions; skips ResizeObserver registration when supplied. */
-  readonly size?: { readonly width: number; readonly height: number };
-  /** Set false for non-interactive compact/sparkline mounts that should not add tab stops. */
+  /** Fixes the size, in CSS pixels. Without it, the chart follows its element. */
+  readonly size?: {
+    /** Width in CSS pixels. */
+    readonly width: number;
+    /** Height in CSS pixels. */
+    readonly height: number;
+  };
+  /** `false` leaves the chart out of the tab order. Defaults to `true`. */
   readonly focusable?: boolean;
 }

@@ -99,8 +99,8 @@ export type { RowColumns, RowFields } from './features/rows.js';
 export { installStyles, styles } from './features/styles.js';
 
 /**
- * Mounts a line chart with a tooltip and a crosshair, and draws `title`, `subtitle`, `source`, dates and units.
- * Your own `features` replace that set.
+ * Mounts a line chart with a tooltip, a crosshair, end labels and, from two series, a legend. It draws `title`,
+ * `subtitle`, `source`, dates and units. Your own `features` replace that set.
  */
 export const line: EditorialLine = defaultLine;
 export * from './charts/boxplot.js';

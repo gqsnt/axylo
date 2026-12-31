@@ -1,11 +1,7 @@
-/**
- * Implicit arithmetic x-axis descriptor (`x(i) = start + i * step`) for zero-allocation
- * regular time-series and signal data.
- *
- * Implements `ArrayLike<number>` via a lightweight Proxy so generic consumers (CSV export,
- * `Array.from`, custom drivers) still work transparently, while cartesian fast paths detect
- * `isRegularX(x)` and use pure O(1) arithmetic without allocating or reading an x column.
- */
+// Implements `ArrayLike<number>` via a Proxy so generic consumers (CSV export, `Array.from`, custom drivers) work
+// unchanged, while cartesian fast paths detect `isRegularX(x)` and compute positions without reading a column.
+
+/** Evenly spaced positions, `start + i * step`, that take no memory. Made by `regularX()`. */
 
 export interface RegularX extends ArrayLike<number> {
   /** The first position. */

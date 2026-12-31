@@ -45,7 +45,7 @@ export interface HierarchyOptions {
   readonly strict?: boolean;
   /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
-  /** On-mark names; "auto" (default) draws those that fit. Dense views above COMPOUND_THRESHOLD never draw them. */
+  /** Names on the marks. `"auto"` (default) draws those that fit, and none in a very dense view. */
   readonly labels?: "auto" | "none";
 }
 export interface HierarchyPoint {

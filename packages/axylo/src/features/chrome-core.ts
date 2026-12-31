@@ -220,6 +220,7 @@ export interface TitleOptions {
 
 /** `chart.title`, on a chart with `title()`. */
 export interface TitleCapability {
+  /** Replaces both lines. */
   setTitle(title: string, subtitle?: string): void;
 }
 

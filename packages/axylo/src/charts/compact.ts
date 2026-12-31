@@ -255,7 +255,7 @@ function encodeCompactPath(
   return d;
 }
 
-/** Mounts a zero-tab-stop, 2-DOM-node sparkline/compact chart synchronously into `element`. */
+/** Draws a sparkline into `element`, without axes, features or a tab stop. */
 export function compact(element: HTMLElement, options: CompactOptions): CompactHandle {
   let doc = element.ownerDocument;
   let win = doc.defaultView;
@@ -385,5 +385,5 @@ export function compact(element: HTMLElement, options: CompactOptions): CompactH
   };
 }
 
-/** Alias for `compact`: ultra-lean 2-DOM-node sparkline for KPI cards and tables. */
+/** Alias for `compact`: a sparkline for KPI cards and tables. */
 export const sparkline = compact;

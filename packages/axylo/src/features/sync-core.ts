@@ -26,8 +26,11 @@ export type SyncMember = ShellChartBase<never, unknown> | ShellChartBase<unknown
 export interface SyncGroup {
   /** Adds a chart (idempotent); returns a function that removes it again. */
   add(chart: SyncMember): () => void;
+  /** Unlinks a chart. */
   remove(chart: SyncMember): void;
+  /** Whether a chart is linked. */
   has(chart: SyncMember): boolean;
+  /** How many charts are linked. */
   readonly size: number;
   /** Sets the active selection keys (or `null` to clear) and notifies `onSelect` listeners. */
   select(keys: Iterable<SyncKey> | null): void;

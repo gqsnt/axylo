@@ -15,7 +15,9 @@ const FOCUS = "var(--axylo-focus, var(--axylo-default-focus, #1f5fcc))";
 
 /** A selected range in data coordinates, per brushed axis. */
 export interface BrushRange {
+  /** The selected x range, as `[min, max]`. */
   readonly x?: readonly [number, number];
+  /** The selected value range, as `[min, max]`. */
   readonly y?: readonly [number, number];
 }
 
@@ -35,6 +37,7 @@ export interface BrushCapability {
   range(): BrushRange | null;
   /** Selects a range, or clears the selection with null. */
   setRange(range: BrushRange | null): void;
+  /** Removes the selection. */
   clear(): void;
   /** Listens to changes and returns the function that stops listening. */
   onRange(listener: (range: BrushRange | null) => void): () => void;

@@ -29,7 +29,9 @@ export function findChildByClass(parent: Element, cls: string): Element | null {
 }
 
 export interface LegendItem {
+  /** Text of the entry. */
   readonly name: string;
+  /** Colour of its swatch. */
   readonly color?: string;
   /** Swatch shape; inferred from the chart kind (and cartesian layer kind) when omitted. */
   readonly swatch?: "line" | "area" | "chip" | "dot";
@@ -59,7 +61,9 @@ export interface LegendOptions {
 export interface LegendCapability {
   /** Whether each entry is shown, in legend order. */
   visible(): readonly boolean[];
+  /** Hides or shows one series. */
   toggle(index: number): void;
+  /** Sets whether one series shows. */
   setVisible(index: number, visible: boolean): void;
 }
 
