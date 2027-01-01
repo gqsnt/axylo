@@ -177,7 +177,8 @@ it("remembers the framework, copies the code shown and follows the menu", async 
   const panel = page.getByRole("tabpanel", { name: "React" });
   await panel.hover();
   await panel.getByRole("button", { name: "Copy code" }).click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await panel.locator("code").textContent());
+  const expectedCode = ((await panel.locator("code").textContent()) ?? "").replace(/\r\n/g, "\n");
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()).then((t) => t.replace(/\r\n/g, "\n"))).toBe(expectedCode);
   const link = page.locator(".nav-side a[aria-current=page]");
   const box = (await link.boundingBox())!;
   expect(box.y).toBeGreaterThan(60);
