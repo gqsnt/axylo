@@ -23,16 +23,21 @@ import { diskPath, pageOf, report, type BasicOptions } from "./basic-core.js";
 import { boxLookup, extensionFocusCoords, setBox } from "./extension-core.js";
 
 export interface BoxplotSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** Raw samples, in any order. Values that are not finite are left out. */
   readonly values: ArrayLike<number>;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
 
+/** Options of `boxplot()`. */
 export interface BoxplotOptions extends BasicOptions {
   /** One distribution per category, in display order. */
   readonly series: readonly BoxplotSeries[];
   /** Multiplier of the IQR for the Tukey fences. Defaults to 1.5. */
   readonly whiskerFactor?: number;
+  /** Settings of the value axis: its title, its ticks and their format. */
   readonly yAxis?: AxisOptions;
 }
 
@@ -46,6 +51,7 @@ interface BoxplotState extends DistributionState<BoxplotOptions> {
   readonly boxes: readonly BoxSummary[];
 }
 
+/** The box plot chart type, for `mount()`, the framework packages and server rendering. */
 export const boxplotDriver: TableDriver<BoxplotOptions, BoxplotState, BoxplotPoint> = {
   kind: "boxplot",
   cssTheme: true,
@@ -169,6 +175,7 @@ export const boxplotDriver: TableDriver<BoxplotOptions, BoxplotState, BoxplotPoi
 export type BoxplotHost = ShellHost<BoxplotOptions, BoxplotPoint>;
 type BoxplotFeature = AnyFeature<BoxplotHost>;
 
+/** Mounts a box plot into `element`, with only the features you pass. */
 export function boxplot<const Features extends readonly BoxplotFeature[]>(
   element: HTMLElement,
   options: BoxplotOptions,
@@ -176,6 +183,7 @@ export function boxplot<const Features extends readonly BoxplotFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<BoxplotOptions, BoxplotPoint, CapabilitiesOf<Features>>;
+/** Mounts a box plot into `element`, with only the features you pass. */
 export function boxplot<const Features extends readonly BoxplotFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: BoxplotOptions,

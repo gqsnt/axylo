@@ -6,4 +6,8 @@ Summarise several distributions side by side: each box spans the interquartile r
 
 Pass `series` as a list of `{ name, values }`, one box per category in display order; `values` holds the raw samples. `whiskerFactor` sets the multiple of the interquartile range used for the fences (default `1.5`). Use `yAxis` for the value axis. To see the shape of a distribution rather than its quartiles, use a [violin chart](violin.md).
 
-[example: boxplot-basic](../examples/boxplot-basic.ts)
+[frameworks: boxplot-basic](../examples/boxplot-basic.ts)
+
+## API
+
+[api: axylo/charts/boxplot](../../packages/axylo/src/charts/boxplot.ts)

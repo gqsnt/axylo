@@ -7,6 +7,8 @@ import { AxyloChart, createAxyloChart } from "../src/index.js";
 vi.mock("solid-js", () => ({
   createEffect: vi.fn(),
   onCleanup: vi.fn(),
+  getOwner: vi.fn(),
+  sharedConfig: {},
 }));
 
 afterEach(() => {

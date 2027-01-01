@@ -1,6 +1,6 @@
 {
   "name": "@axylo/preact",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Preact components and a hook for Axylo charts.",
   "keywords": [
     "axylo",
@@ -20,6 +20,9 @@
     "directory": "packages/preact"
   },
   "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "sideEffects": false,
   "files": [
     "dist"
@@ -33,10 +36,10 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@axylo/framework-core": "^1.0.0"
+    "@axylo/framework-core": "^1.1.0"
   },
   "peerDependencies": {
-    "axylo": "^1.0.0",
+    "axylo": "^1.1.0",
     "preact": "^10.19.0 || ^11.0.0"
   },
   "devDependencies": {

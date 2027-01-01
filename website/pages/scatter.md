@@ -6,7 +6,7 @@ Use scatter to examine the relationship between two measured quantities.
 
 Each series supplies its own numeric x and y columns. Split observations by region to colour and name each region independently.
 
-[example: scatter-basic](../examples/scatter-basic.ts)
+[frameworks: scatter-basic](../examples/scatter-basic.ts)
 
 ## Dense clouds
 
@@ -27,3 +27,7 @@ Tied ratings can occupy the same coordinates. Keep both observations when they r
 A timed-out request has a payload size and no measured latency. It cannot contribute a plotted point.
 
 [example: scatter-missing-y](../examples/scatter-missing-y.ts)
+
+## API
+
+[api: axylo/charts/scatter](../../packages/axylo/src/charts/scatter.ts)

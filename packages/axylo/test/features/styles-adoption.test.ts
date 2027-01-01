@@ -99,6 +99,7 @@ function fakeDoc() {
 const attr = (html: string, tag: string, name: string): string | undefined =>
   new RegExp(`<${tag}\\b[^>]*\\s${name}="([^"]*)"`).exec(html)?.[1];
 
+// The server's figure is static, so it matches the skeleton of a chart that takes no focus.
 describe('SSR accessible-name parity with the client skeleton', () => {
   const data = { x: [1, 2, 3, 4], series: [{ name: 'S', values: [2, 5, 3, 8] }] };
   const cases = [
@@ -108,7 +109,7 @@ describe('SSR accessible-name parity with the client skeleton', () => {
   for (const c of cases) {
     for (const idPrefix of [undefined, 'w1e']) {
       it(`${c.name} chart, idPrefix=${idPrefix ?? 'none'}`, () => {
-        const client = createSkeleton(fakeDoc(), c.label, 's') as unknown as Record<'figure' | 'svg', { attrs: Map<string, string> }>;
+        const client = createSkeleton(fakeDoc(), c.label, 's', false) as unknown as Record<'figure' | 'svg', { attrs: Map<string, string> }>;
         const { html } = renderToString(lineDriver, c.options, idPrefix === undefined ? undefined : { idPrefix });
         for (const name of ['aria-label', 'role', 'aria-roledescription']) {
           expect(attr(html, 'svg', name)).toBe(client.svg.attrs.get(name));

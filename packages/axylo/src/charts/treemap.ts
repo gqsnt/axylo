@@ -34,10 +34,13 @@ import {
 import { isBranch } from "../hierarchy/tree.js";
 import { layoutTiles, pickTreemap } from "../hierarchy/treemap/layout.js";
 
+export type { HierarchyData, HierarchyNode, HierarchyRow } from "../hierarchy/types.js";
+/** Options of `treemap()`. */
 export type TreemapOptions = HierarchyOptions;
 export type TreemapPoint = HierarchyPoint;
 export type TreemapState = HierarchyState<TreemapOptions>;
 
+/** The treemap chart type, for `mount()`, the framework packages and server rendering. */
 export const treemapDriver: TableDriver<TreemapOptions, TreemapState, TreemapPoint> = {
   cssTheme: true,
   adoptSvg: adoptHierarchy,
@@ -143,6 +146,7 @@ export function treemap<const Features extends readonly TreemapFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<TreemapOptions, TreemapPoint, CapabilitiesOf<Features>>;
+/** Mounts a treemap into `element`, with only the features you pass. */
 export function treemap<const Features extends readonly TreemapFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: TreemapOptions,

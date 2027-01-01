@@ -29,6 +29,7 @@ vi.mock("react", () => ({
     ({ ref, ...props }: { ref?: unknown }) => render(props, ref),
   createElement: (type: unknown, props: object) => ({ type, props }),
 }));
+vi.mock("react-dom", () => ({ createPortal: vi.fn() }));
 
 const lineOptions: LineOptions = {
   data: { x: [1, 2], series: [{ name: "A", values: [4, 7] }] },
@@ -55,8 +56,8 @@ test("AxyloLine and AxyloBar bind their respective drivers", () => {
 
   expect(AxyloLine({ options: lineOptions })).toHaveProperty("props.driver", lineDriver);
   expect(AxyloBar({ options: barOptions })).toHaveProperty("props.driver", barDriver);
-  expectTypeOf<Parameters<typeof AxyloLine>[0]["options"]>().toEqualTypeOf<LineOptions>();
-  expectTypeOf<Parameters<typeof AxyloBar>[0]["options"]>().toEqualTypeOf<BarOptions>();
+  expectTypeOf<Parameters<typeof AxyloLine>[0]["options"]>().toEqualTypeOf<LineOptions | null | undefined>();
+  expectTypeOf<Parameters<typeof AxyloBar>[0]["options"]>().toEqualTypeOf<BarOptions | null | undefined>();
 });
 
 test("the public AxyloArea and AxyloHistogram wrappers bind their respective drivers", () => {
@@ -67,8 +68,8 @@ test("the public AxyloArea and AxyloHistogram wrappers bind their respective dri
 
   expect(AxyloArea({ options: areaOptions })).toHaveProperty("props.driver", areaDriver);
   expect(AxyloHistogram({ options: histogramOptions })).toHaveProperty("props.driver", histogramDriver);
-  expectTypeOf<Parameters<typeof AxyloArea>[0]["options"]>().toEqualTypeOf<AreaOptions>();
-  expectTypeOf<Parameters<typeof AxyloHistogram>[0]["options"]>().toEqualTypeOf<HistogramOptions>();
+  expectTypeOf<Parameters<typeof AxyloArea>[0]["options"]>().toEqualTypeOf<AreaOptions | null | undefined>();
+  expectTypeOf<Parameters<typeof AxyloHistogram>[0]["options"]>().toEqualTypeOf<HistogramOptions | null | undefined>();
 });
 
 test("the public AxyloPie and AxyloWaterfall wrappers bind their respective drivers", () => {
@@ -81,8 +82,8 @@ test("the public AxyloPie and AxyloWaterfall wrappers bind their respective driv
 
   expect(AxyloPie({ options: pieOptions })).toHaveProperty("props.driver", pieDriver);
   expect(AxyloWaterfall({ options: waterfallOptions })).toHaveProperty("props.driver", waterfallDriver);
-  expectTypeOf<Parameters<typeof AxyloPie>[0]["options"]>().toEqualTypeOf<PieOptions>();
-  expectTypeOf<Parameters<typeof AxyloWaterfall>[0]["options"]>().toEqualTypeOf<WaterfallOptions>();
+  expectTypeOf<Parameters<typeof AxyloPie>[0]["options"]>().toEqualTypeOf<PieOptions | null | undefined>();
+  expectTypeOf<Parameters<typeof AxyloWaterfall>[0]["options"]>().toEqualTypeOf<WaterfallOptions | null | undefined>();
   expectTypeOf<Parameters<typeof AxyloPie>[0]["ref"]>()
     .toEqualTypeOf<Ref<AxyloChartRef<PieOptions, PieSlice>> | undefined>();
   expectTypeOf<Parameters<typeof AxyloWaterfall>[0]["ref"]>()
@@ -106,8 +107,8 @@ test("the public AxyloGauge and AxyloRadar wrappers bind their respective driver
 
   expect(AxyloGauge({ options: gaugeOptions })).toHaveProperty("props.driver", gaugeDriver);
   expect(AxyloRadar({ options: radarOptions })).toHaveProperty("props.driver", radarDriver);
-  expectTypeOf<Parameters<typeof AxyloGauge>[0]["options"]>().toEqualTypeOf<GaugeOptions>();
-  expectTypeOf<Parameters<typeof AxyloRadar>[0]["options"]>().toEqualTypeOf<RadarOptions>();
+  expectTypeOf<Parameters<typeof AxyloGauge>[0]["options"]>().toEqualTypeOf<GaugeOptions | null | undefined>();
+  expectTypeOf<Parameters<typeof AxyloRadar>[0]["options"]>().toEqualTypeOf<RadarOptions | null | undefined>();
   expectTypeOf<Parameters<typeof AxyloGauge>[0]["ref"]>()
     .toEqualTypeOf<Ref<AxyloChartRef<GaugeOptions, GaugePoint>> | undefined>();
   expectTypeOf<Parameters<typeof AxyloRadar>[0]["ref"]>()

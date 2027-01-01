@@ -39,7 +39,7 @@ export function optionsFor(kind: Kind, extra: Record<string, unknown> = {}): Rec
     case 'line':
     case 'area': {
       const data = days.flatMap((day, i) => [S(id('series')), 'Plain'].map((channel, c) => ({ day, channel, visits: 100 + 10 * i + 50 * c })));
-      return { ...common, data, series: 'channel', x: { field: 'day', label: S(id('xLabel')), format: (v: unknown) => S(id('xFormat'), String(v instanceof Date ? v.toISOString().slice(0, 10) : v)) }, y: y('visits'), ...(kind === 'area' ? { stacked: true } : {}), ...extra };
+      return { ...common, data, series: 'channel', x: { field: 'day', label: S(id('xLabel')), format: (v: unknown) => S(id('xFormat'), String(v instanceof Date ? v.toISOString().slice(0, 10) : v)) }, y: y('visits'), ...(kind === 'area' ? { mode: 'stacked' } : {}), ...extra };
     }
     case 'bar': {
       const data = [S(id('category')), 'North', 'South'].flatMap((region, i) => [S(id('series')), 'Plain'].map((year, c) => ({ region, year, revenue: 300 + 40 * i + 25 * c })));
@@ -116,7 +116,7 @@ export function makeMessageCharts(A: Library): void {
     many: A.line('#many', { title: 'Many', data: ten, x: 'day', y: 'v', series: 'name', messages: m }),
     slices: A.donut('#slices', { title: 'Slices', data: Array.from({ length: 11 }, (_, i) => ({ k: `K${i}`, v: 20 - i })), label: 'k', value: 'v', messages: m }),
     // Series B lacks the middle day: a stack with a missing member.
-    sparse: A.area('#sparse', { title: 'Sparse', data: days.flatMap((day, i) => ['A', 'B'].filter(n => !(n === 'B' && i === 2)).map(n => ({ day, n, v: 5 + i }))), x: 'day', y: 'v', series: 'n', stacked: true, messages: m }),
+    sparse: A.area('#sparse', { title: 'Sparse', data: days.flatMap((day, i) => ['A', 'B'].filter(n => !(n === 'B' && i === 2)).map(n => ({ day, n, v: 5 + i }))), x: 'day', y: 'v', series: 'n', mode: 'stacked', messages: m }),
   };
   // The reader note on the dirty input with the built-in template and only {seeTable} replaced.
   charts.note = A.line('#note', { title: 'Note', data: dirty, x: 'day', y: 'value', messages: { seeTable: S('m-seeTable') } });

@@ -4,6 +4,7 @@ export {
   registerAxyloChart,
   type AxyloChartElement,
   type AxyloChartElementConstructor,
+  type AxyloChartElementProps,
   type AxyloChartEventMap,
   type AxyloChartSize,
 } from './element.js';

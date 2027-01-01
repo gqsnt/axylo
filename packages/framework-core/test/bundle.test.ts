@@ -7,7 +7,7 @@ import { describe, expect, test } from "vitest";
 const packages = ["framework-core", "react", "vue", "svelte", "solid", "preact"];
 const adapters = packages.slice(1);
 const workspace = fileURLToPath(new URL("../../../", import.meta.url));
-const frameworkPeers = ["react", "vue", "solid-js", "preact", "preact/hooks"];
+const frameworkPeers = ["react", "react-dom", "vue", "svelte", "solid-js", "preact", "preact/hooks"];
 const bundleOptions = {
   write: false,
   bundle: true,

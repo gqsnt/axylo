@@ -1,4 +1,5 @@
 // Shared hierarchy driver helpers on axylo/shell. Pure at import: DOM is only touched inside render.
+import type { HierarchyData } from "../hierarchy/types.js";
 import type {
   ChartGeometry,
   Diagnostic,
@@ -34,12 +35,17 @@ import type { KeyedMarks, SsrSeeds } from "../shell/adopt.js";
 import { beginCursor, type SvgCursor } from "./cursor.js";
 import { INK, MUTED_INK, slotInk } from "./polar-core.js";
 
+/** Options shared by the treemap, sunburst and tree charts. */
 export interface HierarchyOptions {
-  readonly data: unknown;
+  /** One root, a list of top-level nodes, or flat rows that name their `parent`. A branch is worth the sum of its leaves. */
+  readonly data: HierarchyData;
+  /** The accessible name, which also names the root when the data has several top-level nodes. */
   readonly label?: string;
+  /** Refuses data that raises any warning, such as a missing value or an unknown parent. Defaults to false. */
   readonly strict?: boolean;
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
-  /** On-mark names; "auto" (default) draws those that fit. Dense views above COMPOUND_THRESHOLD never draw them. */
+  /** Names on the marks. `"auto"` (default) draws those that fit, and none in a very dense view. */
   readonly labels?: "auto" | "none";
 }
 export interface HierarchyPoint {

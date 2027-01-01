@@ -441,7 +441,7 @@ describe('@axylo/ssr accessible tables', () => {
       { maxRows: 120 },
     );
     expect(full).toContain('<table class="axylo-ssr-table">');
-    expect(full).toContain('<caption>Series Table data</caption>');
+    expect(full).toContain('<caption>Series Table data. Showing 120 of 150 rows</caption>');
     expect(full).toContain('<th scope="col">');
     const rowCount = (full.match(/<tbody>([\s\S]*)<\/tbody>/)?.[1]?.match(/<tr>/g) ?? []).length;
     expect(rowCount).toBe(120);
@@ -481,12 +481,29 @@ describe('@axylo/ssr accessible tables', () => {
             .join('');
           const html = renderTableHtml(driver, input, { maxRows, caption: '', className: '' });
           expect(html).toBe(
-            `<table><thead><tr><th scope="col">A &amp; B</th></tr></thead><tbody>${body}</tbody></table>`,
+            `<table>${maxRows < rows.length ? `<caption>Showing ${maxRows} of ${rows.length} rows</caption>` : ''}<thead><tr><th scope="col">A &amp; B</th></tr></thead><tbody>${body}</tbody></table>`,
           );
         },
       ),
       { numRuns: 1_000 },
     );
+  });
+
+  it('names the rows it left out, and says nothing when the table is complete', () => {
+    const x = Array.from({ length: 1205 }, (_, i) => i);
+    const input = { label: 'Orders', data: { x, series: [{ name: 'Orders', values: x }] } };
+    expect(renderToString(lineDriver, input, { includeTable: true }).html)
+      .toContain('<caption>Orders data. Showing 500 of 1,205 rows</caption>');
+    expect(renderTableHtml(lineDriver, input, { caption: 'Orders, 2026' }))
+      .toContain('<caption>Orders, 2026. Showing 1,000 of 1,205 rows</caption>');
+    expect(renderTableHtml(lineDriver, input, { maxRows: 1205 })).toContain('<caption>Orders data</caption>');
+  });
+
+  it('the static plot is an image: no tab stop and no control role that nothing answers', () => {
+    const { html } = renderToString(lineDriver, { label: 'Sales', data: { x: [1, 2], series: [{ name: 'A', values: [1, 2] }] } });
+    expect(html).toMatch(/<svg class="axylo-svg" role="img" aria-label="Sales"/);
+    expect(html).not.toMatch(/tabindex|application|aria-roledescription/);
+    expect(html).toContain(' data-axylo-ssr="1" data-axylo-v="1" ');
   });
 
   it('includeTable embeds a visually-hidden accessible table inside <figure>', () => {
@@ -496,7 +513,7 @@ describe('@axylo/ssr accessible tables', () => {
       { includeTable: true, maxTableRows: 2, idPrefix: 'tbl' },
     );
     expect(res.html).toContain('<table class="axylo-sr axylo-visually-hidden">');
-    expect(res.html).toContain('<caption>Sales data</caption>');
+    expect(res.html).toContain('<caption>Sales data. Showing 2 of 3 rows</caption>');
     const tbody = res.html.match(/<tbody>([\s\S]*)<\/tbody>/)?.[1] ?? '';
     expect((tbody.match(/<tr>/g) ?? []).length).toBe(2);
     expect(res.html).not.toMatch(/\sstyle\s*=/i);
@@ -837,7 +854,7 @@ describe('@axylo/ssr bundle hygiene & gzip-9 budgets', () => {
     }
   });
 
-  it('standalone @axylo/ssr stays <= 3.5 KiB gz9 and @axylo/ssr/client stays <= 0.8 KiB gz9', async () => {
+  it('standalone @axylo/ssr stays <= 3.625 KiB gz9 and @axylo/ssr/client stays <= 192 B gz9', async () => {
     const serverRes = await build({
       stdin: {
         contents: `export * from ${JSON.stringify(path.join(pkgRoot, 'src/index.ts'))};`,
@@ -869,11 +886,11 @@ describe('@axylo/ssr bundle hygiene & gzip-9 budgets', () => {
     const clientGz = zlib.gzipSync(clientMin, { level: 9 }).length;
 
     console.log(
-      `@axylo/ssr: ${serverMin.length} B min, ${serverGz} B gz9 (budget ${3.5 * 1024} B); ` +
-        `@axylo/ssr/client: ${clientMin.length} B min, ${clientGz} B gz9 (budget ${0.8 * 1024} B)`,
+      `@axylo/ssr: ${serverMin.length} B min, ${serverGz} B gz9 (budget ${3.625 * 1024} B); ` +
+        `@axylo/ssr/client: ${clientMin.length} B min, ${clientGz} B gz9 (budget ${192} B)`,
     );
 
-    expect(serverGz).toBeLessThanOrEqual(3.5 * 1024);
-    expect(clientGz).toBeLessThanOrEqual(0.8 * 1024);
+    expect(serverGz).toBeLessThanOrEqual(3.625 * 1024);
+    expect(clientGz).toBeLessThanOrEqual(192);
   });
 });

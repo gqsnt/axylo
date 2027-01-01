@@ -1,6 +1,7 @@
 import { cachedNumberFormat, formatReadout, tickText } from "../format/fast.js";
 import { mount } from "../shell/index.js";
 import { initialAttrs } from "../shell/dom.js";
+import { DEFS_LAYER, FRAME_LAYERS, frameLayer, SERIES_LAYER } from "../shell/layers.js";
 import { adoptCursors, beginCursor, type SvgCursor } from "./cursor.js";
 import type {
   AnyFeature,
@@ -22,6 +23,7 @@ import type { NumberText, TableDriver } from "../shell/runtime.js";
 import {
   boxPath,
   clampIndex,
+  axisTicks,
   categoryTicks,
   diskPath,
   inPlot,
@@ -46,7 +48,6 @@ import {
 } from "./basic-core.js";
 import {
   domainOf,
-  linearTicks,
   lowerBound,
   project,
   renderLineFrame,
@@ -65,71 +66,120 @@ import { boxOf, violinOf, type Box, type Violin } from "./cartesian-density.js";
 type Side = "left" | "right";
 type Scale = "linear" | "log";
 interface LayerStyle {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** The value axis the layer is drawn against. Defaults to `left`. */
   readonly yAxis?: Side;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
 interface XY {
   readonly x: ArrayLike<number>;
+  /** One value per position. A value that is not finite is a gap. */
   readonly y: ArrayLike<number>;
 }
 interface Range {
+  /** Lower bound of each row. */
   readonly low: ArrayLike<number>;
+  /** Upper bound of each row. */
   readonly high: ArrayLike<number>;
 }
 interface Group {
+  /** Name on the x axis. */
   readonly label: string;
+  /** Raw samples, in any order. */
   readonly values: ArrayLike<number>;
 }
-type BaselineLayer = LayerStyle & XY & { readonly kind: "area" | "bar" };
-type OtherLayer = LayerStyle &
-  (
-    | (XY & { readonly kind: "line" })
-    | (XY & { readonly kind: "scatter"; readonly radius?: number; readonly opacity?: number })
-    | (Range & { readonly kind: "band"; readonly x: ArrayLike<number> })
-    | (XY & Range & { readonly kind: "errorBar" })
-    | { readonly kind: "boxplot" | "violin"; readonly groups: readonly Group[] }
-  );
+type BaselineLayer = LayerStyle & XY & {
+  /** What the layer draws. */
+  readonly kind: "area" | "bar";
+};
+type OtherLayer = LayerStyle & ((XY & {
+  /** What the layer draws. */
+  readonly kind: "line";
+}) | (XY & {
+  /** What the layer draws. */
+  readonly kind: "scatter";
+  /** Radius of a point, in CSS pixels. */
+  readonly radius?: number;
+  /** Opacity of a point, from 0 to 1. */
+  readonly opacity?: number;
+}) | (Range & {
+  /** What the layer draws. */
+  readonly kind: "band";
+  /** One position per row. */
+  readonly x: ArrayLike<number>;
+}) | (XY & Range & {
+  /** What the layer draws. */
+  readonly kind: "errorBar";
+}) | {
+  /** What the layer draws. */
+  readonly kind: "boxplot" | "violin";
+  /** One distribution each, for `boxplot` and `violin`. */
+  readonly groups: readonly Group[];
+});
 
 export type CartesianLayer = BaselineLayer | OtherLayer;
 
 interface AxisOptions {
+  /** Returns the tick values for a domain and a suggested count. Defaults to round steps. */
+  readonly ticks?: (min: number, max: number, count: number) => readonly number[];
+  /** Axis title. */
   readonly label?: string;
+  /** Added to the axis title and to readings. */
   readonly unit?: string;
+  /** Formats the tick labels. */
   readonly format?: (value: number) => string;
 }
 interface CartesianBase extends BasicOptions {
+  /** The visible x range, as `[min, max]`. Defaults to the data range. */
   readonly xDomain?: Domain;
+  /** Range of the left axis. Area and bar layers widen it to include zero on a linear scale. */
   readonly yDomain?: Domain;
+  /** Range of the right axis, which appears when a layer uses it. */
   readonly yRightDomain?: Domain;
+  /** Settings of the x axis: its title, its ticks and their format. */
   readonly xAxis?: AxisOptions;
+  /** Settings of the left axis: its title, unit, ticks and their format. */
   readonly yAxis?: AxisOptions;
+  /** Settings of the right axis: its title, unit, ticks and their format. */
   readonly yRightAxis?: AxisOptions;
 }
 
-export type CartesianOptions = CartesianBase &
-  (
-    | {
-        readonly yScale?: "linear";
-        readonly yRightScale?: "linear";
-        readonly layers: readonly CartesianLayer[];
-      }
-    | {
-        readonly yScale: "log";
-        readonly yRightScale?: "linear";
-        readonly layers: readonly (OtherLayer | (BaselineLayer & { readonly yAxis: "right" }))[];
-      }
-    | {
-        readonly yScale?: "linear";
-        readonly yRightScale: "log";
-        readonly layers: readonly (OtherLayer | (BaselineLayer & { readonly yAxis?: "left" }))[];
-      }
-    | {
-        readonly yScale: "log";
-        readonly yRightScale: "log";
-        readonly layers: readonly OtherLayer[];
-      }
-  );
+/** Options of `cartesian()`. */
+export type CartesianOptions = CartesianBase & ({
+  /** Scale of the left axis. Defaults to `linear`. Bars and areas need a linear one. */
+  readonly yScale?: "linear";
+  /** Scale of the right axis. Defaults to `linear`. */
+  readonly yRightScale?: "linear";
+  /** What is drawn, from back to front. */
+  readonly layers: readonly CartesianLayer[];
+} | {
+  /** Scale of the left axis. Defaults to `linear`. Bars and areas need a linear one. */
+  readonly yScale: "log";
+  /** Scale of the right axis. Defaults to `linear`. */
+  readonly yRightScale?: "linear";
+  /** What is drawn, from back to front. */
+  readonly layers: readonly (OtherLayer | (BaselineLayer & {
+    readonly yAxis: "right";
+  }))[];
+} | {
+  /** Scale of the left axis. Defaults to `linear`. Bars and areas need a linear one. */
+  readonly yScale?: "linear";
+  /** Scale of the right axis. Defaults to `linear`. */
+  readonly yRightScale: "log";
+  /** What is drawn, from back to front. */
+  readonly layers: readonly (OtherLayer | (BaselineLayer & {
+    readonly yAxis?: "left";
+  }))[];
+} | {
+  /** Scale of the left axis. Defaults to `linear`. Bars and areas need a linear one. */
+  readonly yScale: "log";
+  /** Scale of the right axis. Defaults to `linear`. */
+  readonly yRightScale: "log";
+  /** What is drawn, from back to front. */
+  readonly layers: readonly OtherLayer[];
+});
 
 export interface CartesianPoint {
   readonly kind: CartesianLayer["kind"];
@@ -627,6 +677,8 @@ function envelope(
   const start = Math.max(0, lowerBound(count, state.xd[0], at) - 1);
   const end = Math.min(count, lowerBound(count, state.xd[1], at, true) + 1);
   const dense = end - start > 2 * plot.width * ratio;
+  // A short line marks every observation; a longer one is thinned.
+  const markerGap = plot.width >= 16 * (end - start) ? 0 : 52;
   const w = new Uint32Array(6);
   let run = "",
     rev = "",
@@ -694,7 +746,7 @@ function envelope(
       continue;
     }
     last = k;
-    if (!band && x - markerX >= 52) mark(k);
+    if (!band && x - markerX >= markerGap) mark(k);
     if (!dense) {
       append(k);
       continue;
@@ -897,7 +949,7 @@ function frameAxis(
   field: string,
 ): FrameAxis {
   const { r: [lo, hi], d: domain, o: opt, s: scale } = axis;
-  const ticks = scale === "linear" ? linearTicks(...domain, count) : [];
+  const ticks = scale === "linear" ? axisTicks(domain, count, opt, sink, field) : [];
   if (scale === "log") {
     const first = Math.ceil(Math.log10(lo)),
       last = Math.floor(Math.log10(hi)),
@@ -907,9 +959,9 @@ function frameAxis(
       if (v >= lo && v <= hi) ticks.push(logValue(v, lo));
     }
     if (ticks.length < 2) ticks.splice(0, ticks.length, ...domain);
-  } else if (!ticks.length) ticks.push(...domain);
+  } else if (!ticks.length && !opt?.ticks) ticks.push(...domain);
   const fmt = safeFormat(opt?.format, sink, field, (v) =>
-    tickText(
+    hi - lo < Math.abs(v) / 100 ? String(v) : tickText(
       v,
       locale,
       cachedNumberFormat(locale, "c4", {
@@ -983,7 +1035,7 @@ function measureAndRender(
     report(state.sk, { code: "AX142", severity: "hint" }, __DEV__ ? "The plot is too small to draw." : "");
   state.nr = narrow;
   if (narrow || state.error || !state.hd) {
-    if (svg.children[0]?.localName === "defs") clearSvg(svg);
+    if (frameLayer(svg, DEFS_LAYER)?.localName === "defs") clearSvg(svg);
     const notes = beginCursor(svg);
     if (w > 0) {
       notes.write(
@@ -1212,12 +1264,17 @@ function createLookup(state: CartesianState): LookupIndex & { read(index: number
   };
 }
 
+/**
+ * The combined line, bar, area, scatter, band and distribution chart type, for `mount()`, the framework packages and
+ * server rendering.
+ */
 export const cartesianDriver: TableDriver<CartesianOptions, CartesianState, CartesianPoint> = {
   kind: "cartesian",
   adoptSvg(svg, _state, seeds) {
-    const framed = svg.children[0]?.localName === "defs";
-    if (framed && svg.children[4]) adoptCursors(svg.children[4], seeds);
-    adoptCursors(svg, seeds, framed ? 5 : 0);
+    const framed = frameLayer(svg, DEFS_LAYER)?.localName === "defs";
+    const series = framed && frameLayer(svg, SERIES_LAYER);
+    if (series) adoptCursors(series, seeds);
+    adoptCursors(svg, seeds, framed ? FRAME_LAYERS : 0);
   },
   defaultLookupMode: "nearest",
   seriesIndex: (s, i) => layerAt(s.layers, i, false)?.i ?? -1,
@@ -1274,6 +1331,7 @@ export const cartesianDriver: TableDriver<CartesianOptions, CartesianState, Cart
     return p
       ? Object.assign(
           { plot: p, xDomain: s.xd, yDomain: l.r },
+          s.r && { projectYRight: (v: number) => yPixel(s.r!, p, v) },
           l.s === "log" && {
             projectY: (v: number) => (v > 0 && finite(v) ? yPixel(l, p, v) : NaN),
             invertY: (py: number) => l.r[0] * 10 ** (((p.top + p.height - py) / p.height) * l.d[1]),
@@ -1313,6 +1371,7 @@ export const cartesianDriver: TableDriver<CartesianOptions, CartesianState, Cart
 export type CartesianHost = ShellHost<CartesianOptions, CartesianPoint>;
 type CartesianFeature = AnyFeature<CartesianHost>;
 
+/** Mounts a combined line, bar, area, scatter, band and distribution chart into `element`, with only the features you pass. */
 export function cartesian<const Features extends readonly CartesianFeature[]>(
   element: HTMLElement,
   options: CartesianOptions,
@@ -1320,6 +1379,7 @@ export function cartesian<const Features extends readonly CartesianFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<CartesianOptions, CartesianPoint, CapabilitiesOf<Features>>;
+/** Mounts a combined line, bar, area, scatter, band and distribution chart into `element`, with only the features you pass. */
 export function cartesian<
   const Features extends readonly CartesianFeature[] | undefined = undefined,
 >(

@@ -23,22 +23,31 @@ import { clampIndex, inRange, numberText, plotFor, round } from "./basic-cartesi
 import { fitLeft, fitTick, type Plot } from "./cartesian-core.js";
 import { cursorSlots, beginCursor, gridLayer } from "./cursor.js";
 
+/** How values map to colours. */
 export interface HeatmapColor {
   /** `sequential` (default) runs low → high; `diverging` is centred on `mid`. */
   readonly scheme?: "sequential" | "diverging";
+  /** The values at the two ends of the scale. Defaults to the data range, centred on `mid` when diverging. */
   readonly domain?: readonly [number, number];
+  /** Centre of a diverging scale. Defaults to 0. */
   readonly mid?: number;
   /** Colour stops as `#rrggbb` strings, evenly spaced from the low end to the high end (at least 2; the
    * middle stop of a diverging scale sits on `mid`). Unusable stops report AX184 and use the default palette. */
   readonly stops?: readonly string[];
 }
+/** Options of `heatmap()`. */
 export interface HeatmapOptions extends BasicOptions {
   /** Row-major: the value of row r, column c is `values[r * cols + c]`. Borrowed, never copied. */
   readonly values: ArrayLike<number>;
+  /** Column names. They also set the number of columns. */
   readonly xLabels?: readonly string[];
+  /** Row names. They also set the number of rows. */
   readonly yLabels?: readonly string[];
+  /** Number of columns, when there are no `xLabels`. */
   readonly cols?: number;
+  /** Number of rows, when there are no `yLabels`. Defaults to what `values` fills. */
   readonly rows?: number;
+  /** The colour scale: its scheme, range and stops. */
   readonly color?: HeatmapColor;
   /** Draws each cell's value when the cell is large enough for the text. */
   readonly showValues?: boolean;
@@ -149,6 +158,7 @@ const GRID = "axylo-heatmap";
 const longest = (names: readonly string[]): number =>
   names.reduce((chars, label) => Math.max(chars, ("" + label).length), 0);
 
+/** The heatmap chart type, for `mount()`, the framework packages and server rendering. */
 export const heatmapDriver: TableDriver<HeatmapOptions, HeatmapState, HeatmapCell> = {
   cssTheme: true,
   adoptSvg: { slots: cursorSlots, layer: GRID },
@@ -493,6 +503,7 @@ export const heatmapDriver: TableDriver<HeatmapOptions, HeatmapState, HeatmapCel
 export type HeatmapHost = ShellHost<HeatmapOptions, HeatmapCell>;
 type HeatmapFeature = AnyFeature<HeatmapHost>;
 
+/** Mounts a heatmap into `element`, with only the features you pass. */
 export function heatmap<const Features extends readonly HeatmapFeature[]>(
   element: HTMLElement,
   options: HeatmapOptions,
@@ -500,6 +511,7 @@ export function heatmap<const Features extends readonly HeatmapFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<HeatmapOptions, HeatmapCell, CapabilitiesOf<Features>>;
+/** Mounts a heatmap into `element`, with only the features you pass. */
 export function heatmap<const Features extends readonly HeatmapFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: HeatmapOptions,

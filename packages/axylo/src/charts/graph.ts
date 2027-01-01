@@ -45,26 +45,40 @@ import {
 } from "./polar-core.js";
 
 export interface GraphNode {
+  /** Unique. Edges refer to it. */
   readonly id: string;
+  /** Defaults to `id`. */
   readonly label?: string;
+  /** Nodes of one group share a colour. */
   readonly group?: string | number;
+  /** Shown in readings and the table. */
   readonly value?: number;
   /** Used by the `fixed` layout; any finite scale, normalized to the plot. */
   readonly x?: number;
+  /** Used by the `fixed` layout, growing downwards. */
   readonly y?: number;
+  /** Any CSS paint. Defaults to the colour of the group. */
   readonly color?: string;
 }
 export interface GraphEdge {
   /** A string is a node id; a number is a position in `nodes` (the input array, duplicates included). */
   readonly source: string | number;
+  /** Where the edge ends: a node id, or a position in `nodes`. */
   readonly target: string | number;
+  /** Defaults to 1. */
   readonly weight?: number;
+  /** Used in readings. */
   readonly label?: string;
+  /** Draws an arrow at the target. Defaults to the chart's `directed`. */
   readonly directed?: boolean;
 }
+/** Options of `graph()`. */
 export interface GraphOptions extends BasicOptions {
+  /** The nodes, in reading order. */
   readonly nodes: readonly GraphNode[];
+  /** The connections between them. */
   readonly edges: readonly GraphEdge[];
+  /** Defaults to `force`, which gives the same positions for the same data. */
   readonly layout?: "force" | "circular" | "grid" | "fixed";
   /** Force relaxation steps, clamped to 0…1000; default 80. */
   readonly iterations?: number;
@@ -72,6 +86,7 @@ export interface GraphOptions extends BasicOptions {
   readonly maxElements?: number;
   /** Default direction for edges that do not set `directed`. */
   readonly directed?: boolean;
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
 }
 export interface GraphPoint {
@@ -898,6 +913,7 @@ function graphSummary(s: GraphState): string {
   return `Graph: ${pl(n, "node")}, ${pl(m, "edge")}, ${pl(s.components, "component")}.${s.shownNodes < n || s.shownEdges < m ? ` Showing ${s.shownNodes} nodes and ${s.shownEdges} edges; the table lists every node.` : ""}`;
 }
 
+/** The node-link graph chart type, for `mount()`, the framework packages and server rendering. */
 export const graphDriver: TableDriver<GraphOptions, GraphState, GraphPoint> = {
   cssTheme: true,
   adoptSvg: adoptRootCursor,
@@ -941,6 +957,7 @@ export function graph<const Features extends readonly GraphFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<GraphOptions, GraphPoint, CapabilitiesOf<Features>>;
+/** Mounts a node-link graph into `element`, with only the features you pass. */
 export function graph<const Features extends readonly GraphFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: GraphOptions,

@@ -10,7 +10,7 @@
  *   the example says "Draws no marks on purpose";
  * - the semantic contract of the shell skeleton (packages/axylo/src/shell/dom.ts): a `figure` with
  *   role="figure", the example's own label as accessible name, described by a non-empty hidden summary; a
- *   focusable `svg` with role="application" and the same name; and a polite, atomic live region;
+ *   `svg` that is an image with the same name and takes no focus until it is hydrated; and a polite, atomic live region;
  * - the diagnostics its drivers report are exactly the codes of its "Raises AX… on purpose" comment
  *   (lib/examples.mjs), no more and no fewer.
  *
@@ -141,7 +141,8 @@ function attributes(html: string, tag: string): Record<string, string> {
   );
 }
 
-const examples = listExamples().filter((example) => example.ext === "ts");
+// compact() draws without a driver, so there is nothing to hand to @axylo/ssr; examples.browser.test.ts checks its example.
+const examples = listExamples().filter((example) => example.ext === "ts" && example.name !== "compact-basic");
 
 beforeAll(() => {
   for (const entry of CHART_ENTRIES) {
@@ -215,8 +216,8 @@ describe("every .ts example renders with @axylo/ssr", () => {
         ).toBe(out.summary);
 
         const svg = attributes(out.html, "svg");
-        expect(svg.role, `${where}: plot role`).toBe("application");
-        expect(svg.tabindex, `${where}: the plot is focusable`).toBe("0");
+        expect(svg.role, `${where}: plot role`).toBe("img");
+        expect(svg.tabindex, `${where}: the static plot takes no focus`).toBeUndefined();
         expect(svg["aria-label"], `${where}: plot name`).toBe(figure["aria-label"]);
 
         const live =

@@ -1,10 +1,12 @@
 import type { KeyboardReading, ShellChartBase, SyncKey } from '../shell/contracts.js';
 import { hoverDetail, internalsOf, retired, type MountInternals } from '../shell/runtime.js';
 import { committedLineData } from './committed.js';
-import { onZoomDomain, type ZoomCapability } from './zoom.js';
+import { onZoomDomain } from './zoom-domain.js';
+import type { ZoomCapability } from './zoom.js';
 
 export type { SyncKey };
 
+/** Options of `syncCharts()` and `createSyncGroup()`. */
 export interface SyncOptions {
   /** Link reading focus (default true). */
   readonly focus?: boolean;
@@ -24,8 +26,11 @@ export type SyncMember = ShellChartBase<never, unknown> | ShellChartBase<unknown
 export interface SyncGroup {
   /** Adds a chart (idempotent); returns a function that removes it again. */
   add(chart: SyncMember): () => void;
+  /** Unlinks a chart. */
   remove(chart: SyncMember): void;
+  /** Whether a chart is linked. */
   has(chart: SyncMember): boolean;
+  /** How many charts are linked. */
   readonly size: number;
   /** Sets the active selection keys (or `null` to clear) and notifies `onSelect` listeners. */
   select(keys: Iterable<SyncKey> | null): void;

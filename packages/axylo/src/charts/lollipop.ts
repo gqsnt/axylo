@@ -38,19 +38,40 @@ import {
 } from "./extension-core.js";
 
 export interface LollipopSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** One value per x position or category. A value that is not finite is a gap. */
   readonly values: ArrayLike<number>;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
-type Positions =
-  | { readonly categories: readonly string[]; readonly x?: never }
-  | { readonly x: ArrayLike<number>; readonly categories?: never };
-type LollipopData = Positions &
-  ({ readonly series: readonly LollipopSeries[]; readonly values?: never } | { readonly values: ArrayLike<number>; readonly series?: never });
+type Positions = {
+  /** One name per position. */
+  readonly categories: readonly string[];
+  readonly x?: never;
+} | {
+  /** Numeric positions, in place of `categories`. */
+  readonly x: ArrayLike<number>;
+  readonly categories?: never;
+};
+type LollipopData = Positions & ({
+  /** One set of heads each. */
+  readonly series: readonly LollipopSeries[];
+  readonly values?: never;
+} | {
+  /** One value per position, for a chart with a single series. */
+  readonly values: ArrayLike<number>;
+  readonly series?: never;
+});
 interface LollipopSettings extends CartesianOptions {
+  /** Defaults to `vertical`. */
   readonly orientation?: "vertical" | "horizontal";
 }
-export type LollipopOptions = LollipopSettings & (LollipopData | { readonly data: LollipopData });
+/** Options of `lollipop()`. */
+export type LollipopOptions = LollipopSettings & (LollipopData | {
+  /** The data as one object, in place of the same fields at the top level. */
+  readonly data: LollipopData;
+});
 export interface LollipopPoint {
   readonly seriesIndex: number;
   readonly pointIndex: number;
@@ -93,6 +114,7 @@ const pointOf = (s: LollipopState, index: number): LollipopPoint => {
   };
 };
 
+/** The lollipop chart type, for `mount()`, the framework packages and server rendering. */
 export const lollipopDriver: TableDriver<LollipopOptions, LollipopState, LollipopPoint> = {
   cssTheme: true,
   adoptSvg: true,
@@ -298,6 +320,7 @@ export const lollipopDriver: TableDriver<LollipopOptions, LollipopState, Lollipo
 export type LollipopHost = ShellHost<LollipopOptions, LollipopPoint>;
 type LollipopFeature = AnyFeature<LollipopHost>;
 
+/** Mounts a lollipop chart into `element`, with only the features you pass. */
 export function lollipop<const Features extends readonly LollipopFeature[]>(
   element: HTMLElement,
   options: LollipopOptions,
@@ -305,6 +328,7 @@ export function lollipop<const Features extends readonly LollipopFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<LollipopOptions, LollipopPoint, CapabilitiesOf<Features>>;
+/** Mounts a lollipop chart into `element`, with only the features you pass. */
 export function lollipop<const Features extends readonly LollipopFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: LollipopOptions,

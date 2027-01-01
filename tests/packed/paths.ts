@@ -49,6 +49,7 @@ export interface PackageJson {
   main?: string;
   exports?: Record<string, string | Record<string, string>>;
   dependencies?: Record<string, string>;
+  optionalDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
 }
 

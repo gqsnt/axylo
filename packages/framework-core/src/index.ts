@@ -1,15 +1,25 @@
-import type { ChartDriver, MountOptions, ShellChartBase, ShellEvent } from "axylo/shell";
-import type { AxyloControllerConfig } from "./controller.js";
+import type {
+  CapabilitiesOf,
+  ChartDriver,
+  ChartListener,
+  MountOptions,
+  ShellChart,
+  ShellEvent,
+} from "axylo/shell";
 
 export {
   createAxyloController,
   type AxyloController,
   type AxyloControllerConfig,
+  type AxyloFeatures,
 } from "./controller.js";
-export { bindFrameworkEvents, SHELL_EVENTS } from "./events.js";
-export { bindDriverConfig, type DriverBoundProps } from "./presets.js";
-export { observeContainerSize, type ContainerSize } from "./resize.js";
-export { hasSsrFrame, mountOrHydrate } from "./ssr.js";
+export type { ChartEvents, HoverReading, KeyboardReading, TooltipRenderer } from "axylo/shell";
+
+/** A framework renderer's target and current reading. */
+export interface OpenTooltip<Point> {
+  readonly element: HTMLElement;
+  readonly hover: import("axylo/shell").HoverReading<Point>;
+}
 
 export interface AxyloFrameworkProps<
   Options,
@@ -21,13 +31,14 @@ export interface AxyloFrameworkProps<
   readonly driver: ChartDriver<Options, State, Point, Delta>;
 }
 
-export type AxyloFrameworkEvents = Partial<Record<ShellEvent, (detail: unknown) => void>>;
+/** Listeners by chart event. Name the chart's point type (`LinePoint`) to read it from the details. */
+export type AxyloFrameworkEvents<Point = unknown> = {
+  [Event in ShellEvent]?: ChartListener<Event, Point>;
+};
 
-export type AxyloChartHandle<Options, Point> = ShellChartBase<Options, Point>;
-
-export function createDriverConfig<Options, State, Point, Delta = never>(
-  driver: ChartDriver<Options, State, Point, Delta>,
-  rest: Omit<AxyloControllerConfig<NoInfer<Options>, NoInfer<State>, NoInfer<Point>, NoInfer<Delta>>, "driver">,
-): AxyloControllerConfig<Options, State, Point, Delta> {
-  return { ...rest, driver };
-}
+/** A mounted chart. `Features` is the type of its feature list and adds what they provide, such as `chart.zoom`. */
+export type AxyloChartHandle<Options, Point, Features = readonly []> = ShellChart<
+  Options,
+  Point,
+  CapabilitiesOf<Features>
+>;

@@ -99,7 +99,7 @@ beforeAll(async () => {
       const opts = { features: [tooltip()] };
       const charts = {
         line: line(el('line'), { label: 'Line chart', data: lineData }, opts),
-        area: area(el('area'), { label: 'Area chart', data: lineData, stacked: true }, opts),
+        area: area(el('area'), { label: 'Area chart', data: lineData, mode: 'stacked' }, opts),
         bar: bar(el('bar'), { label: 'Bar chart', data: { categories: ['Q1', 'Q2', 'Q3', 'Q4'], series: [{ name: 'Rev', values: [12, 19, 15, 24] }] } }, opts),
         histogram: histogram(el('histogram'), { label: 'Histogram chart', values: [1, 2, 2, 3, 3, 3, 4, 4, 5, 6] }, opts),
         scatter: scatter(el('scatter'), { label: 'Scatter chart', series: [{ name: 'Pts', x: [1, 2, 3, 4, 5], y: [2, 5, 3, 8, 6] }] }, opts),

@@ -27,9 +27,11 @@ import {
 } from "./donut.js";
 import { circleGeom, wrapPrepared } from "./polar-core.js";
 
+/** Options of `pie()`. */
 export interface PieOptions extends PolarOptions {}
 export interface PieSlice extends DonutSlice {}
 
+/** The pie chart type, for `mount()`, the framework packages and server rendering. */
 export const pieDriver: TableDriver<PieOptions, PolarState<PieOptions>, PieSlice> = {
   cssTheme: true,
   adoptSvg: adoptPolar,
@@ -52,6 +54,7 @@ export const pieDriver: TableDriver<PieOptions, PolarState<PieOptions>, PieSlice
 export type PieHost = ShellHost<PieOptions, PieSlice>;
 type PieFeature = AnyFeature<PieHost>;
 
+/** Mounts a pie chart into `element`, with only the features you pass. */
 export function pie<const Features extends readonly PieFeature[]>(
   element: HTMLElement,
   options: PieOptions,
@@ -59,6 +62,7 @@ export function pie<const Features extends readonly PieFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<PieOptions, PieSlice, CapabilitiesOf<Features>>;
+/** Mounts a pie chart into `element`, with only the features you pass. */
 export function pie<const Features extends readonly PieFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: PieOptions,

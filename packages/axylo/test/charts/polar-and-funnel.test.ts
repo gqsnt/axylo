@@ -253,6 +253,20 @@ describe("gauge", () => {
     expect(s.shown).toBe(100);
     expect(reject(gaugeDriver, { value: 150, strict: true })[0]!.code).toBe("AX150");
   });
+
+  it("leaves an invalid zone out with a warning, and refuses it in strict mode", () => {
+    const good = { from: 0, to: 60 };
+    for (const bad of [{ from: 60, to: 120 }, { from: -5, to: 10 }, { from: 70, to: 70 }, { from: NaN, to: 90 }]) {
+      const notes = sink();
+      const kept = prepared(gaugeDriver, { value: 5, zones: [good, bad] }, notes);
+      expect(kept.zones).toEqual([good]);
+      expect(notes.list).toMatchObject([{ code: "AX150", severity: "warning", field: "zones", index: 1 }]);
+      expect(reject(gaugeDriver, { value: 5, zones: [good, bad], strict: true })).toMatchObject([
+        { code: "AX150", field: "zones", index: 1 },
+      ]);
+    }
+    expect(prepared(gaugeDriver, { value: 5, zones: [good], strict: true }).zones).toEqual([good]);
+  });
   it("reads value with percent of range and zone, the target delta, and each zone", () => {
     const s = prepared(gaugeDriver, options);
     expect(gaugeDriver.readPoint(s, 0)!.text).toBe("Value: 72 % (72% of range), High");

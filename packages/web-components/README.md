@@ -15,14 +15,14 @@ bun add axylo @axylo/web-components
 ```
 
 ```ts
-import { registerAxyloChart, type AxyloChartElement } from "@axylo/web-components";
+import { registerAxyloChart } from "@axylo/web-components";
 import { lineDriver } from "axylo/charts/line";
 import { interactive } from "axylo/features/interactive";
 import "axylo/style.css";
 
 registerAxyloChart();
 
-const chart = document.querySelector("axylo-chart") as AxyloChartElement;
+const chart = document.querySelector("axylo-chart")!;
 chart.driver = lineDriver;
 chart.features = [...interactive()];
 chart.options = {
@@ -59,7 +59,9 @@ Several assignments in one task draw once. The element keeps its chart when it m
 
 `openTable(page?)`, `closeTable()`, `focusPoint(index?)` and `resize(width?, height?)`.
 
-`axylo-focus`, `axylo-select`, `axylo-hover`, `axylo-view` and `axylo-diagnostic` bubble, cross shadow roots and carry the value in `detail`. `AxyloChartElement` types them.
+`axylo-focus`, `axylo-select`, `axylo-hover`, `axylo-view`, `axylo-diagnostic` and `axylo-ready` bubble, cross shadow roots and carry the value in `detail`. `AxyloChartElement` types them, and `import type {} from "@axylo/web-components/react"` (or `/preact`, `/solid`) types the element in JSX.
+
+A chart rendered by [`@axylo/ssr`](https://www.npmjs.com/package/@axylo/ssr) inside the element is adopted, unless the element uses a shadow root.
 
 [Guide](https://gqsnt.github.io/axylo/docs/ssr-web-components.html#web-components) · [Example app](https://github.com/gqsnt/axylo/tree/main/examples/web-component)
 

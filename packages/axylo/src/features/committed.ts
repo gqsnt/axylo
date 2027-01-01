@@ -3,7 +3,9 @@ import type { LineOptions, LineState } from "../charts/line.js";
 import { mountOf } from "../shell/runtime.js";
 
 export function committedLineData(chart: object): LineOptions["data"] | null {
-  const st = mountOf(chart)?.state() as LineState | null | undefined;
+  const inner = mountOf(chart);
+  if (inner?.kind !== "line") return null;
+  const st = inner.state() as LineState | null | undefined;
   if (!st?.x || !st.ys || !Array.isArray(st.options?.data?.series)) return null;
   const n = st.n;
   const cut = (c: ArrayLike<number>): ArrayLike<number> =>

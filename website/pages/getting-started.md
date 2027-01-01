@@ -6,10 +6,6 @@
 npm install axylo
 ```
 
-```sh
-pnpm add axylo    # or: bun add axylo / yarn add axylo
-```
-
 Axylo ships ES modules and type declarations for any bundler, and a single file for a [script tag](#without-a-bundler). TypeScript needs `moduleResolution` set to `bundler`, `node16` or `nodenext`, as current templates have it.
 
 ## Draw a chart
@@ -26,7 +22,7 @@ Import the stylesheet once in your application, then call the chart with the ele
 import "axylo/style.css";
 ```
 
-[example: line-defaults](../examples/line-defaults.ts)
+[frameworks: line-defaults](../examples/line-defaults.ts)
 
 Hover the chart, or tab into it and use the arrow keys. `label` names the chart for people who cannot see it, so every chart asks for one.
 
@@ -46,6 +42,12 @@ A list given to the root `line` replaces its defaults, so include `...interactiv
 | `axylo/features/brush` | `brush()`: select a range |
 | `axylo/features/stream` | `stream()`: append to a rolling window |
 | `axylo/features/animate` | `animate()`: entry and update motion |
+
+## Compare the entries
+
+[table: line entries](../../scripts/size.mjs)
+
+Measured when this page was built. The [API reference](options.md) has the size of every chart, and says [when to use which entry](options.md#which-entry-to-import).
 
 ## Update and clean up
 

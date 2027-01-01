@@ -359,9 +359,10 @@ function candleReference(
       }
     } else {
       const center = plot.left + dx,
-        left = center - body / 2;
-      if (left + body <= plot.left || left >= right) continue;
-      candles.push({ x: center, left, width: body, open, high, low, close, volume });
+        width = round2(Math.min(body, 0.7 * plot.width / (domain[1] - domain[0]))),
+        left = center - width / 2;
+      if (left + width <= plot.left || left >= right) continue;
+      candles.push({ x: center, left, width, open, high, low, close, volume });
     }
   }
   if (dense) candles.push(...byPixel.values());

@@ -29,14 +29,19 @@ import { slotDomain } from "./extension-core.js";
 
 export type HorizonSeries = Omit<AlignedSeries, "color">;
 
+/** Options of `horizon()`. */
 export interface HorizonOptions extends BasicOptions {
+  /** Numbers shared by every series. Epoch milliseconds for time. */
   readonly x: ArrayLike<number>;
   /** One compact lane per series, using the same x coordinates and a common magnitude scale. */
   readonly series: readonly HorizonSeries[];
   /** Number of magnitude bands for each sign, from 1 to 32. Defaults to 3. */
   readonly bands?: number;
+  /** Paint of values above zero. Defaults to the first series colour. */
   readonly positiveColor?: string;
+  /** Paint of values below zero. Defaults to the second series colour. */
   readonly negativeColor?: string;
+  /** Settings of the x axis: its title, its ticks and their format. */
   readonly xAxis?: AxisOptions;
 }
 
@@ -95,6 +100,7 @@ function fold(band: number, sign: 1 | -1, baseline: number, height: number) {
   };
 }
 
+/** The horizon chart type, for `mount()`, the framework packages and server rendering. */
 export const horizonDriver: TableDriver<HorizonOptions, HorizonState, HorizonPoint> = {
   kind: "horizon",
   cssTheme: true,
@@ -234,6 +240,7 @@ export const horizonDriver: TableDriver<HorizonOptions, HorizonState, HorizonPoi
 export type HorizonHost = ShellHost<HorizonOptions, HorizonPoint>;
 type HorizonFeature = AnyFeature<HorizonHost>;
 
+/** Mounts a horizon chart into `element`, with only the features you pass. */
 export function horizon<const Features extends readonly HorizonFeature[]>(
   element: HTMLElement,
   options: HorizonOptions,
@@ -241,6 +248,7 @@ export function horizon<const Features extends readonly HorizonFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<HorizonOptions, HorizonPoint, CapabilitiesOf<Features>>;
+/** Mounts a horizon chart into `element`, with only the features you pass. */
 export function horizon<const Features extends readonly HorizonFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: HorizonOptions,

@@ -1,9 +1,11 @@
 // @axylo/web-components: standards-based, zero-dependency, strict-CSP Custom Element (<axylo-chart>).
 // Zero top-level side effects and SSR-safe: never reads HTMLElement, window, or customElements at import time.
+import { hydrate } from 'axylo/hydrate';
 import {
   mount,
   type AnyFeature,
   type ChartDriver,
+  type ChartEvents,
   type Diagnostic,
   type MountOptions,
   type ShellChartBase,
@@ -21,12 +23,20 @@ export interface AxyloChartSize {
   readonly height: number;
 }
 
-export interface AxyloChartEventMap {
-  readonly 'axylo-focus': CustomEvent<unknown>;
-  readonly 'axylo-select': CustomEvent<unknown>;
-  readonly 'axylo-hover': CustomEvent<unknown>;
-  readonly 'axylo-view': CustomEvent<unknown>;
+/** The events of `<axylo-chart>`. They bubble and cross shadow roots; `detail` is the chart event's own. */
+export interface AxyloChartEventMap<Point = unknown> {
+  /** Keyboard focus reached a datum. `null` when there is none to read. */
+  readonly 'axylo-focus': CustomEvent<ChartEvents<Point>['focus']>;
+  /** A datum was chosen with a click, a tap, Enter or Space. `null` when a key found no datum to choose. */
+  readonly 'axylo-select': CustomEvent<ChartEvents<Point>['select']>;
+  /** The pointer or the keyboard is on a datum. Needs `tooltip()` or `interactive()`. `null` when it leaves. */
+  readonly 'axylo-hover': CustomEvent<ChartEvents<Point>['hover']>;
+  /** The visible domain changed through zoom, pan or brush. */
+  readonly 'axylo-view': CustomEvent<ChartEvents<Point>['view']>;
+  /** The data or options need attention. The chart may still draw. */
   readonly 'axylo-diagnostic': CustomEvent<Diagnostic>;
+  /** The first paint of a mounted chart. */
+  readonly 'axylo-ready': CustomEvent<ChartEvents<Point>['ready']>;
 }
 
 export interface AxyloChartElement<
@@ -54,13 +64,24 @@ export interface AxyloChartElement<
   resize(width?: number, height?: number): void;
   // The element's own events are CustomEvents: without these overloads a listener sees a bare `Event` and
   // every reader of `event.detail` needs a cast. The other two restate what HTMLElement already accepts.
-  addEventListener<K extends keyof AxyloChartEventMap>(type: K, listener: (this: AxyloChartElement<Options, State, Point, Delta>, event: AxyloChartEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener<K extends keyof AxyloChartEventMap>(type: K, listener: (this: AxyloChartElement<Options, State, Point, Delta>, event: AxyloChartEventMap<Point>[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
   addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
   addEventListener(type: string, listener: EventListenerOrEventListenerObject | null, options?: boolean | AddEventListenerOptions): void;
-  removeEventListener<K extends keyof AxyloChartEventMap>(type: K, listener: (this: AxyloChartElement<Options, State, Point, Delta>, event: AxyloChartEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener<K extends keyof AxyloChartEventMap>(type: K, listener: (this: AxyloChartElement<Options, State, Point, Delta>, event: AxyloChartEventMap<Point>[K]) => unknown, options?: boolean | EventListenerOptions): void;
   removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
   removeEventListener(type: string, listener: EventListenerOrEventListenerObject | null, options?: boolean | EventListenerOptions): void;
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'axylo-chart': AxyloChartElement;
+  }
+}
+
+/** The writable properties of `<axylo-chart>`, for JSX typings. */
+export type AxyloChartElementProps = Partial<
+  Pick<AxyloChartElement, 'driver' | 'options' | 'features' | 'theme' | 'focusable' | 'size' | 'shadow'>
+> & { readonly width?: number | string; readonly height?: number | string };
 
 export interface AxyloChartElementConstructor {
   readonly observedAttributes: readonly string[];
@@ -102,7 +123,7 @@ interface State {
   r: PendingReady | null;
 }
 
-const EVENTS: readonly ShellEvent[] = ['focus', 'select', 'hover', 'view', 'diagnostic'];
+const EVENTS: readonly ShellEvent[] = ['focus', 'select', 'hover', 'view', 'diagnostic', 'ready'];
 const UPGRADE_PROPS = ['driver', 'options', 'features', 'theme', 'focusable', 'size', 'shadow'] as const;
 // `:not([hidden])`: a bare `:host{display:block}` is an author rule, and any author rule outranks the user
 // agent's `[hidden]{display:none}`, so the `hidden` attribute would stop hiding the chart.
@@ -207,7 +228,9 @@ function settleReady(s: State, promise?: Promise<void>): void {
 function mountCurrent(el: HTMLElement, s: State): ShellChartBase<unknown, unknown> {
   const [w, h] = dimsOf(el, s);
   let attached = false;
-  const chart = mount(mountTarget(el, s), s.d!, {
+  // In light DOM the element may hold a chart rendered by @axylo/ssr, which hydrate adopts. Without one it mounts.
+  const target = mountTarget(el, s);
+  const chart = (s.w ? mount : hydrate)(target, s.d!, {
     options: s.o,
     // The shell also destroys a chart by itself: a first frame that throws, or a figure that leaves the document
     // while this element stays (a DOM morph, replaceChildren()). A feature cleanup is the one public signal of

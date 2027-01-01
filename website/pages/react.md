@@ -28,7 +28,37 @@ Use `AxyloChart` with a `driver` for charts without a component of their own, or
 
 ## Events and the chart itself
 
-`onReady` receives the chart. `onFocus`, `onSelect`, `onHover`, `onView` and `onDiagnostic` receive the chart's events. A ref gives you `chart`, `resize()`, `openTable()`, `closeTable()` and `focusPoint()`.
+`onReady` receives the chart. `onFocus`, `onSelect`, `onHover`, `onView` and `onDiagnostic` receive the chart's [events](frameworks.md#events), and `onError` receives [options the chart refused](frameworks.md#loading-and-refused-options). A ref gives you `chart`, `resize()`, `openTable()`, `closeTable()` and `focusPoint()`.
+
+`id`, `className`, `style`, `data-*` and `aria-*` go to the chart's element.
+
+## Your own tooltip
+
+`renderTooltip` returns what the tooltip shows. It is part of your tree, so context and state work in it.
+
+```tsx
+import { AxyloLine } from "@axylo/react";
+import type { LineOptions } from "axylo/charts/line";
+import { interactive } from "axylo/features/interactive";
+
+const features = interactive();
+
+export function OrdersChart({ options }: { options: LineOptions }) {
+  return (
+    <AxyloLine
+      className="plot"
+      options={options}
+      features={features}
+      renderTooltip={(hover) => (
+        <>
+          <strong>{hover.header}</strong>
+          {hover.rows.map((row) => <div key={row.name}>{row.name}: {row.value}</div>)}
+        </>
+      )}
+    />
+  );
+}
+```
 
 ## A chart in your own element
 
@@ -47,4 +77,6 @@ export function OwnElement({ options }: { options: LineOptions }) {
 
 ## Server rendering
 
-The component renders its empty element on the server and draws in the browser. To send the drawn chart in the page, [render it with `@axylo/ssr`](ssr-web-components.md#server-rendering).
+The component renders its empty element on the server and draws in the browser. The package is marked `"use client"`, so a server component can render it directly; functions such as `features` still have to come from a client component.
+
+To send the drawn chart in the page, [render it with `@axylo/ssr`](ssr-web-components.md#server-rendering) and pass its `html` as `ssrHtml`, with the same string on the server and in the browser. The chart then adopts it without a redraw.

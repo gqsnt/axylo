@@ -29,7 +29,9 @@ export function findChildByClass(parent: Element, cls: string): Element | null {
 }
 
 export interface LegendItem {
+  /** Text of the entry. */
   readonly name: string;
+  /** Colour of its swatch. */
   readonly color?: string;
   /** Swatch shape; inferred from the chart kind (and cartesian layer kind) when omitted. */
   readonly swatch?: "line" | "area" | "chip" | "dot";
@@ -37,6 +39,7 @@ export interface LegendItem {
   readonly dash?: string;
 }
 
+/** Options of `legend()`. */
 export interface LegendOptions {
   /** Explicit series entries; when omitted, inferred from the chart's series, layers, slices, or stages. */
   readonly items?: readonly LegendItem[];
@@ -54,9 +57,13 @@ export interface LegendOptions {
   readonly showAllLabel?: string;
 }
 
+/** `chart.legend`, on a chart with `legend()`. */
 export interface LegendCapability {
+  /** Whether each entry is shown, in legend order. */
   visible(): readonly boolean[];
+  /** Hides or shows one series. */
   toggle(index: number): void;
+  /** Sets whether one series shows. */
   setVisible(index: number, visible: boolean): void;
 }
 
@@ -309,6 +316,7 @@ export function setupLegend(
     inner?.legendChanged?.();
   };
   const sync = (): void => {
+    if (inner?.visibility) inner.refresh();
     syncReset();
     if (svg) paintMarks(svg, items, true);
     refreshFocus();
@@ -322,10 +330,14 @@ export function setupLegend(
     keydown,
     click,
   });
+  if (inner?.driver.visibility)
+    inner.visibility = () => new Set(items.filter(item => !item.visible).map(item => item.index));
   refreshItems(readItems(raw, inner));
   const render = (): void => {
     const incoming = host.options();
+    const hadHidden = hasHiddenSeries(chart);
     const changed = incoming !== raw && refreshItems(readItems((raw = incoming), inner));
+    if (changed && inner?.visibility && (hadHidden || hasHiddenSeries(chart))) inner.refresh();
     if (svg && (options || changed || hasHiddenSeries(chart))) paintMarks(svg, items, changed);
   };
   const offRender = chart.on?.("render", render);

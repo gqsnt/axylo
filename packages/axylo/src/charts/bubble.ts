@@ -40,17 +40,26 @@ import { retainCircles } from "./cloud-retain.js";
 import { beginMarks } from "./extension-core.js";
 
 export interface BubbleSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** One position per bubble. */
   readonly x: ArrayLike<number>;
+  /** As long as `x`. */
   readonly y: ArrayLike<number>;
+  /** As long as `x`. A bubble with a negative size is left out. */
   readonly size: ArrayLike<number>;
+  /** A name per bubble, used in readings. */
   readonly labels?: readonly string[];
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
+  /** From 0 to 1. Defaults to 1. */
   readonly opacity?: number;
 }
+/** Options of `bubble()`. */
 export interface BubbleOptions extends CartesianOptions {
+  /** One group of bubbles each. */
   readonly series: readonly BubbleSeries[];
-  /** Radius in CSS px of the largest size; area stays proportional to size (r ∝ √size). */
+  /** Radius in CSS px of the largest size (default 24); area stays proportional to size (r ∝ √size). */
   readonly maxRadius?: number;
 }
 export interface BubblePoint {
@@ -311,6 +320,7 @@ function reportSizes(
     );
 }
 
+/** The bubble chart type, for `mount()`, the framework packages and server rendering. */
 export const bubbleDriver: TableDriver<BubbleOptions, BubbleState, BubblePoint> = {
   cssTheme: true,
   adoptSvg: true,
@@ -407,6 +417,7 @@ export const bubbleDriver: TableDriver<BubbleOptions, BubbleState, BubblePoint> 
 export type BubbleHost = ShellHost<BubbleOptions, BubblePoint>;
 type BubbleFeature = AnyFeature<BubbleHost>;
 
+/** Mounts a bubble chart into `element`, with only the features you pass. */
 export function bubble<const Features extends readonly BubbleFeature[]>(
   element: HTMLElement,
   options: BubbleOptions,
@@ -414,6 +425,7 @@ export function bubble<const Features extends readonly BubbleFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<BubbleOptions, BubblePoint, CapabilitiesOf<Features>>;
+/** Mounts a bubble chart into `element`, with only the features you pass. */
 export function bubble<const Features extends readonly BubbleFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: BubbleOptions,

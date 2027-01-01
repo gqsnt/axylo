@@ -3,3 +3,4 @@ export { tree, dendrogram, icicle, treeDriver } from './charts/tree.js';
 export type { TreeOptions, TreePoint, TreeHost, TreeLayout, TreeOrientation } from './charts/tree.js';
 export { graph, graphDriver } from './charts/graph.js';
 export type { GraphOptions, GraphPoint, GraphNode, GraphEdge, GraphHost } from './charts/graph.js';
+export type { HierarchyData, HierarchyNode, HierarchyRow } from './charts/tree.js';

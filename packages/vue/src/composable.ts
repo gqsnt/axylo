@@ -1,17 +1,25 @@
-import { onMounted } from "vue";
+import { onActivated, onMounted } from "vue";
 import {
   createAxyloController,
   type AxyloController,
   type AxyloControllerConfig,
+  type AxyloFeatures,
 } from "@axylo/framework-core";
 
 /** Mount a chart in a Vue component. Call sync after config changes and destroy on teardown. */
-export function useAxyloChart<Options, State, Point, Delta = never>(
+export function useAxyloChart<
+  Options,
+  State,
+  Point,
+  Delta = never,
+  const Features extends AxyloFeatures<NoInfer<Options>, NoInfer<Point>, NoInfer<Delta>> =
+    AxyloFeatures<Options, Point, Delta>,
+>(
   containerRef: { readonly value: HTMLElement | null },
-  getConfig: () => AxyloControllerConfig<Options, State, Point, Delta> | null,
+  getConfig: () => AxyloControllerConfig<Options, State, Point, Delta, Features> | null,
 ) {
   // Keep the controller and its chart out of Vue's reactive state.
-  let controller: AxyloController<Options, Point> | null = null;
+  let controller: AxyloController<Options, Point, Features> | null = null;
   let container: HTMLElement | null = null;
   let mounted = false;
   let destroyed = false;
@@ -41,6 +49,8 @@ export function useAxyloChart<Options, State, Point, Delta = never>(
     mounted = true;
     sync();
   });
+  // KeepAlive takes the chart out of the document, which ends it. Mount again before the page paints.
+  onActivated(sync);
 
   return {
     getChart() {

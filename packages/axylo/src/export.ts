@@ -24,7 +24,7 @@ export type ExportTarget = ShellChartBase<never, unknown> | Element;
 export interface PngOptions {
   /** Device pixels per CSS pixel (default 2). */
   readonly scale?: number;
-  /** Fill painted under the chart (default none: transparent). */
+  /** Same theme-aware backdrop as SVG. Use "none" or "transparent" for transparency. */
   readonly background?: string;
 }
 
@@ -266,6 +266,7 @@ function bake(svg: SVGSVGElement, view: (Window & typeof globalThis) | null, pag
   return new Serializer().serializeToString(copy).replace(/[\0-\x08\v\f\x0E-\x1F\uFFFE\uFFFF]/g, (c) => (c === '\v' || c === '\f' ? ' ' : ''));
 }
 
+/** The chart as a standalone SVG file. */
 export function exportSvg(target: ExportTarget, options?: SvgOptions): Blob {
   return new Blob([toSvgString(target, options)], { type: 'image/svg+xml' });
 }
@@ -281,8 +282,7 @@ export async function exportPng(target: ExportTarget, options: PngOptions = {}):
   // The source document's own constructors, so a chart in another frame exports through that frame.
   const view = doc.defaultView as (Window & typeof globalThis) | null;
   const urls = view?.URL ?? URL;
-  // The PNG's own `background` is the only fill under it: its documented default stays transparent.
-  const url = urls.createObjectURL(exportSvg(target, { background: 'none' }));
+  const url = urls.createObjectURL(exportSvg(target, { background: options.background == null ? undefined : 'none' }));
   let image: HTMLImageElement | undefined;
   try {
     image = new (view?.Image ?? Image)();
@@ -297,7 +297,7 @@ export async function exportPng(target: ExportTarget, options: PngOptions = {}):
     canvas.height = height;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('axylo/export: no 2d context');
-    if (options.background) { context.fillStyle = options.background; context.fillRect(0, 0, width, height); }
+    if (options.background && !/^(none|transparent)$/i.test(options.background.trim())) { context.fillStyle = options.background; context.fillRect(0, 0, width, height); }
     context.drawImage(img, 0, 0, width, height);
     return await new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('axylo/export: encoding failed' + (__DEV__ ? ` (canvas ${width} x ${height} px; a browser returns nothing for a canvas past its size limit, so lower \`scale\`)` : '')))), 'image/png'));
   } finally {

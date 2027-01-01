@@ -25,16 +25,26 @@ import { BG_INK } from "./polar-core.js";
 import { boxLookup, extensionFocusCoords, setBox } from "./extension-core.js";
 
 export interface ViolinSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** Raw samples, in any order. Values that are not finite are left out. */
   readonly values: ArrayLike<number>;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
 
+/** Options of `violin()`. */
 export interface ViolinOptions extends BasicOptions, Pick<KdeOptions, "bandwidth" | "points"> {
   /** One peak-normalized density per category, in display order. */
   readonly series: readonly ViolinSeries[];
   /** Draw the median and interquartile range. Defaults to true. */
   readonly inner?: boolean;
+  /**
+   * Cuts each shape at its smallest and largest sample, so the smoothing never suggests values that cannot occur,
+   * such as a negative duration. Defaults to false.
+   */
+  readonly trim?: boolean;
+  /** Settings of the value axis: its title, its ticks and their format. */
   readonly yAxis?: AxisOptions;
 }
 
@@ -48,6 +58,11 @@ interface ViolinState extends DistributionState<ViolinOptions> {
   readonly densities: readonly KdeResult[];
 }
 
+/** The values a shape covers: its whole density, or its samples when trimmed. */
+const span = (options: ViolinOptions, { grid, summary }: KdeResult): [number, number] =>
+  options.trim ? [summary.min, summary.max] : [grid[0]!, grid[grid.length - 1]!];
+
+/** The violin chart type, for `mount()`, the framework packages and server rendering. */
 export const violinDriver: TableDriver<ViolinOptions, ViolinState, ViolinPoint> = {
   kind: "violin",
   cssTheme: true,
@@ -76,7 +91,7 @@ export const violinDriver: TableDriver<ViolinOptions, ViolinState, ViolinPoint> 
     return prepareDistributions(options, sink, { densities }, (values, include) => {
       const result = chartDensity(values, bandwidth, points);
       const { grid } = result;
-      if (grid.length) include(grid[0]!, grid[grid.length - 1]!, result.summary.n);
+      if (grid.length) include(...span(options, result), result.summary.n);
       densities.push(result);
     });
   },
@@ -84,7 +99,8 @@ export const violinDriver: TableDriver<ViolinOptions, ViolinState, ViolinPoint> 
     renderDistributions(s, env, svg, dirty, (i, x, band, paint, y, mark) => {
       const { grid, density, summary } = s.densities[i]!;
       if (!grid.length) return;
-      const half = band * 0.39;
+      const half = band * 0.39,
+        [low, high] = span(s.options, s.densities[i]!);
       // A grid point is dropped while its half-width stays within 0.2 px of the last kept one; keeping the point
       // before each jump makes every dropped point lie within 0.4 px of the drawn chord, so a narrow violin costs
       // a few vertices instead of the full grid while wide ones keep every visible step.
@@ -93,7 +109,7 @@ export const violinDriver: TableDriver<ViolinOptions, ViolinState, ViolinPoint> 
         right = "",
         anchor = 0;
       const keep = (j: number) => {
-        const w = half * density[j]!, cy = coordinate(y(grid[j]!));
+        const w = half * density[j]!, cy = coordinate(y(Math.min(high, Math.max(low, grid[j]!))));
         left += `${j ? "L" : "M"}${coordinate(x - w)},${cy}`;
         right = `L${coordinate(x + w)},${cy}${right}`;
       };
@@ -131,7 +147,7 @@ export const violinDriver: TableDriver<ViolinOptions, ViolinState, ViolinPoint> 
       }
       s.cx[i] = x;
       s.cy[i] = y(summary.median);
-      setBox(s.bounds, i, x - half, y(grid[0]!), x + half, y(grid[grid.length - 1]!));
+      setBox(s.bounds, i, x - half, y(low), x + half, y(high));
     });
   },
   summary: (s) =>
@@ -173,6 +189,7 @@ export const violinDriver: TableDriver<ViolinOptions, ViolinState, ViolinPoint> 
 export type ViolinHost = ShellHost<ViolinOptions, ViolinPoint>;
 type ViolinFeature = AnyFeature<ViolinHost>;
 
+/** Mounts a violin chart into `element`, with only the features you pass. */
 export function violin<const Features extends readonly ViolinFeature[]>(
   element: HTMLElement,
   options: ViolinOptions,
@@ -180,6 +197,7 @@ export function violin<const Features extends readonly ViolinFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<ViolinOptions, ViolinPoint, CapabilitiesOf<Features>>;
+/** Mounts a violin chart into `element`, with only the features you pass. */
 export function violin<const Features extends readonly ViolinFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: ViolinOptions,

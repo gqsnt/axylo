@@ -31,7 +31,33 @@ Use `AxyloChart` with a `driver` for charts without a component of their own, or
 
 ## Events and the chart itself
 
-The component emits `ready` with the chart, and `focus`, `select`, `hover`, `view` and `diagnostic`. A template ref gives you `getChart()`, `resize()`, `openTable()`, `closeTable()` and `focusPoint()`.
+The component emits `ready` with the chart, its [events](frameworks.md#events) `focus`, `select`, `hover`, `view` and `diagnostic`, and `error` for [options it refused](frameworks.md#loading-and-refused-options). A template ref gives you `getChart()`, `resize()`, `openTable()`, `closeTable()` and `focusPoint()`.
+
+Inside `<KeepAlive>`, the chart is drawn again when its component is shown again.
+
+## Your own tooltip
+
+The `tooltip` slot replaces what the tooltip shows. It needs `interactive()` or `tooltip()` in `features`.
+
+```vue
+<script setup lang="ts">
+import { AxyloLine } from "@axylo/vue";
+import type { LineOptions } from "axylo/charts/line";
+import { interactive } from "axylo/features/interactive";
+
+const props = defineProps<{ options: LineOptions }>();
+const features = interactive();
+</script>
+
+<template>
+  <AxyloLine class="plot" :options="props.options" :features="features">
+    <template #tooltip="{ hover }">
+      <strong>{{ hover.header }}</strong>
+      <div v-for="row in hover.rows" :key="row.name">{{ row.name }}: {{ row.value }}</div>
+    </template>
+  </AxyloLine>
+</template>
+```
 
 ## A chart in your own element
 

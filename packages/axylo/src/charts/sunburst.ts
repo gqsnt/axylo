@@ -32,10 +32,13 @@ import {
 } from "./hierarchy-core.js";
 import { layoutRings, pickSunburst, sectorPath } from "../hierarchy/sunburst/layout.js";
 
+export type { HierarchyData, HierarchyNode, HierarchyRow } from "../hierarchy/types.js";
+/** Options of `sunburst()`. */
 export type SunburstOptions = HierarchyOptions;
 export type SunburstPoint = HierarchyPoint;
 export type SunburstState = HierarchyState<SunburstOptions>;
 
+/** The sunburst chart type, for `mount()`, the framework packages and server rendering. */
 export const sunburstDriver: TableDriver<SunburstOptions, SunburstState, SunburstPoint> = {
   cssTheme: true,
   adoptSvg: adoptHierarchy,
@@ -151,6 +154,7 @@ export function sunburst<const Features extends readonly SunburstFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<SunburstOptions, SunburstPoint, CapabilitiesOf<Features>>;
+/** Mounts a sunburst chart into `element`, with only the features you pass. */
 export function sunburst<const Features extends readonly SunburstFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: SunburstOptions,

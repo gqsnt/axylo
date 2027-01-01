@@ -1,6 +1,6 @@
 {
   "name": "@axylo/ssr",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Render Axylo charts to HTML on the server and hydrate them in the browser without a flash.",
   "keywords": [
     "axylo",
@@ -22,6 +22,9 @@
     "directory": "packages/ssr"
   },
   "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "sideEffects": false,
   "files": [
     "dist"
@@ -40,7 +43,7 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "axylo": "^1.0.0"
+    "axylo": "^1.1.0"
   },
   "publishConfig": {
     "access": "public"

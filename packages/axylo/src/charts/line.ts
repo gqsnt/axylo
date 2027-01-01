@@ -1,6 +1,6 @@
 // axylo/charts/line: the line chart driver on axylo/shell. Columns are borrowed, never copied.
 import { clearSvg, color, nameOf, noHit, pageOf, report } from "./basic-core.js";
-import { lineCallback, takeTrustedDelta } from "./line-bridge.js";
+import { accepted, lineCallback, takeTrustedDelta } from "./line-bridge.js";
 import { isRegularX, type RegularX } from "../features/regular-x.js";
 import type {
   AnyFeature,
@@ -16,6 +16,7 @@ import type {
   TablePage,
 } from "../shell/contracts.js";
 import { mountCssChart as mount } from "./basic-core.js";
+import { frameLayer, SERIES_LAYER, X_AXIS_LAYER } from "../shell/layers.js";
 import { DIRTY_DATA, setAttr } from "../shell/runtime.js";
 import type { ColumnReading, TableDriver } from "../shell/runtime.js";
 import {
@@ -44,29 +45,52 @@ import {
 } from "./cartesian-core.js";
 
 export interface LineSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** One value per x position. A value that is not finite breaks the line. */
   readonly values: ArrayLike<number>;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
+  /** An SVG dash pattern, such as `6 3`. Defaults to solid, then dashed from the ninth series and in forced colours. */
   readonly dash?: string;
 }
+/** Options of `line()`. */
 export interface LineOptions {
+  /** Columns: one x position and one value per series for each row. Read in place, never copied. */
   readonly data: {
+    /** Numbers in any order, each once. Epoch milliseconds for time. `regularX()` describes evenly spaced positions without a column. */
     readonly x: ArrayLike<number> | RegularX;
+    /** One line each. */
     readonly series: readonly LineSeries[];
   };
+  /** The accessible name, which also opens the text summary. Without it the name is the chart type. */
   readonly label?: string;
+  /** The visible x range, as `[min, max]`. Defaults to the data range. */
   readonly xDomain?: readonly [number, number];
+  /** The visible y range, as `[min, max]`. Defaults to a round range that fits the data. */
   readonly yDomain?: readonly [number, number];
+  /** Settings of the x axis: its title, its ticks and their format. */
   readonly xAxis?: {
+    /** Axis title. */
     readonly label?: string;
+    /** Formats a value on this axis, in tick labels and readings. */
     readonly format?: (v: number) => string;
+    /** Optional label format for ticks only. Readings keep the full format. */
+    readonly tickFormat?: (value: number) => string;
+    /** Returns the tick values for a domain and a suggested count. Defaults to round steps. */
     readonly ticks?: (min: number, max: number, count: number) => readonly number[];
   };
-  readonly yAxis?: { readonly label?: string; readonly format?: (v: number) => string };
+  /** Settings of the y axis: its title, its ticks and their format. */
+  readonly yAxis?: {
+        /** Axis title. */
+        readonly label?: string;
+        /** Formats a value on this axis, in tick labels and readings. */
+        readonly format?: (v: number) => string };
   /** Shared axis and reading format, with precedence over xAxis.format. */
   readonly xFormat?: (v: number) => string;
   /** Shared axis and reading format, with precedence over yAxis.format. */
   readonly yFormat?: (v: number) => string;
+  /** Refuses series with gaps. The previous chart stays. Defaults to false. */
   readonly strict?: boolean;
 }
 export interface LinePoint {
@@ -111,6 +135,7 @@ export interface LineState {
   plot: Plot | null;
   spec: LineFrame | null;
   dpr?: number;
+  forced?: boolean;
   locale?: string;
   formats?: readonly [FrameAxis["format"], FrameAxis["format"]];
   indices?: ReturnType<typeof indexLine>[] | null;
@@ -264,6 +289,7 @@ function prepare(
       delta: undefined,
       dpr: undefined,
       formats: undefined,
+      forced: false,
       locale: prev?.locale,
       indices,
     },
@@ -293,21 +319,30 @@ function viewSpec<T extends { plot: Plot }>(state: LineState, frame: T, domain =
     xDomain: domain,
     x: {
       ticks: ticks ?? linearTicks(...domain, count),
-      format: formats(state)[0],
+      format: axis?.tickFormat || (custom && "calendar" in custom)
+        ? axisFormat(state, "x", undefined, axis?.tickFormat)
+        : formats(state)[0],
       label: axis?.label,
     },
   };
 }
 
-function axisFormat(state: LineState, axis: "x" | "y", prev?: LineState): FrameAxis["format"] {
+function needsExact([lo, hi]: Domain): boolean {
+  return hi - lo < Math.max(Math.abs(lo), Math.abs(hi)) / 1e4;
+}
+
+function axisFormat(state: LineState, axis: "x" | "y", prev?: LineState, tick?: (v: number) => string): FrameAxis["format"] {
   const { options, sink, locale } = state;
   const key = `${axis}Format` as const,
     axisKey = `${axis}Axis` as const;
   const alias = options[key],
-    custom = alias ?? options[axisKey]?.format;
+    custom = tick ?? alias ?? options[axisKey]?.format;
+  const domain = axis === "x" ? "xDomain" : "yDomain";
+  const tight = needsExact(state[domain]);
   const prior = prev?.formats?.[axis === "x" ? 0 : 1];
   if (
     prior &&
+    (custom || tight === needsExact(prev[domain])) &&
     prev.locale === locale &&
     prev.sink === sink &&
     prev.options[key] === alias &&
@@ -316,7 +351,9 @@ function axisFormat(state: LineState, axis: "x" | "y", prev?: LineState): FrameA
     return prior;
   let reported = false;
   return (v) => {
-    if (!custom || !Number.isFinite(v)) return text(v, locale);
+    if (!custom || !Number.isFinite(v)) {
+      return tight && Number.isFinite(v) ? String(v) : text(v, locale);
+    }
     return lineCallback(sink, () => {
       try {
         return String(custom(v));
@@ -366,26 +403,6 @@ function readPoint(state: LineState, index: number): KeyboardReading<LinePoint> 
   return { index, point, text: `${point.seriesName}, ${x(point.x)}: ${y(point.y)}` };
 }
 
-// The state a stage last drew, keyed by its <svg>. The shell's options() only advances on a full prepare, so a
-// feature that rebuilds options (zoom) reads the columns a fast patch committed from here instead.
-const accepted = new WeakMap<Element, LineState>();
-/** Internal: the data the given stage currently shows, as views of the committed columns. */
-export function acceptedData(svg: Element | null): LineOptions["data"] | null {
-  const st = svg && accepted.get(svg);
-  if (!st) return null;
-  // Only a typed stream delta can declare fewer points than its supplied column length.
-  const cut = (c: ArrayLike<number>): ArrayLike<number> =>
-    c instanceof Float64Array && c.length !== st.n ? c.subarray(0, st.n) : c;
-  return {
-    x: cut(st.x),
-    series: st.ys.map((values, i) => ({
-      ...st.options.data.series[i],
-      name: st.names[i],
-      values: cut(values),
-    })),
-  };
-}
-
 function paintView(state: LineState, frame: LineFrame) {
   const next = viewSpec(state, frame);
   renderLinePaths(state, frame.series, frame.plot);
@@ -396,13 +413,14 @@ function paintView(state: LineState, frame: LineFrame) {
 function mountedFrame(state: LineState, svg: Element) {
   const frame = state.spec;
   return frame &&
-    frame.series === svg.children[4] &&
-    frame.xGroup === svg.children[2] &&
+    frame.series === frameLayer(svg, SERIES_LAYER) &&
+    frame.xGroup === frameLayer(svg, X_AXIS_LAYER) &&
     frame.series.children.length === state.ys.length
     ? frame
     : null;
 }
 
+/** The line chart type, for `mount()`, the framework packages and server rendering. */
 export const lineDriver: TableDriver<LineOptions, LineState, LinePoint, LineStreamDelta> = {
   cssTheme: true,
   adoptSvg: true,
@@ -416,11 +434,12 @@ export const lineDriver: TableDriver<LineOptions, LineState, LinePoint, LineStre
     accepted.set(svg, state);
     const dpr = env.dpr ?? 1;
     if (!(dirty & 3) && state.plot && state.dpr === dpr) return;
+    state.forced = env.theme.forcedColors || state.ys.length > 1 && svg.ownerDocument.defaultView?.matchMedia?.("(forced-colors: active)")?.matches;
     state.dpr = dpr;
     const w = env.width,
       h = env.height,
       width = w - 60,
-      height = h - 40;
+      height = h - (state.options.xAxis?.label ? 58 : 40);
     if (!(width > 1 && height > 1 && width + height < Infinity)) {
       state.plot = state.spec = null;
       clearSvg(svg);
@@ -452,11 +471,11 @@ export const lineDriver: TableDriver<LineOptions, LineState, LinePoint, LineStre
     setAttr(svg, "viewBox", `0 0 ${w} ${h}`);
     const series = renderLineFrame(svg, spec);
     renderLinePaths(state, series, plot, dirty === 2);
-    state.spec = { ...spec, series, xGroup: svg.children[2]! };
+    state.spec = { ...spec, series, xGroup: frameLayer(svg, X_AXIS_LAYER)! };
   },
   dispose(svg) {
     releaseCoordinates();
-    xLabels.delete(svg.children[2]!);
+    xLabels.delete(frameLayer(svg, X_AXIS_LAYER)!);
     accepted.delete(svg);
   },
   summary(state) {
@@ -501,26 +520,33 @@ export const lineDriver: TableDriver<LineOptions, LineState, LinePoint, LineStre
       state.yDomain,
       state.plot,
     );
-    // Private structural extension: the tooltip reads the whole x column from the hit's rank.
-    return {
-      hit: lookup.hit,
-      describe(index: number): ColumnReading | null {
-        const { n } = state;
-        if (!(index >= 0 && index < n * state.ys.length)) return null;
-        const k = index % n,
-          i = at(state, k),
-          [x, y] = formats(state);
+    // Private structural extension: the tooltip reads the whole x column from the hit's rank. A stream reuses its
+    // buffers, so the column's numbers are copied when it is captured and formatted only when it is read.
+    const capture = (index: number): (() => ColumnReading) | null => {
+      const { n, ys } = state;
+      if (!(index >= 0 && index < n * ys.length)) return null;
+      const k = index % n,
+        i = at(state, k),
+        xValue = xAt(state.x, i),
+        values = ys.map((col) => col[i]!);
+      return () => {
+        const [x, y] = formats(state);
         return {
-          header: x(xAt(state.x, i)),
-          rows: state.ys.map((col, s) => ({
+          header: x(xValue),
+          rows: values.map((value, s) => ({
             index: s * n + k,
             seriesIndex: s,
             color: state.colors[s]!,
             name: state.names[s]!,
-            value: y(col[i]!),
+            value: y(value),
           })),
         };
-      },
+      };
+    };
+    return {
+      hit: lookup.hit,
+      capture,
+      describe: (index: number): ColumnReading | null => capture(index)?.() ?? null,
     };
   },
   hoverColumn(state, index, series) {
@@ -631,6 +657,7 @@ export function line<const Features extends readonly LineFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<LineOptions, LinePoint, CapabilitiesOf<Features>>;
+/** Mounts a line chart into `element`, with only the features you pass. */
 export function line<const Features extends readonly LineFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: LineOptions,

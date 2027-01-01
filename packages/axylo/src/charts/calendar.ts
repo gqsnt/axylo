@@ -15,18 +15,37 @@ import { inRange, numberText, plotFor, plotGeometry, round } from "./basic-carte
 import type { Plot } from "./cartesian-core.js";
 import { cursorSlots, beginCursor, gridLayer } from "./cursor.js";
 
-type CalendarData =
-  | { readonly dates: readonly string[]; readonly values: ArrayLike<number>; readonly entries?: never }
-  | { readonly entries: readonly { readonly date: string; readonly value: number }[]; readonly dates?: never };
+type CalendarData = {
+  /** Days as `YYYY-MM-DD`, each once. */
+  readonly dates: readonly string[];
+  /** One value per date. */
+  readonly values: ArrayLike<number>;
+  readonly entries?: never;
+} | {
+  /** The days as rows, in place of the two columns. */
+  readonly entries: readonly {
+    /** A day as `YYYY-MM-DD`. */
+    readonly date: string;
+    /** The value of the day. */
+    readonly value: number;
+  }[];
+  readonly dates?: never;
+};
 interface CalendarSettings extends BasicOptions {
   /** 0 = weeks start on Sunday (default), 1 = Monday. */
   readonly weekStart?: 0 | 1;
+  /** First day drawn, as `YYYY-MM-DD`. Defaults to the first date in the data. */
   readonly startDate?: string;
+  /** Last day drawn, as `YYYY-MM-DD`. Defaults to the last date in the data. */
   readonly endDate?: string;
   /** Value domain of the colour ramp; defaults to the observed data range. */
   readonly colorRange?: readonly [number, number];
 }
-export type CalendarOptions = CalendarSettings & (CalendarData | { readonly data: CalendarData });
+/** Options of `calendar()`. */
+export type CalendarOptions = CalendarSettings & (CalendarData | {
+  /** The data as one object, in place of the same fields at the top level. */
+  readonly data: CalendarData;
+});
 export interface CalendarPoint {
   readonly index: number;
   readonly date: string;
@@ -100,6 +119,7 @@ const pointOf = (s: CalendarState, index: number): CalendarPoint => {
 
 const GRID = "axylo-calendar";
 
+/** The calendar heatmap chart type, for `mount()`, the framework packages and server rendering. */
 export const calendarDriver: TableDriver<CalendarOptions, CalendarState, CalendarPoint> = {
   cssTheme: true,
   adoptSvg: { slots: cursorSlots, layer: GRID },
@@ -215,7 +235,7 @@ export const calendarDriver: TableDriver<CalendarOptions, CalendarState, Calenda
       inset = (size - cell) / 2,
       sz = round3(cell),
       gridW = size * s.weeks,
-      left = Math.max(32, Math.floor((env.width - gridW + 24) / 2)),
+      left = Math.max(36, Math.floor((env.width - gridW + 24) / 2)),
       plot = (s.plot = { left, top: 18, width: gridW, height: size * 7 }),
       start = s.options.weekStart ?? 0;
     // Keep the series in a fixed cursor slot even when a resize hides weekday labels.
@@ -228,7 +248,7 @@ export const calendarDriver: TableDriver<CalendarOptions, CalendarState, Calenda
       const w = (r + start) % 7;
       out.write(
         "text",
-        { class: "axylo-tick", x: left - 4, y: round(y), "text-anchor": "end", "dominant-baseline": "central" },
+        { class: "axylo-tick", "font-size": 12, x: left - 4, y: round(y), "text-anchor": "end", "dominant-baseline": "central" },
         WEEKDAYS.slice(w * 3, w * 3 + 3),
       );
     }
@@ -249,7 +269,7 @@ export const calendarDriver: TableDriver<CalendarOptions, CalendarState, Calenda
         const stub = day > 1 && nextMonth < s.values.length && (((nextMonth + s.lead) / 7) | 0) * size < 28;
         if (!stub && mx - lastMonthX >= 28 && mx + 20 <= env.width) {
           lastMonthX = mx;
-          out.write("text", { class: "axylo-tick", x: round(mx), y: 12 }, MONTHS.slice(month * 3 - 3, month * 3));
+          out.write("text", { class: "axylo-tick", "font-size": 12, x: round(mx), y: 12 }, MONTHS.slice(month * 3 - 3, month * 3));
         }
       }
       const v = s.values[i]!,
@@ -335,6 +355,7 @@ export const calendarDriver: TableDriver<CalendarOptions, CalendarState, Calenda
 export type CalendarHost = ShellHost<CalendarOptions, CalendarPoint>;
 type CalendarFeature = AnyFeature<CalendarHost>;
 
+/** Mounts a calendar heatmap into `element`, with only the features you pass. */
 export function calendar<const Features extends readonly CalendarFeature[]>(
   element: HTMLElement,
   options: CalendarOptions,
@@ -342,6 +363,7 @@ export function calendar<const Features extends readonly CalendarFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<CalendarOptions, CalendarPoint, CapabilitiesOf<Features>>;
+/** Mounts a calendar heatmap into `element`, with only the features you pass. */
 export function calendar<const Features extends readonly CalendarFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: CalendarOptions,

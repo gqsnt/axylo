@@ -42,10 +42,10 @@ const scatter = { label: "Positions", series: [pointSeries] };
 const probes: readonly Probe[] = [
   {
     kind: "area",
-    name: "stacked",
+    name: "mode",
     omitted: area,
-    explicit: { ...area, stacked: false },
-    alternative: { ...area, stacked: true },
+    explicit: { ...area, mode: "overlay" },
+    alternative: { ...area, mode: "stacked" },
   },
   {
     kind: "area",

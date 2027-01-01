@@ -77,7 +77,7 @@ describe("Svelte chart actions", () => {
     const area = fixture();
     const histogram = fixture();
     const areaAction = axyloArea(area.node, {
-      options: { data: lineOptions.data, stacked: true },
+      options: { data: lineOptions.data, mode: "stacked" },
       size,
     });
     const histogramAction = axyloHistogram(histogram.node, {

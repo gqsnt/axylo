@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { build, type Metafile } from "esbuild";
+import { build, transform, type Metafile } from "esbuild";
 import { encodeBandPath } from "../../src/charts/band-path";
 import type { Plot } from "../../src/charts/cartesian-core";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
+// @ts-expect-error The build script has no declarations.
+import * as release from "../../../../scripts/build.mjs";
 
 const pkg = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -46,7 +50,7 @@ function reference(
   };
   let previous = 0;
   for (let i = start; i < end; i++) {
-    if (!Number.isFinite(high[i])) {
+    if (!Number.isFinite(high[i]) || !Number.isFinite(low[i])) {
       close();
       previous = 0;
       continue;
@@ -72,17 +76,23 @@ function reference(
     group[5] = i;
   }
   close();
+  // These fixtures use unit signs, so each transition meets halfway between baselines.
+  const crossing = (i: number, j: number) => i + 1 === j
+    ? `${px(i) + (px(j) - px(i)) / 2},${py(low[i]!) + (py(low[j]!) - py(low[i]!)) / 2}`
+    : "";
   return runs
-    .map(
-      (r) =>
-        r.map((i, j) => (j ? "L" : "M") + `${px(i)},${py(high[i]!)}`).join("") +
+    .map((r, k) => {
+      const first = crossing(runs[k - 1]?.at(-1) ?? NaN, r[0]!);
+      const last = crossing(r.at(-1)!, runs[k + 1]?.[0] ?? NaN);
+      return "M" + (first && first + "L") +
+        r.map(i => `${px(i)},${py(high[i]!)}`).join("L") + (last && "L" + last) +
         r
           .slice()
           .reverse()
           .map((i) => `L${px(i)},${py(low[i]!)}`)
           .join("") +
-        "Z",
-    )
+        "Z";
+    })
     .join("");
 }
 
@@ -175,7 +185,7 @@ describe("band path", () => {
     );
   });
 
-  it("keeps non-finite entries of an explicit low column", () => {
+  it("breaks at non-finite entries of an explicit low column", () => {
     const x = [0, 1, 2];
     const low = [0, NaN, 1];
     const high = [2, 2, 2];
@@ -183,7 +193,7 @@ describe("band path", () => {
     expect(encodeBandPath(x, low, high, null, [0, 2], [0, 2], plot, 1)).toBe(
       reference(x, low, high, [0, 2], [0, 2], plot, 1),
     );
-    expect(encodeBandPath(x, low, high, null, [0, 2], [0, 2], plot, 1)).toContain("NaN");
+    expect(encodeBandPath(x, low, high, null, [0, 2], [0, 2], plot, 1)).not.toContain("NaN");
   });
 
   it("finds exact 100k extrema without a 100k scratch array", () => {
@@ -276,5 +286,64 @@ describe("bundle boundaries", () => {
       .filter(([f]) => f.endsWith("charts/band-path.ts"))
       .reduce((s, [, i]) => s + i.bytesInOutput, 0);
     expect(bytes).toBe(0);
+  });
+});
+
+describe("source files", () => {
+  /** Files no entry reaches, each with the reason it may stay. Anything else unreached is code only tests run. */
+  const UNREACHED = {
+    "core/globals.d.ts": "ambient: declares the build constants",
+    "hierarchy/types.ts": "types only",
+    "shell/contracts.ts": "types only",
+    "theme/minify.ts": "run by scripts/build.mjs on the stylesheets, never shipped",
+    "defaults/index.ts": "re-exports the root entry, nothing of its own",
+    "defaults/wrap.ts": "re-exports the root entry, nothing of its own",
+  } as const;
+  const root = path.resolve(pkg, "../..");
+
+  it("keeps server frame adoption private and out of ordinary client bundles", async () => {
+    const { ESM_ENTRIES } = release as { ESM_ENTRIES: Record<string, string> };
+    expect(ESM_ENTRIES).not.toHaveProperty("shell/adopt");
+    for (const entry of ["index", "shell", "hydrate"]) {
+      const { metafile } = await build({
+        entryPoints: [ESM_ENTRIES[entry]!], absWorkingDir: root, bundle: true, format: "esm",
+        write: false, metafile: true, define: { __DEV__: "false" },
+      });
+      const output = Object.values(metafile.outputs)[0]!;
+      expect(output.exports).not.toContain("adoptServerFrame");
+      const adoption = output.inputs["packages/axylo/src/shell/adopt.ts"]?.bytesInOutput ?? 0;
+      expect(adoption > 0, entry).toBe(entry === "hydrate");
+    }
+  });
+
+  it("every module is reached by a public entry, or listed with a reason", async () => {
+    const { ESM_ENTRIES } = release as { ESM_ENTRIES: Record<string, string> };
+    const { metafile } = await build({
+      entryPoints: ESM_ENTRIES,
+      absWorkingDir: root,
+      outdir: "out",
+      bundle: true,
+      splitting: true,
+      format: "esm",
+      write: false,
+      metafile: true,
+      logLevel: "silent",
+      define: { __DEV__: "true" },
+    });
+    const src = path.join(pkg, "src");
+    const reached = new Set(Object.keys(metafile.inputs).map((file) => path.resolve(root, file)));
+    const unreached = readdirSync(src, { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".ts") && !reached.has(path.join(src, file)))
+      .map((file) => file.replaceAll(path.sep, "/"));
+    // Exactly the list, so an entry that no longer applies is removed from it too.
+    expect(unreached.sort()).toEqual(Object.keys(UNREACHED).sort());
+  });
+
+  it("the unreached modules listed as types or re-exports hold no code", async () => {
+    for (const [file, reason] of Object.entries(UNREACHED)) {
+      if (reason.startsWith("run by")) continue;
+      const { code } = await transform(readFileSync(path.join(pkg, "src", file), "utf8"), { loader: "ts" });
+      expect([file, code.replace(/export \{[^}]*\} from "[^"]+";/g, "").trim()]).toEqual([file, ""]);
+    }
   });
 });

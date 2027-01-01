@@ -25,12 +25,14 @@ export type {
   TitleOptions,
 } from "./chrome-core.js";
 
+/** Lists the series; choosing one hides or shows it. Adds `chart.legend`. */
 export function legend(opts?: LegendOptions): ReturnType<typeof createLegend> {
   return createLegend(legendColor, opts, (element) => {
     adoptFeelCss(elementRoot(element), AXYLO_FEEL_FULL_LEGEND_CSS);
   });
 }
 
+/** Draws a heading and a line under it above the plot. */
 export function title(opts: TitleOptions): ReturnType<typeof createTitle> {
   return createTitle(opts, (element) => {
     adoptFeelCss(elementRoot(element), AXYLO_FEEL_TITLE_CSS);

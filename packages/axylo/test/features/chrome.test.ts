@@ -16,7 +16,8 @@ import { crosshair } from "../../src/features/crosshair";
 import { interactive } from "../../src/features/interactive";
 import * as externalCss from "../../src/features/external-css";
 import { syncCharts } from "../../src/sync";
-import { zoom, onZoomDomain } from "../../src/features/zoom";
+import { onZoomDomain } from "../../src/features/zoom-domain";
+import { zoom } from "../../src/features/zoom";
 import { brush, type BrushRange } from "../../src/features/brush";
 import { legend, title, annotations, type ChromeHost } from "../../src/features/chrome";
 import { radar } from "../../src/charts/radar";
@@ -932,13 +933,16 @@ describe("composable chrome: legend, title, exportable annotations", () => {
   it("legend defaults to a centered bottom row and supports top/left/right placement and alignment with no style=", async () => {
     // Centered under the chart; side legends are a vertically centered column beside the stage.
     const css = AXYLO_FEEL_CHROME_CSS.replace(/\s+/g, " ");
-    expect(css).toMatch(/\.axylo-legend \{[^}]*justify-content: center;[^}]*gap: 2px 4px;[^}]*padding: 4px 4px 2px;/);
+    expect(css).toMatch(/\.axylo-legend \{[^}]*justify-content: center;[^}]*gap: 2px 4px;/);
+    // Paddings and borders sit outside the layer, so a reset in a later layer leaves them alone.
+    expect(css).toContain("}div:where(.axylo-legend){padding:4px 4px 2px}");
     expect(css).toContain('[data-align="start"] { justify-content: flex-start; }');
     expect(css).toContain('[data-align="end"] { justify-content: flex-end; }');
     expect(css).toContain("&[data-legend-side] { flex-direction: row; flex-wrap: wrap; }");
     expect(css).toContain("&[data-legend-side] > .axylo-title-bar { flex: 0 0 100%; order: -1; }");
     expect(css).toContain("&[data-legend-side] > .axylo-stage { flex: 1 1 50%; min-width: 0; }");
-    expect(css).toContain("&[data-legend-side] > .axylo-legend { flex-direction: column; align-items: flex-start; justify-content: center; padding: 4px 8px; }");
+    expect(css).toContain("&[data-legend-side] > .axylo-legend { flex-direction: column; align-items: flex-start; justify-content: center; }");
+    expect(css).toContain("}div:where([data-legend-side]>.axylo-legend){padding:4px 8px}");
     expect(AXYLO_CSS.replace(/\s+/g, " ")).toMatch(/\.axylo-figure \{[^}]*font-variant-numeric: tabular-nums;/);
 
     const series = [{ name: "A", values: [1, 2, 3] }, { name: "B", values: [3, 2, 1] }];

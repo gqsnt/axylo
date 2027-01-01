@@ -32,15 +32,24 @@ import {
 } from "./extension-core.js";
 
 export interface SlopeSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** One value per column. */
   readonly values: ArrayLike<number>;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
 interface SlopeData {
+  /** Names of the moments compared, at least two. */
   readonly columns: readonly string[];
+  /** One line each. */
   readonly series: readonly SlopeSeries[];
 }
-export type SlopeOptions = CartesianOptions & (SlopeData | { readonly data: SlopeData });
+/** Options of `slope()`. */
+export type SlopeOptions = CartesianOptions & (SlopeData | {
+  /** The data as one object, in place of the same fields at the top level. */
+  readonly data: SlopeData;
+});
 export interface SlopePoint {
   readonly seriesIndex: number;
   readonly columnIndex: number;
@@ -194,10 +203,11 @@ function renderSlope(
           class: "axylo-label axylo-text-halo",
           x: right + 8,
           y: labelY[k]!,
+          "font-size": 12,
           "dominant-baseline": "central",
           "data-series": batches ? k : null,
         },
-        fitTick(nameOf(one.name, k), availRight),
+        fitTick(nameOf(one.name, k), availRight, true),
       );
     }
     if (!batches) marks.writer.finish();
@@ -212,11 +222,13 @@ function renderSlope(
   layers.finish();
 }
 
+/** The slope chart type, for `mount()`, the framework packages and server rendering. */
 export const slopeDriver: TableDriver<SlopeOptions, SlopeState, SlopePoint> = {
   cssTheme: true,
   adoptSvg: true,
   kind: "slope",
   defaultLookupMode: "nearest",
+  sourceIndex: (s, index) => index % s.data.columns.length,
   prepare(options, sink) {
     if (!validDomains(options, sink)) return { ok: false };
     const data = "data" in options ? options.data : options,
@@ -329,6 +341,7 @@ export const slopeDriver: TableDriver<SlopeOptions, SlopeState, SlopePoint> = {
 export type SlopeHost = ShellHost<SlopeOptions, SlopePoint>;
 type SlopeFeature = AnyFeature<SlopeHost>;
 
+/** Mounts a slope chart into `element`, with only the features you pass. */
 export function slope<const Features extends readonly SlopeFeature[]>(
   element: HTMLElement,
   options: SlopeOptions,
@@ -336,6 +349,7 @@ export function slope<const Features extends readonly SlopeFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<SlopeOptions, SlopePoint, CapabilitiesOf<Features>>;
+/** Mounts a slope chart into `element`, with only the features you pass. */
 export function slope<const Features extends readonly SlopeFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: SlopeOptions,

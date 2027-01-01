@@ -38,13 +38,10 @@ function following(light: SchemeColors, dark: SchemeColors): string {
 
 // Forced colors: every paint becomes a system color. `!important` so an author's custom property, whether
 // inherited or set on the chart, cannot leak a brand color into a mode where the user chose the colors.
-// `--axylo-forced-series` overrides the hierarchy drivers' series paints (hierarchy/draw.ts paints each as
-// `var(--axylo-forced-series, var(--axylo-series-N, …))`), so they return when forced colors ends.
 const forced = [
   '    --axylo-background: Canvas !important;',
   '    --axylo-default-background: Canvas !important;',
   ...LIGHT.series.map((_, i) => `    --axylo-series-${i + 1}: CanvasText !important;`),
-  '    --axylo-forced-series: CanvasText !important;',
   '    --axylo-text: CanvasText !important;',
   '    --axylo-axis: CanvasText !important;',
   '    --axylo-reference: CanvasText !important;',
@@ -93,7 +90,7 @@ ${forced}
    * The stage's content is a spacer that is 16:9 of its width, clamped to 160–480 px: that is its
    * height when the container has none of its own, and only its starting size when it does.
    */
-  .axylo-stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; flex: auto; }
+  .axylo-stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: min(120px, 60%); flex: auto; }
   .axylo-stage::before { content: ""; display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 160px; max-height: 480px; }
 
   .axylo {
@@ -108,6 +105,7 @@ ${forced}
     .axylo-svg { display: block; position: absolute; left: 0; top: 0; overflow: hidden; contain: content; fill: var(--axylo-text, currentColor); }
     .axylo-axis { fill: var(--axylo-axis, var(--axylo-default-axis)); font-size: var(--axylo-axis-size, 12px); }
     .axylo-note { font-size: max(12px, .875em); color: var(--axylo-text, currentColor); fill: var(--axylo-muted, var(--axylo-default-muted)); }
+    .axylo-svg:focus:not(:focus-visible), .axylo-svg:focus[data-axylo-touch] { outline: none; }
     .axylo-svg:focus-visible {
       outline: 2px solid var(--axylo-focus, var(--axylo-default-focus)); outline-offset: -2px;
     }

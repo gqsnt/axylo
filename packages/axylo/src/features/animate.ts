@@ -5,7 +5,9 @@ import type { AnyFeature, ShellEvent } from "../shell/contracts.js";
 import type { PolarState, PolarOptions } from "../charts/donut.js";
 import type { GaugeState } from "../charts/gauge.js";
 import { mountOf } from "../shell/runtime.js";
+import { frameLayer, SERIES_LAYER } from "../shell/layers.js";
 
+/** Options of `animate()`. */
 export interface AnimateOptions {
   /** Milliseconds per mark (default 420); zero or less turns the feature off. */
   readonly duration?: number;
@@ -204,6 +206,7 @@ export interface AnimateHost {
   readonly svg?: SVGSVGElement;
 }
 
+/** Moves marks to their new place after a data change. Does nothing under reduced motion. */
 export function animate(options: AnimateOptions = {}): AnyFeature<AnimateHost> {
   return {
     id: "animate",
@@ -254,7 +257,7 @@ export function animate(options: AnimateOptions = {}): AnyFeature<AnimateHost> {
         const slid = first(next) !== first(shown);
         shown = next;
         // Translated stream chunks cannot seed a canonical path tween.
-        if (kind === "line" && svg?.children[4]?.children[0]?.localName === "g") {
+        if (kind === "line" && svg && frameLayer(svg, SERIES_LAYER)?.children[0]?.localName === "g") {
           stop();
           snapshots.clear();
           played = true;

@@ -1,4 +1,4 @@
-import { hydrate } from "@axylo/ssr/client";
+import { hydrate } from "axylo/hydrate";
 import { lineDriver } from "axylo/charts/line";
 import { legend } from "axylo/features/chrome";
 import { interactive } from "axylo/features/interactive";

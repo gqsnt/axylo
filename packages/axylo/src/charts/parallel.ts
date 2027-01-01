@@ -21,25 +21,37 @@ import { clamp } from "./polar-core.js";
 import { selectRank } from "./select.js";
 import { listen } from "../features/pointer-frame.js";
 
+/** One vertical axis and its column of values. */
 export interface ParallelDimension {
+  /** An identifier of your own. The chart does not read it. */
   readonly key?: string;
+  /** Name above the axis. */
   readonly label: string;
   /** Borrowed column: never copied or mutated. */
   readonly values: ArrayLike<number>;
+  /** The range of the axis, as `[min, max]`. Defaults to the data range. */
   readonly domain?: readonly [number, number];
+  /** Puts the smallest value at the top. Defaults to false. */
   readonly invert?: boolean;
+  /** Formats the values of this axis. */
   readonly format?: (v: number) => string;
 }
 export type ParallelBrush = readonly [number, number];
+/** Options of `parallel()`. */
 export interface ParallelOptions extends BasicOptions {
+  /** Two or more columns of equal length, one row per line. */
   readonly dimensions: readonly ParallelDimension[];
+  /** One name per row. Defaults to `Row 1`, `Row 2`, … */
   readonly names?: readonly string[];
+  /** One group per row. Rows of a group share a colour. */
   readonly groups?: ArrayLike<number> | readonly string[];
   /** Display order: order[p] is the dimension index drawn at axis position p. */
   readonly order?: readonly number[];
   /** Active brush per dimension index, in data coordinates. */
   readonly brushes?: Readonly<Record<number, ParallelBrush>>;
+  /** Most rows drawn. Above it an even sample is drawn and the rest stay in the table. Defaults to 1500. */
   readonly maxLines?: number;
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
 }
 export interface ParallelPoint {
@@ -209,11 +221,13 @@ export function pairStats(s: ParallelState): Float64Array {
   return out;
 }
 
+/** The parallel coordinates chart type, for `mount()`, the framework packages and server rendering. */
 export const parallelDriver: TableDriver<ParallelOptions, ParallelState, ParallelPoint> = {
   cssTheme: true,
   adoptSvg: adoptRootCursor,
   kind: "parallel",
   defaultLookupMode: "nearest",
+  sourceIndex: (s, index) => s.active.at((index / s.dims.length) | 0)!,
   prepare(options, sink, previous) {
     const fail = (field: string, msg: string): { ok: false } => (report(sink, { code: "AX100", severity: "error", field }, msg), { ok: false });
     const dims = options.dimensions, m = dims?.length ?? 0;
@@ -654,6 +668,7 @@ function attachInteraction(
   });
 }
 
+/** Mounts a parallel coordinates chart into `element`, with only the features you pass. */
 export function parallel<const Features extends readonly ParallelFeature[]>(
   element: HTMLElement,
   options: ParallelOptions,
@@ -661,6 +676,7 @@ export function parallel<const Features extends readonly ParallelFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<ParallelOptions, ParallelPoint, CapabilitiesOf<Features>>;
+/** Mounts a parallel coordinates chart into `element`, with only the features you pass. */
 export function parallel<const Features extends readonly ParallelFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: ParallelOptions,

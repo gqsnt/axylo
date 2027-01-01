@@ -21,6 +21,7 @@ export function installStyles(root: Document | ShadowRoot = document): boolean {
   return true;
 }
 
+/** Adopts Axylo's stylesheet into the document or shadow root of the chart. */
 export function styles(): FeaturePlugin<{ readonly element: HTMLElement }, void, 'styles'> {
   return {
     id: 'styles',

@@ -240,7 +240,7 @@ describe("chart dashes and label alignment", () => {
       el.find("text").filter((t) => t.getAttribute("class")?.includes("axylo-text-halo"));
     // With two columns at 172 px, the right endpoint is at 132 px, leaving 28 px after the 12 px allowance.
     slopeDriver.measureAndRender(state, { ...env, width: 172 }, fake(el), 31);
-    expect(labels().map((t) => t.textContent)).toEqual(["No…n"]);
+    expect(labels().map((t) => t.textContent)).toEqual(["Nor…"]);
     expect(slopeDriver.readPoint(state, 1)?.point.series).toBe(name);
     slopeDriver.measureAndRender(state, { ...env, width: 168 }, fake(el), 31);
     expect(labels()).toHaveLength(0);
@@ -268,7 +268,7 @@ describe("area", () => {
 
   it("stacks signed totals independently and reports incomplete slots", () => {
     const s = prep(areaDriver, {
-      stacked: true,
+      mode: "stacked",
       data: { x: [0, 1], series: [{ values: [3, NaN] }, { values: [-2, 8] }, { values: [5, 4] }] },
     });
     expect(s.bands.map((b) => [b.start![0], b.end[0]])).toEqual([

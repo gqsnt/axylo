@@ -66,6 +66,7 @@ export function encodeBand(
   sign?: ArrayLike<number>,
   upperBlocks?: Uint16Array,
   lowerBlocks?: Uint16Array,
+  isolated?: (x: number, y: number) => void,
 ): string {
   let path = "",
     top = "",
@@ -97,6 +98,16 @@ export function encodeBand(
     }
     first = next;
   };
+  // A finite run of one sample has no fill area. Let the caller mark its upper edge.
+  let runStart = start;
+  const finishRun = (end: number) => {
+    if (isolated && end === runStart + 1) {
+      const i = at(runStart);
+      isolated(px(i), py(high[i]!));
+    }
+    runStart = end + 1;
+    close();
+  };
   let rank = start;
   for (let column = 0; rank < end; column++) {
     const stop = stops?.[column] ?? end;
@@ -124,18 +135,26 @@ export function encodeBand(
       }
       const i = at(rank),
         value = high[i]!;
-      if (!Number.isFinite(value)) {
+      if (!Number.isFinite(value) || (low && !Number.isFinite(low[i]))) {
         flush(rank);
         first++;
-        close();
+        finishRun(rank);
         previousSign = 0;
         continue;
       }
       if (sign) {
         const direction = sign[i]!;
-        if (previousSign * direction < 0) {
+        if (direction && previousSign && (previousSign < 0) !== (direction < 0)) {
           flush(rank);
+          // Both lobes taper to the interpolated baseline, even across device columns.
+          const prev = at(rank - 1);
+          const fraction = 1 / (1 + Math.abs(direction / sign[prev]!));
+          const a = low ? py(low[prev]!) : +zero;
+          const b = low ? py(low[i]!) : +zero;
+          const crossing = (px(prev) + (px(i) - px(prev)) * fraction) + "," + (a + (b - a) * fraction);
+          top += "L" + crossing;
           close();
+          top = "M" + crossing;
         }
         if (direction) previousSign = direction;
       }
@@ -159,7 +178,7 @@ export function encodeBand(
     }
     flush(stop);
   }
-  close();
+  finishRun(end);
   return path;
 }
 

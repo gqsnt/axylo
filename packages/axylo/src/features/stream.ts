@@ -6,13 +6,20 @@ import { brandStreamDelta, inLineCallback } from "../charts/line-bridge.js";
 import type { LineOptions, LinePoint, LineState, LineStreamDelta } from "../charts/line.js";
 import { coordinate } from "../charts/cartesian-core.js";
 
+/** Options of `stream()`. */
 export interface StreamOptions {
+  /** Newest points kept, at least 2. Defaults to 600. */
   readonly keep?: number;
+  /** Number of series. Defaults to that of the mounted chart. */
   readonly series?: number;
 }
+/** `chart.stream`, on a chart with `stream()`. */
 export interface StreamCapability {
+  /** Adds one x position and one value per series. */
   append(x: number, ...ys: number[]): void;
+  /** Adds several positions, with one column of values per series. */
   appendBatch(xs: ArrayLike<number>, ys: readonly ArrayLike<number>[]): void;
+  /** Number of points in the window. */
   length(): number;
 }
 
@@ -121,7 +128,7 @@ function paintChunks(
   const first = parent.children[0];
   let chunks = first && groups.get(first);
   // A dash pattern must continue across chunk boundaries. Keep a single canonical path for it.
-  if (!chunks && state.options.data.series.some((s) => s.dash)) return false;
+  if (state.forced || colors.length > 8 || (!chunks && state.options.data.series.some((s) => s.dash))) return false;
   const previousKx = chunks?.kx ?? plot.width / (state.xDomain[1] - state.xDomain[0]);
   const drift = Math.abs(kx - previousKx);
   // The absolute tolerance for tiny slopes must still keep visible coordinates within rounding error.
@@ -254,6 +261,10 @@ const replacedFor = (host: object): Replaced => {
   return seen;
 };
 
+/**
+ * Appends live points to a line chart and keeps a sliding window of the newest. The window starts empty: pass the
+ * mounted points to `appendBatch()` first to keep them. Adds `chart.stream`.
+ */
 export function stream(
   opts: StreamOptions = {},
 ): FeaturePlugin<ShellHost<LineOptions, LinePoint, LineStreamDelta>, StreamCapability, "stream"> {

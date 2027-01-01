@@ -7,12 +7,12 @@ import type {
   ShellHost,
 } from "../shell/contracts.js";
 import { mount } from "../shell/index.js";
+import { DEFS_LAYER, frameLayer } from "../shell/layers.js";
 import type { TableDriver } from "../shell/runtime.js";
-import { explainPreset, svgChild, noHit } from "./basic-core.js";
+import { preservePreset, svgChild, noHit } from "./basic-core.js";
 import {
   axes,
   plotFor,
-  numberText,
   adoptSeriesMarks,
   retainSvg,
   updateSvg,
@@ -20,6 +20,9 @@ import {
 } from "./basic-cartesian.js";
 import {
   align,
+  restack,
+  stackAxes,
+  valueRange,
   alignedFocusCoords,
   alignedGeometry,
   alignedKeyOf,
@@ -35,9 +38,17 @@ import {
 import { bandWindow, encodeBand, indexBand } from "./band-path.js";
 import { alignedColumn, createAlignedLookup, groupedGrids, project, renderGridFrame } from "./cartesian-core.js";
 
+/** Options of `area()` and `themeRiver()`. */
 export interface AreaOptions extends CartesianOptions {
-  readonly data: { readonly x: ArrayLike<number>; readonly series: readonly AlignedSeries[] };
-  readonly stacked?: boolean;
+  /** Columns: one x position and one value per series for each row. Read in place, never copied. */
+  readonly data: {
+        /** Numbers, each once. Epoch milliseconds for time. */
+        readonly x: ArrayLike<number>;
+        /** One area each, from the bottom up when stacked. */
+        readonly series: readonly AlignedSeries[] };
+  /** Defaults to `overlay`. Use `normalized` for percentages, stacking each sign separately. */
+  readonly mode?: "overlay" | "stacked" | "normalized";
+  /** `wiggle` stacks the series around a flowing centre line, as a stream graph. Normalized stacks always start at zero. */
   readonly baseline?: "zero" | "wiggle";
 }
 export type AreaPoint = AlignedPoint;
@@ -54,6 +65,7 @@ const STOPS = [
   [1, 0.03],
 ] as const;
 
+/** The area chart type, for `mount()`, the framework packages and server rendering. */
 export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
   cssTheme: true,
   adoptSvg: adoptSeriesMarks,
@@ -62,16 +74,11 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
   defaultLookupMode: "x",
   prepare(options, sink) {
     const { data, baseline } = options;
-    const state = align(
-      options,
-      sink,
-      data.x,
-      undefined,
-      data.series,
-      !!options.stacked,
-      baseline === "wiggle",
-    );
+    const state = align(options, sink, data.x, undefined, data.series, baseline === "wiggle");
     return state ? { ok: true, dirty: 31, state: { ...state, options } } : { ok: false };
+  },
+  visibility(s, hidden) {
+    if (s.raw && (hidden.size || s.hidden?.size)) restack(s, hidden, s.options.yDomain && s.yDomain);
   },
   measureAndRender(state, env, svg, dirty) {
     if (!(dirty & 3) && state.plot) return;
@@ -82,7 +89,7 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
       svg,
       env,
       plot,
-      options,
+      stackAxes(state, options),
       state.sink,
       xDomain,
       yDomain,
@@ -97,19 +104,18 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
     // Sparse unstacked areas fade toward the baseline under a crisp top line; stacked, dense and forced-colors
     // areas keep solid fills, where a fade would blur the boundaries between bands or vanish.
     const n = x.length;
-    const fade = !options.stacked && !env.theme.forcedColors && n > 0 && n <= plot.width;
+    const fade = !state.positive && !env.theme.forcedColors && n > 0 && n <= plot.width;
     const valueY = (v: number): number => project(v, yDomain, plot.top + plot.height, -plot.height);
     const base = valueY(Math.min(yDomain[1], Math.max(yDomain[0], 0)));
     // Both paths share the same top for a fully visible, unsimplified band. Reuse each projected x
     // for the flat return edge so resizing does not reproject the band to draw the top line.
     const flat =
       fade &&
-      !state.positive &&
       n <= 2 * plot.width * ratio &&
       x[order?.[0] ?? 0]! >= xDomain[0] &&
       x[order?.[n - 1] ?? n - 1]! <= xDomain[1];
     if (groupedGrids.get(svg)?.(plotGroup, flat ? plot : null, state, dirty === 2)) return;
-    const defs = retainSvg(svg.children[0]!, 1);
+    const defs = retainSvg(frameLayer(svg, DEFS_LAYER)!, 1);
     const marks = retainSvg(plotGroup);
     const window = flat ? null : bandWindow(x, order, xDomain, yDomain, plot, ratio);
     // A complete nonnegative stack uses its unused negative total as the first, flat baseline.
@@ -124,6 +130,7 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
         : undefined;
     bands.forEach(({ start, end }, i) => {
       const upperBlocks = blocks && (blocks[i] ??= indexBand(end));
+      let top = "";
       let d = window
         ? encodeBand(
             window,
@@ -132,11 +139,11 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
             !shared && state.positive ? state.ys[i] : undefined,
             upperBlocks,
             blocks?.[i - 1],
+            fade ? undefined : (x, y) => { top += `M${x},${y}h0`; },
           )
         : "";
       if (!flat && !d) return;
-      let top = "",
-        lo = Infinity,
+      let lo = Infinity,
         hi = -Infinity;
       if (fade) {
         let run = "",
@@ -144,7 +151,7 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
           lastX = 0;
         const close = (): void => {
           if (!run) return;
-          top += run;
+          top += run + (firstX === lastX ? "h0" : "");
           // Only the two endpoints affect a straight return along the zero baseline.
           if (flat) d += `${run}L${lastX},${base}${firstX === lastX ? "" : `L${firstX},${base}`}Z`;
           run = "";
@@ -152,7 +159,7 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
         for (let rank = 0; rank < n; rank++) {
           const k = sourceIndex(state, rank),
             v = end[k]!;
-          if (v - v !== 0) {
+          if (!Number.isFinite(v)) {
             close();
             continue;
           }
@@ -170,6 +177,18 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
       // The group owns the visibility of both paths across fade and solid modes.
       const g = marks.child(i, "g", { "data-series": i });
       const fill = g.children[0] ?? svgChild(g, "path", { class: "axylo-area" });
+      if (top) {
+        const line = g.children[1] ?? svgChild(g, "path", {});
+        updateSvg(line, {
+          class: fade ? "axylo-area-line" : "axylo-area-dot",
+          d: top,
+          stroke: color,
+          fill: "none",
+          "stroke-width": fade ? 2 : 3,
+          "stroke-linejoin": "round",
+          "stroke-linecap": "round",
+        });
+      } else g.children[1]?.remove();
       if (!fade) {
         updateSvg(fill, {
           d,
@@ -178,7 +197,6 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
           stroke: color,
           "stroke-width": 1,
         });
-        g.children[1]?.remove();
         return;
       }
       // The strongest tint sits at the extreme farthest from zero, so negative areas mirror downward.
@@ -206,22 +224,12 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
         "fill-opacity": null,
         "stroke-width": null,
       });
-      const line =
-        g.children[1] ??
-        svgChild(g, "path", {
-          class: "axylo-area-line",
-          fill: "none",
-          "stroke-width": 2,
-          "stroke-linejoin": "round",
-          "stroke-linecap": "round",
-        });
-      updateSvg(line, { d: top, stroke: color });
     });
     defs.finish();
     marks.finish();
   },
   summary: (s) =>
-    `${s.options.label ?? "Area chart"}: ${s.ys.length} series, ${s.x.length} x positions, value axis from ${numberText(s.yDomain[0])} to ${numberText(s.yDomain[1])}.`,
+    `${s.options.label ?? "Area chart"}: ${s.ys.length} series, ${s.x.length} x positions, ${valueRange(s)}`,
   readPoint: alignedReading,
   navigate: alignedNavigate,
   table: alignedTable,
@@ -238,7 +246,7 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
       plot,
     );
     return {
-      describe: (index: number) => alignedColumn(state, index, numberText),
+      describe: (index: number) => alignedColumn(state, index),
       hit(px, py, mode) {
         if (
           px < plot.left ||
@@ -275,7 +283,7 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
     const dots = [];
     for (const k of series) {
       const v = s.bands[k]?.end[i];
-      if (v !== undefined && v - v === 0)
+      if (v !== undefined && Number.isFinite(v))
         dots.push({
           x,
           y: project(v, s.yDomain, plot.top + plot.height, -plot.height),
@@ -291,6 +299,7 @@ export const areaDriver: TableDriver<AreaOptions, AreaState, AreaPoint> = {
 export type AreaHost = ShellHost<AreaOptions, AreaPoint>;
 type AreaFeature = AnyFeature<AreaHost>;
 
+/** Mounts an area chart into `element`, with only the features you pass. */
 export function area<const Features extends readonly AreaFeature[]>(
   element: HTMLElement,
   options: AreaOptions,
@@ -298,6 +307,7 @@ export function area<const Features extends readonly AreaFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<AreaOptions, AreaPoint, CapabilitiesOf<Features>>;
+/** Mounts an area chart into `element`, with only the features you pass. */
 export function area<const Features extends readonly AreaFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: AreaOptions,
@@ -322,6 +332,7 @@ export function themeRiver<const Features extends readonly AreaFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<AreaOptions, AreaPoint, CapabilitiesOf<Features>>;
+/** Mounts a stream graph into `element`, with only the features you pass. */
 export function themeRiver<const Features extends readonly AreaFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: AreaOptions,
@@ -335,7 +346,7 @@ export function themeRiver(
   options: AreaOptions,
   extra?: Omit<MountOptions<AreaOptions, readonly AreaFeature[] | undefined>, "options">,
 ): ShellChart<AreaOptions, AreaPoint> {
-  const chart = area(element, { ...options, stacked: true, baseline: "wiggle" }, extra);
-  if (__DEV__) explainPreset(chart, "themeRiver", { stacked: true, baseline: "wiggle" });
+  const chart = area(element, { ...options, mode: "stacked", baseline: "wiggle" }, extra);
+  preservePreset(chart, "themeRiver", { mode: "stacked", baseline: "wiggle" });
   return chart;
 }

@@ -16,13 +16,15 @@ import {
 const NON_CARTESIAN =
   /^(donut|pie|sunburst|icicle|radar|polarBar|gauge|sankey|chord|graph|funnel|choropleth|tree(map)?|bullet|parallel)$/;
 
+/** Options of `crosshair()`. */
 export interface CrosshairOptions {
   /** Which guideline(s) to draw: 'x' (vertical, default), 'y' (horizontal), or 'both'. */
   readonly axis?: "x" | "y" | "both";
-  /** Follow the datum's coordinates instead of the pointer when the reading supplies both. */
+  /** Follow the datum's coordinates instead of the pointer when the reading supplies both (default false). */
   readonly snap?: boolean;
 }
 
+/** Draws a guideline at the pointer. Charts without axes, such as pies, ignore it. */
 export function crosshair(
   opts: CrosshairOptions = {},
 ): FeaturePlugin<PointerHost, void, "crosshair"> {

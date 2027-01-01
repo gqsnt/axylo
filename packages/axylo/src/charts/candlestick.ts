@@ -9,6 +9,7 @@ import type {
   ShellChart,
   ShellHost,
 } from "../shell/contracts.js";
+import { FRAME_LAYERS, frameLayer, X_AXIS_LAYER } from "../shell/layers.js";
 import { setAttr, svgNode, type NumberText, type TableDriver } from "../shell/runtime.js";
 import { mountCssChart as mount } from "./basic-core.js";
 import { navigateIndex, noHit, pageOf, report, wrapPrepared } from "./basic-core.js";
@@ -31,15 +32,23 @@ import { domainOf, lowerBound, project, type Domain, type Plot } from "./cartesi
 import { beginMarks } from "./extension-core.js";
 import { BG_INK } from "./polar-core.js";
 
+/** Options of `candlestick()`. */
 export interface CandlestickOptions extends CartesianOptions {
   /** Columns are borrowed, never copied. */
   readonly x: ArrayLike<number>;
+  /** First price of each period. */
   readonly open: ArrayLike<number>;
+  /** Highest price of each period. */
   readonly high: ArrayLike<number>;
+  /** Lowest price of each period. */
   readonly low: ArrayLike<number>;
+  /** Last price of each period. */
   readonly close: ArrayLike<number>;
+  /** Drawn as bars in a pane under the prices. */
   readonly volume?: ArrayLike<number>;
+  /** Paint when the close is at or above the open. Defaults to `#2a9d58`. */
   readonly upColor?: string;
+  /** Paint when the close is below the open. Defaults to `#d1495b`. */
   readonly downColor?: string;
 }
 export interface CandlestickPoint {
@@ -62,6 +71,7 @@ interface CandlestickState {
   readonly finiteX: number;
   readonly shown: number;
   readonly xDomain: Domain;
+  readonly range: Domain;
   readonly yDomain: Domain;
   readonly maxVolume: number;
   /** Only a new layout stales the lookup; both panes use this full plot. */
@@ -122,6 +132,7 @@ function pointOf(s: CandlestickState, rank: number): CandlestickPoint {
   };
 }
 
+/** The candlestick chart type, for `mount()`, the framework packages and server rendering. */
 export const candlestickDriver: TableDriver<
   CandlestickOptions,
   CandlestickState,
@@ -240,11 +251,19 @@ export const candlestickDriver: TableDriver<
       __DEV__ ? "Non-finite volume bars are left out." : "",
     );
     if (options.strict && (bad || ohlc || neg || badVol)) return { ok: false };
+    const order = sorted ? null : sortFiniteX(x);
+    let extent = domainOf(xmin, xmax, false);
+    if (!options.xDomain && xmin < xmax) {
+      const at = (rank: number) => x[order?.[rank] ?? rank]!;
+      const left = xmin - (at(lowerBound(finiteX, xmin, at, true)) - xmin) / 2;
+      const right = xmax + (xmax - at(lowerBound(finiteX, xmax, at) - 1)) / 2;
+      extent = [fin(left) ? left : xmin, fin(right) ? right : xmax];
+    }
     return wrapPrepared({
       options,
       formatX: xReadout(options, sink),
       sink,
-      order: sorted ? null : sortFiniteX(x),
+      order,
       omitted,
       finiteX,
       shown: n - bad - ohlc,
@@ -253,7 +272,8 @@ export const candlestickDriver: TableDriver<
       pricePlot: null,
       first: 0,
       end: 0,
-      xDomain: options.xDomain ?? domainOf(xmin, xmax),
+      range: options.xDomain ?? (xmin <= xmax ? [xmin, xmax] as const : extent),
+      xDomain: options.xDomain ?? extent,
       yDomain: options.yDomain ?? domainOf(ymin, ymax),
     });
   },
@@ -287,7 +307,8 @@ export const candlestickDriver: TableDriver<
         undefined,
         true,
       ),
-      xg = svg.children[2];
+      xg = frameLayer(svg, X_AXIS_LAYER);
+    if (o.xAxis?.label) full.height -= 18;
     const plotLeft = (full.left = price.left),
       plotWidth = (full.width = price.width);
     if (xg) setAttr(xg, "transform", pane ? `translate(0,${full.height - price.height})` : null);
@@ -304,9 +325,6 @@ export const candlestickDriver: TableDriver<
       dense = n > plotWidth,
       body = Math.max(1, (plotWidth / n) * 0.7),
       half = body / 2,
-      rbw = dense ? 1 : round(body),
-      riw = round(body - 2),
-      hollow = !dense && body >= 4,
       right = plotLeft + plotWidth,
       base = full.top + full.height,
       // Keep the original operation order at clipping boundaries.
@@ -333,11 +351,7 @@ export const candlestickDriver: TableDriver<
     // direction survives colour-vision deficiency, greyscale print and forced colours: the two
     // default inks are only 1.26:1 apart in luminance. Bodies keep their full outline; a
     // background-coloured inset (bodies[1]) leaves a 1px rim in the rising ink and hides the wick.
-    const outerAcross = `h${rbw}`,
-      outerBack = `h${-rbw}Z`,
-      innerAcross = `h${riw}`,
-      innerBack = `h${-riw}Z`,
-      bodies = ["", "", ""],
+    const bodies = ["", "", ""],
       bars = pane ? ["", "", ""] : null;
     let wicks = "",
       saturated = 0,
@@ -353,15 +367,16 @@ export const candlestickDriver: TableDriver<
       cc: number,
       hi: number,
       lo: number,
+      w = 1,
     ): number => {
       // 0 rising, 2 falling: the index of its body path.
       const direction = cc >= oo ? 0 : 2,
         top = py(direction ? oo : cc),
         height = Math.max(1, py(direction ? cc : oo) - top);
       wicks += `M${round(cx)},${round(py(hi))}V${round(py(lo))}`;
-      bodies[direction] += `M${round(left)},${round(top)}${outerAcross}v${round(height)}${outerBack}`;
-      if (!direction && hollow && height >= 3)
-        bodies[1] += `M${round(left + 1)},${round(top + 1)}${innerAcross}v${round(height - 2)}${innerBack}`;
+      bodies[direction] += `M${round(left)},${round(top)}h${w}v${round(height)}h${-w}Z`;
+      if (!direction && w >= 4 && height >= 3)
+        bodies[1] += `M${round(left + 1)},${round(top + 1)}h${round(w - 2)}v${round(height - 2)}h${round(2 - w)}Z`;
       return direction;
     };
     if (!dense) {
@@ -370,24 +385,25 @@ export const candlestickDriver: TableDriver<
           const i = row(rank);
           if (!omitted || !omittedAt(omitted, i)) maxVol = Math.max(maxVol, volumeAt(i));
         }
+      let previous = first ? px(first - 1) : -Infinity;
+      let current = first < end ? px(first) : Infinity;
       for (let rank = first; rank < end; rank++) {
         const i = row(rank);
+        const cx = current;
+        current = rank + 1 < finiteX ? px(rank + 1) : Infinity;
+        const pitch = Math.min(cx - previous, current - cx);
+        previous = cx;
         if (omitted && omittedAt(omitted, i)) continue;
-        const cx = projectX(x[i]!),
-          left = cx - half,
-          direction = draw(cx, left, open[i]!, close[i]!, high[i]!, low[i]!);
+        const w = Math.max(0.01, round(Math.min(body, pitch * 0.7))),
+          left = cx - w / 2,
+          direction = draw(cx, left, open[i]!, close[i]!, high[i]!, low[i]!, w);
         if (maxVol) {
           const v = volumeAt(i);
           if (v < 0) continue;
           // The volume layer sits outside the price clip.
-          const entering = windowed && (cx < plotLeft || cx > right);
-          const vl = entering ? Math.max(plotLeft, left) : left;
-          drawVolume(
-            direction,
-            vl,
-            entering ? round(Math.min(right, left + body) - vl) : rbw,
-            v,
-          );
+          const vl = Math.max(plotLeft, left);
+          const span = round(Math.min(right, left + w) - vl);
+          if (span > 0) drawVolume(direction, vl, span, v);
         }
       }
     } else if (first < end) {
@@ -469,8 +485,8 @@ export const candlestickDriver: TableDriver<
     paintBodies(marks, "candle", bodies, colors);
     let volume: Element | undefined;
     let overlay: Element | null = null;
-    // The shared Cartesian frame reserves slots 0–4 before the volume and overlay layers.
-    for (let i = 5, child; (child = svg.children[i]); i++) {
+    // The volume and overlay layers follow the shared frame.
+    for (let i = FRAME_LAYERS, child; (child = svg.children[i]); i++) {
       const cls = child.getAttribute("class");
       if (cls === "axylo-volume") volume = child;
       else if (cls === "axylo-overlay") overlay = child;
@@ -486,7 +502,7 @@ export const candlestickDriver: TableDriver<
   summary(s) {
     const { shown } = s;
     const n = s.options.x.length;
-    return `${s.options.label ?? "Candlestick chart"}: ${n} candles${shown < n ? `, ${shown} drawn` : ""}, x from ${numberText(s.xDomain[0])} to ${numberText(s.xDomain[1])}, prices from ${numberText(s.yDomain[0])} to ${numberText(s.yDomain[1])}${s.options.volume ? `, volume up to ${numberText(s.maxVolume)}` : ""}.`;
+    return `${s.options.label ?? "Candlestick chart"}: ${n} candles${shown < n ? `, ${shown} drawn` : ""}, x from ${numberText(s.range[0])} to ${numberText(s.range[1])}, prices from ${numberText(s.yDomain[0])} to ${numberText(s.yDomain[1])}${s.options.volume ? `, volume up to ${numberText(s.maxVolume)}` : ""}.`;
   },
   readPoint(s, index) {
     if (!inRange(index, s.options.x.length)) return null;
@@ -565,6 +581,7 @@ export const candlestickDriver: TableDriver<
 export type CandlestickHost = ShellHost<CandlestickOptions, CandlestickPoint>;
 type CandlestickFeature = AnyFeature<CandlestickHost>;
 
+/** Mounts a candlestick chart into `element`, with only the features you pass. */
 export function candlestick<const Features extends readonly CandlestickFeature[]>(
   element: HTMLElement,
   options: CandlestickOptions,
@@ -572,6 +589,7 @@ export function candlestick<const Features extends readonly CandlestickFeature[]
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<CandlestickOptions, CandlestickPoint, CapabilitiesOf<Features>>;
+/** Mounts a candlestick chart into `element`, with only the features you pass. */
 export function candlestick<
   const Features extends readonly CandlestickFeature[] | undefined = undefined,
 >(

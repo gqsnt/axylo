@@ -133,6 +133,16 @@ describe("dependencies between the packages", () => {
   const siblings = (deps: Record<string, string> = {}) =>
     Object.entries(deps).filter(([name]) => (NAMES as string[]).includes(name));
 
+  it.each(COMPANIONS.filter(name => name !== "@axylo/ssr"))("%s has no path to the server package", (name) => {
+    const reachable = new Set<PackedName>([name]);
+    for (const dependency of reachable) {
+      const pkg = packedJson(dependency);
+      const edges = { ...pkg.dependencies, ...pkg.optionalDependencies, ...pkg.peerDependencies };
+      for (const sibling of NAMES) if (sibling in edges) reachable.add(sibling);
+    }
+    expect([...reachable]).not.toContain("@axylo/ssr");
+  });
+
   it("axylo has none", () => {
     const pkg = packedJson("axylo");
     expect(pkg.dependencies).toBeUndefined();

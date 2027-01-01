@@ -1,7 +1,9 @@
 import { line as leanLine, type LineOptions } from "../charts/line.js";
 import type { EditorialLine, EditorialLineOptions } from "../charts/line-bridge.js";
 import { color, nameOf } from "../charts/basic-core.js";
+import { autoDash } from "../charts/cartesian-core.js";
 import { mountOf } from "../shell/runtime.js";
+import { frameLayer, SERIES_LAYER } from "../shell/layers.js";
 import { elementRoot } from "../theme/root.js";
 import {
   dashSwatch,
@@ -39,7 +41,7 @@ const lineReadout = {
   },
 } as const;
 
-function lineItems(raw: unknown): Item[] {
+function lineItems(raw: unknown, forced?: boolean): Item[] {
   return (raw as LineOptions).data.series.map((s, index) => ({
     source: s,
     name: nameOf(s.name, index),
@@ -47,7 +49,7 @@ function lineItems(raw: unknown): Item[] {
     kind: 0,
     visible: true,
     color: s.color ?? color(index),
-    dash: s.dash,
+    dash: s.dash ?? autoDash(index, forced),
   }));
 }
 
@@ -70,7 +72,7 @@ function paletteSwatch(doc: Document, item: Item): SVGElement | null {
 }
 
 function lineMarks(svg: SVGSVGElement, items: Item[]): void {
-  for (const mark of svg.children[4]?.children ?? []) {
+  for (const mark of frameLayer(svg, SERIES_LAYER)?.children ?? []) {
     const index = mark.getAttribute("data-series");
     if (index !== null) paintVisible(mark, items[+index]);
   }
@@ -82,19 +84,24 @@ const lineLegend = {
     const root = elementRoot(host.element);
     const styled =
       adoptFeelCss(root, AXYLO_LINE_LEGEND_CSS + EDITORIAL_CSS) || hasLinkedFeelCss(root);
-    return setupLegend(host, 2, lineItems, styled ? paletteSwatch : lineSwatch, lineMarks);
+    const forced = host.element.ownerDocument.defaultView?.matchMedia?.("(forced-colors: active)");
+    return setupLegend(host, 2, raw => lineItems(raw, forced?.matches), styled ? paletteSwatch : lineSwatch, lineMarks);
   },
 } as const;
 
 const defaults = [lineReadout, snappedLineGuide, lineLegend] as const;
 
 function editorialOptions(o: EditorialLineOptions): LineOptions {
-  const { title, subtitle, source, time, unit, ...rest } = o;
+  if (__DEV__ && (!o?.data?.series || o.data.series.some(s => !s))) return o;
+  const { time, unit } = o;
+  const rest = { ...o };
   if (!rest.yFormat && !rest.yAxis?.format)
     rest.yAxis = { ...rest.yAxis, format: unit ? (v) => compactNumber(v, unit) : compactNumber };
   if (time && !rest.xFormat && !rest.xAxis?.format && !rest.xAxis?.ticks) {
     const config = time === true ? undefined : time;
-    rest.xAxis = { ...rest.xAxis, ...calendarAxis(config?.timeZone, config?.locale) };
+    const calendar = calendarAxis(config?.timeZone, config?.locale);
+    // A data commit can refresh the table and keyboard reading in the same frame as the ticks.
+    rest.xAxis = { ...rest.xAxis, ticks: calendar.ticks, format: calendar.read, tickFormat: calendar.format };
   }
   return rest;
 }
@@ -103,14 +110,20 @@ export const line = ((
   element: HTMLElement,
   options: EditorialLineOptions,
   extras?: Parameters<typeof leanLine>[2],
-) =>
-  leanLine(
+) => {
+  const chart = leanLine(
     element,
     editorialOptions(options),
     extras?.features !== undefined
       ? extras
       : {
           ...extras,
-          features: [...defaults, editorial(options)],
+          features: [...defaults, editorial({}, true)],
         },
-  )) as EditorialLine;
+  );
+  if (chart) {
+    const update = chart.update;
+    Object.assign(chart, { update: (next: EditorialLineOptions) => update(editorialOptions(next)) });
+  }
+  return chart;
+}) as EditorialLine;

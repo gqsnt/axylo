@@ -3,6 +3,7 @@ import type { ChartGeometry, FeaturePlugin, ShellEvent } from "../shell/contract
 import { mountOf, setAttr, setAttrs, svgNode, svgOf, type MountRecord } from "../shell/runtime.js";
 import type { PolarOptions, PolarState } from "../charts/donut.js";
 import type { FunnelState } from "../charts/funnel.js";
+import { frameLayer, SERIES_LAYER } from "../shell/layers.js";
 import { htmlEl } from "./pointer-frame.js";
 import { elementRoot } from "../theme/root.js";
 import { adoptFeelCss, AXYLO_FEEL_FULL_LEGEND_CSS } from "../theme/feel-css.js";
@@ -174,7 +175,7 @@ export function createLegend(
       const inner = mountOf(chart);
       const retainedLine = inner?.kind === "line" && inner.driver.preservesOverlay;
       const paint = (svg: SVGSVGElement, items: Item[], changed: boolean) => {
-        const children = retainedLine ? svg.children[4]?.children : undefined;
+        const children = retainedLine ? frameLayer(svg, SERIES_LAYER)?.children : undefined;
         const marks = paintedMarks.get(svg);
         if (
           !changed &&
@@ -209,12 +210,17 @@ export function createLegend(
 
 let titleCounter = 0;
 
+/** Options of `title()`. */
 export interface TitleOptions {
+  /** Heading above the plot. */
   readonly title: string;
+  /** Line under the title. */
   readonly subtitle?: string;
 }
 
+/** `chart.title`, on a chart with `title()`. */
 export interface TitleCapability {
+  /** Replaces both lines. */
   setTitle(title: string, subtitle?: string): void;
 }
 
@@ -272,38 +278,67 @@ export function createTitle(
 // annotations()
 // ---------------------------------------------------------------------------
 
+/** A rule across the plot at one value. */
 export interface LineAnnotation {
+  /** A rule. */
   readonly kind: "line";
+  /** The value axis of a dual-axis chart. Defaults to `left`. */
+  readonly yAxis?: "left" | "right";
+  /** The axis `value` is on. */
   readonly axis: "x" | "y";
+  /** Where the rule is. */
   readonly value: number;
+  /** Text beside it. */
   readonly label?: string;
+  /** Any CSS paint. Defaults to the reference colour of the theme. */
   readonly color?: string;
 }
 
+/** A shaded range across the plot. */
 export interface BandAnnotation {
+  /** A shaded range. */
   readonly kind: "band";
+  /** The value axis of a dual-axis chart. Defaults to `left`. */
+  readonly yAxis?: "left" | "right";
+  /** The axis `from` and `to` are on. */
   readonly axis: "x" | "y";
+  /** Start of the range. */
   readonly from: number;
+  /** End of the range. */
   readonly to: number;
+  /** Text beside it. */
   readonly label?: string;
+  /** Any CSS paint. Defaults to the reference colour of the theme. */
   readonly color?: string;
 }
 
+/** A labelled dot. */
 export interface PointAnnotation {
+  /** A mark on one position. */
   readonly kind: "point";
+  /** The value axis of a dual-axis chart. Defaults to `left`. */
+  readonly yAxis?: "left" | "right";
+  /** Position on the x axis. */
   readonly x: number;
+  /** Position on the value axis. */
   readonly y: number;
+  /** Text beside it. */
   readonly label: string;
+  /** Any CSS paint. Defaults to the reference colour of the theme. */
   readonly color?: string;
 }
 
 export type AnnotationItem = LineAnnotation | BandAnnotation | PointAnnotation;
 
+/** Options of `annotations()`. */
 export interface AnnotationsOptions {
+  /** What to draw. */
   readonly items: readonly AnnotationItem[];
 }
 
+/** `chart.annotations`, on a chart with `annotations()`. */
 export interface AnnotationsCapability {
+  /** Replaces every annotation. */
   set(items: readonly AnnotationItem[]): void;
 }
 
@@ -317,6 +352,7 @@ function appendSvg<K extends keyof SVGElementTagNameMap>(
   return node;
 }
 
+/** Draws reference lines, bands and points over the plot. Adds `chart.annotations`. */
 export function annotations(
   opts: AnnotationsOptions = { items: [] },
 ): FeaturePlugin<ChromeHost, AnnotationsCapability, "annotations"> {
@@ -345,7 +381,8 @@ export function annotations(
           bottom = top + height;
         g.replaceChildren();
         const placed: [left: number, right: number, baseline: number][] = [];
-        const project = (v: number, x: boolean): number => {
+        const project = (v: number, x: boolean, axis?: "left" | "right"): number => {
+          if (!x && axis === "right") return geom.projectYRight?.(v) ?? NaN;
           const fn = x ? geom.projectX : geom.projectY;
           if (fn) return fn.call(geom, v);
           const [lo, hi] = (x ? geom.xDomain : geom.yDomain) ?? [NaN, NaN];
@@ -357,7 +394,7 @@ export function annotations(
           let x: number, y: number;
           if (kind === "point") {
             x = project(item.x, true);
-            y = project(item.y, false);
+            y = project(item.y, false, item.yAxis);
             if (!(x >= left && x <= right && y >= top && y <= bottom)) continue;
             appendSvg(g, "circle", { class: cls, cx: x, cy: y, r: 4, fill: color });
             x += 6;
@@ -367,8 +404,8 @@ export function annotations(
             const low = isX ? left : top,
               high = isX ? right : bottom;
             const line = kind === "line";
-            const a = project(line ? item.value : item.from, isX);
-            const b = line ? a : project(item.to, isX);
+            const a = project(line ? item.value : item.from, isX, item.yAxis);
+            const b = line ? a : project(item.to, isX, item.yAxis);
             const start = Math.max(low, Math.min(a, b));
             const span = Math.min(high, Math.max(a, b)) - start;
             if (!(line ? span === 0 : Number.isFinite(a + b) && span > 0)) continue;

@@ -3,6 +3,6 @@
   "private": true,
   "description": "A page that loads the script-tag files. The test serves node_modules/axylo/dist as a CDN would serve the published package; scripts/pack.mjs runs `npm install --offline` here.",
   "dependencies": {
-    "axylo": "file:../../.packed/axylo-1.0.0.tgz"
+    "axylo": "file:../../.packed/axylo-1.1.0.tgz"
   }
 }

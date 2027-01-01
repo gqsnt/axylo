@@ -52,26 +52,26 @@ export function tightenCss(css) {
 }
 
 /**
- * The combined sheet is a run of top-level `@layer axylo{…}` blocks (base, then each feel part). Adjacent blocks
- * of one layer are one block, so the run becomes one: same cascade, fewer bytes. Only a brace that closes a
- * depth-0 layer block directly followed by another is joined; strings are skipped.
+ * The combined sheet is a run of top-level `@layer axylo{…}` blocks (base, then each feel part) with a few
+ * unlayered rules between them. The layer blocks become one, followed by the unlayered rules in their order. An
+ * unlayered rule beats a layered one wherever either stands, so the cascade is the same for fewer bytes.
  */
 export function joinLayers(css) {
   const open = '@layer axylo{';
-  let out = '', depth = 0, quote = '';
+  let layered = '', rest = '', start = 0, depth = 0, quote = '';
   for (let i = 0; i < css.length; i++) {
     const c = css[i];
     if (quote) { if (c === quote) quote = ''; }
     else if (c === '"' || c === "'") quote = c;
     else if (c === '{') depth++;
-    else if (c === '}' && --depth === 0 && css.startsWith(open, i + 1) && out.startsWith(open)) {
-      i += open.length;
-      depth = 1;
-      continue;
+    else if (c === '}' && --depth === 0) {
+      const block = css.slice(start, i + 1);
+      if (block.startsWith(open)) layered += block.slice(open.length, -1);
+      else rest += block;
+      start = i + 1;
     }
-    out += c;
   }
-  return out;
+  return (layered && `${open}${layered}}`) + rest + css.slice(start);
 }
 
 /**
@@ -182,7 +182,7 @@ export const TOP_ENTRIES = Object.fromEntries(['index', 'cartesian', 'finance', 
   .map(n => [n, `packages/axylo/src/${n}.ts`]));
 
 /** Every ESM entry, built as one shared chunk graph per flavour so the subpaths share code instead of copying it. */
-export const ESM_ENTRIES = { ...TOP_ENTRIES, shell: 'packages/axylo/src/shell/index.ts', 'shell/adopt': 'packages/axylo/src/shell/adopt.ts', 'features/styles': 'packages/axylo/src/features/styles.ts',
+export const ESM_ENTRIES = { ...TOP_ENTRIES, shell: 'packages/axylo/src/shell/index.ts', hydrate: 'packages/axylo/src/hydrate.ts', 'features/styles': 'packages/axylo/src/features/styles.ts',
   ...Object.fromEntries(['charts/line', 'charts/treemap', 'charts/sunburst', 'charts/area', 'charts/bar', 'charts/histogram', 'charts/scatter', 'charts/donut', 'charts/pie', 'charts/cartesian', 'charts/candlestick', 'charts/heatmap', 'charts/bubble', 'charts/waterfall', 'charts/lollipop', 'charts/dumbbell', 'charts/slope', 'charts/calendar', 'charts/radar', 'charts/polar-bar', 'charts/gauge', 'charts/bullet', 'charts/funnel', 'charts/sankey', 'charts/chord', 'charts/tree', 'charts/graph', 'charts/parallel', 'charts/boxplot', 'charts/violin', 'charts/ridgeline', 'charts/horizon', 'charts/compact', 'charts/line-base', 'features/regular-x', 'features/tooltip', 'features/crosshair', 'features/animate', 'features/interactive', 'features/zoom', 'features/brush', 'features/chrome', 'features/external-css', 'features/stream', 'features/time', 'features/rows'].map(n => [n, `packages/axylo/src/${n}.ts`])) };
 
 const COMPANIONS = [
@@ -192,7 +192,8 @@ const COMPANIONS = [
   },
   {
     dir: 'packages/web-components',
-    entries: { index: 'packages/web-components/src/index.ts' },
+    // react, preact and solid hold JSX typings. Their JavaScript is empty, so that importing them never fails.
+    entries: Object.fromEntries(['index', 'react', 'preact', 'solid'].map(n => [n, `packages/web-components/src/${n}.ts`])),
   },
   {
     dir: 'packages/framework-core',
@@ -203,7 +204,9 @@ const COMPANIONS = [
     dir: 'packages/react',
     adapter: true,
     entries: { index: 'packages/react/src/index.ts' },
-    external: ['axylo', 'axylo/*', '@axylo/*', 'react'],
+    external: ['axylo', 'axylo/*', '@axylo/*', 'react', 'react-dom'],
+    // Lets React Server Components import the charts without a client wrapper of their own.
+    banner: { js: '"use client";' },
   },
   {
     dir: 'packages/vue',
@@ -288,12 +291,13 @@ async function main() {
     // esbuild's whitespace minifier drops PURE comments needed by downstream bundlers.
     const prodMinify = spec.adapter ? { minifyIdentifiers: true, minifySyntax: true } : { minify: true };
     await Promise.all([
-      { outdir: path.join(companionDist, 'prod'), ...prodMinify, define: PRODUCTION },
-      { outdir: path.join(companionDist, 'dev'), define: DEVELOPMENT },
+      { outdir: path.join(companionDist, 'prod'), ...prodMinify, define: PRODUCTION, conditions: ['production'] },
+      { outdir: path.join(companionDist, 'dev'), define: DEVELOPMENT, conditions: ['development'] },
     ].map(flavour => build({
       ...common,
       entryPoints: spec.entries,
       external: spec.external ?? ['axylo', 'axylo/*'],
+      banner: spec.banner,
       splitting: true,
       format: 'esm',
       chunkNames: 'chunks/[name]-[hash]',

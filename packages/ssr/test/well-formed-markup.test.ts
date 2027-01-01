@@ -248,6 +248,7 @@ describe("hydrating a figure whose label lost a character on the server", () => 
           "aria-label": "Trace one",
           "aria-describedby": "w20-summary",
           "data-axylo-ssr": "1",
+          "data-axylo-v": "1",
           "data-axylo-driver": "line 1 en",
         },
         [

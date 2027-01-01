@@ -2,6 +2,8 @@ import { violin } from "axylo";
 
 violin(document.getElementById("chart")!, {
   label: "Session length by plan (minutes)",
+  // A session cannot last less than no time, so each shape stops at its samples.
+  trim: true,
   series: [
     { name: "Free", values: [2, 3, 3, 4, 5, 5, 6, 7, 8, 9, 11, 14] },
     { name: "Pro", values: [6, 8, 10, 12, 13, 14, 15, 16, 18, 21, 24, 30] },

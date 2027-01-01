@@ -33,23 +33,35 @@ import {
 
 export type WaterfallKind = "delta" | "subtotal" | "total";
 export interface WaterfallStep {
+  /** Name of the bar. */
   readonly label: string;
+  /** The change this step adds. A subtotal or total can leave it out. */
   readonly value?: number;
+  /** Defaults to `delta`. A subtotal or total draws the running total from zero. */
   readonly kind?: WaterfallKind;
+  /** Any CSS paint. Defaults to a colour for increases, decreases or totals. */
   readonly color?: string;
 }
-type WaterfallData =
-  | { readonly steps: readonly WaterfallStep[] }
-  | {
-      readonly categories: readonly string[];
-      readonly values: ArrayLike<number>;
-      readonly kinds?: readonly WaterfallKind[];
-    };
+type WaterfallData = {
+  /** The bars, in reading order. */
+  readonly steps: readonly WaterfallStep[];
+} | {
+  /** Names of the bars, when the data is in columns. */
+  readonly categories: readonly string[];
+  /** One change per category. */
+  readonly values: ArrayLike<number>;
+  /** What each bar is. Defaults to `delta` for all. */
+  readonly kinds?: readonly WaterfallKind[];
+};
 interface WaterfallSettings extends CartesianOptions {
+  /** Defaults to `vertical`. */
   readonly orientation?: "vertical" | "horizontal";
 }
-export type WaterfallOptions = WaterfallSettings &
-  (WaterfallData | { readonly data: WaterfallData });
+/** Options of `waterfall()`. */
+export type WaterfallOptions = WaterfallSettings & (WaterfallData | {
+  /** The data as one object, in place of the same fields at the top level. */
+  readonly data: WaterfallData;
+});
 export interface WaterfallPoint {
   readonly index: number;
   readonly label: string;
@@ -87,6 +99,7 @@ const pointOf = (s: WaterfallState, index: number): WaterfallPoint => ({
   total: s.total[index]!,
 });
 
+/** The waterfall chart type, for `mount()`, the framework packages and server rendering. */
 export const waterfallDriver: TableDriver<WaterfallOptions, WaterfallState, WaterfallPoint> = {
   cssTheme: true,
   adoptSvg: true,
@@ -332,6 +345,7 @@ export const waterfallDriver: TableDriver<WaterfallOptions, WaterfallState, Wate
 export type WaterfallHost = ShellHost<WaterfallOptions, WaterfallPoint>;
 type WaterfallFeature = AnyFeature<WaterfallHost>;
 
+/** Mounts a waterfall chart into `element`, with only the features you pass. */
 export function waterfall<const Features extends readonly WaterfallFeature[]>(
   element: HTMLElement,
   options: WaterfallOptions,
@@ -339,6 +353,7 @@ export function waterfall<const Features extends readonly WaterfallFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<WaterfallOptions, WaterfallPoint, CapabilitiesOf<Features>>;
+/** Mounts a waterfall chart into `element`, with only the features you pass. */
 export function waterfall<
   const Features extends readonly WaterfallFeature[] | undefined = undefined,
 >(

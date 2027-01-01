@@ -34,6 +34,8 @@ export function OrdersChart(props: { options: LineOptions }) {
 
 The chart updates when `options` is a new object. Create `features` once, because a new array mounts the chart again. To draw into an element of your own, use `createAxyloChart(element, config)` with two accessors.
 
+While data loads, pass `null` as `options`. Options the chart refuses leave the last good chart in place and go to `onError` and `onDiagnostic`. `renderTooltip={(hover) => …}` draws the tooltip's contents; `hover` is an accessor.
+
 [Guide](https://gqsnt.github.io/axylo/docs/solid.html) · [Example app](https://github.com/gqsnt/axylo/tree/main/examples/solid) · [Every chart](https://gqsnt.github.io/axylo/gallery/)
 
 ## License

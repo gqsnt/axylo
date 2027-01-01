@@ -132,6 +132,10 @@ describe("axylo Svelte action", () => {
     const svg = figure.children[1]!.firstElementChild!;
     server.destroy();
     figure.setAttribute("data-axylo-ssr", "1");
+    figure.setAttribute("data-axylo-v", "1");
+    svg.setAttribute("role", "img");
+    svg.removeAttribute("tabindex");
+    svg.removeAttribute("aria-roledescription");
     figure.setAttribute("data-axylo-driver", "line 1 en");
     svg.setAttribute("width", String(size.width));
     svg.setAttribute("height", String(size.height));

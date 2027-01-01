@@ -52,18 +52,27 @@ import {
   wrapPrepared,
 } from "./polar-core.js";
 
+/** One slice of a donut or pie. */
 export interface PolarSliceInput {
+  /** Unique within the chart. */
   readonly label: string;
+  /** Zero or more. Null reads "No data". */
   readonly value: number | null;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
+/** Options of donut and pie charts. */
 export interface PolarOptions extends BasicOptions {
+  /** The slices, clockwise from the top. With more than eight positive ones, the smallest are grouped as Other. */
   readonly data: readonly PolarSliceInput[];
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
   /** `"auto"` (default) labels slices that fit when there is no mounted legend. `"inside"` always tries to label them. */
   readonly labels?: "auto" | "inside" | "callout" | "side" | "none";
 }
+/** Options of `donut()`. */
 export interface DonutOptions extends PolarOptions {
+  /** Size of the hole as a fraction of the radius, from 0 to below 1. Defaults to 0.58. */
   readonly innerRadiusRatio?: number;
   /** Text in the donut hole, drawn only when the hole is at least 32 px in radius. */
   readonly centerLabel?: string | { readonly value: string; readonly subtitle?: string };
@@ -477,11 +486,12 @@ export function polarRender(
   if (centre && visible && g.inner >= 32) {
     const { value, subtitle } = typeof centre === "string" ? { value: centre } : centre;
     // Sized to the hole and to its width at about 0.6 em per character, so the value never touches the ring.
+    // Over a subtitle, 18 px below, it stays small enough that a comma does not reach it.
     const center = (key: number, y: number, text: string, attrs: Record<string, string | number>) =>
       paint(key, "text", { x: g.x, y, "text-anchor": "middle", ...attrs }, text);
     center(-6, subtitle ? y - 6 : y, value, {
       "dominant-baseline": "central",
-      "font-size": Math.round(Math.max(12, Math.min(g.inner * 0.42, (g.inner * 2.6) / value.length))),
+      "font-size": Math.round(Math.max(12, Math.min(g.inner * 0.42, (g.inner * 2.6) / value.length, subtitle ? 30 : Infinity))),
       "font-weight": 700,
       "font-variant-numeric": "tabular-nums",
       class: "axylo-value",
@@ -619,6 +629,7 @@ export const polarResolveKey = (s: PolarState<PolarOptions>, key: SyncKey): numb
   return i >= 0 ? i : s.other && (key === "Other" || key === s.other.label) ? s.slices.length : -1;
 };
 
+/** The donut chart type, for `mount()`, the framework packages and server rendering. */
 export const donutDriver: TableDriver<DonutOptions, PolarState<DonutOptions>, DonutSlice> = {
   cssTheme: true,
   adoptSvg: adoptPolar,
@@ -644,6 +655,7 @@ export const donutDriver: TableDriver<DonutOptions, PolarState<DonutOptions>, Do
 export type DonutHost = ShellHost<DonutOptions, DonutSlice>;
 type DonutFeature = AnyFeature<DonutHost>;
 
+/** Mounts a donut chart into `element`, with only the features you pass. */
 export function donut<const Features extends readonly DonutFeature[]>(
   element: HTMLElement,
   options: DonutOptions,
@@ -651,6 +663,7 @@ export function donut<const Features extends readonly DonutFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<DonutOptions, DonutSlice, CapabilitiesOf<Features>>;
+/** Mounts a donut chart into `element`, with only the features you pass. */
 export function donut<const Features extends readonly DonutFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: DonutOptions,

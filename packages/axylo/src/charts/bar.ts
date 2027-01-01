@@ -15,7 +15,6 @@ import {
   boxPath,
   inPlot,
   inRange,
-  numberText,
   plotFor,
   pointFocusCoords,
   adoptSeriesMarks,
@@ -29,6 +28,10 @@ import {
   alignedKeyOf,
   alignedNavigate,
   alignedReading,
+  restack,
+  stackAxes,
+  valueRange,
+  stackText,
   alignedResolveKey,
   alignedTable,
   sourceIndex,
@@ -38,15 +41,35 @@ import {
 } from "./aligned-core.js";
 import { alignedColumn, lowerBound, project, renderGridFrame, xAt, type Domain } from "./cartesian-core.js";
 
-type Positions =
-  | { readonly categories: readonly string[]; readonly x?: never }
-  | { readonly x: ArrayLike<number>; readonly categories?: never };
-type BarData = Positions & { readonly series: readonly AlignedSeries[] };
+type Positions = {
+  /** One name per group of bars. */
+  readonly categories: readonly string[];
+  readonly x?: never;
+} | {
+  /** Numeric positions, in place of `categories`. */
+  readonly x: ArrayLike<number>;
+  readonly categories?: never;
+};
+type BarData = Positions & {
+  /** One set of bars each. */
+  readonly series: readonly AlignedSeries[];
+};
 interface BarSettings extends CartesianOptions {
+  /** Defaults to `vertical`. */
   readonly orientation?: "vertical" | "horizontal";
-  readonly mode?: "grouped" | "stacked";
+  /** Defaults to `grouped`. Use `normalized` for percentages, stacking each sign separately. */
+  readonly mode?: "grouped" | "stacked" | "normalized";
 }
-export type BarOptions = BarSettings & (BarData | { readonly data: BarData });
+/** Options of `bar()`. */
+export type BarOptions = BarSettings & ((BarData & {
+  readonly data?: never;
+}) | {
+  /** The data as one object, in place of the same fields at the top level. */
+  readonly data: BarData;
+  readonly categories?: never;
+  readonly x?: never;
+  readonly series?: never;
+});
 
 export interface BarPoint extends AlignedPoint {
   readonly category?: string;
@@ -71,6 +94,7 @@ function coordinate(value: number): string {
   return fraction ? whole + (fractions[fraction] ??= String(fraction / 100).slice(1)) : String(whole);
 }
 
+/** The bar chart type, for `mount()`, the framework packages and server rendering. */
 export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
   cssTheme: true,
   adoptSvg: adoptSeriesMarks,
@@ -78,9 +102,9 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
   kind: "bar",
   defaultLookupMode: "x",
   prepare(options, sink) {
-    const { x, categories, series } = "data" in options ? options.data : options;
+    const { x, categories, series } = options.data ?? options;
     const positions = x ?? { start: 0, step: 1, length: categories!.length };
-    const state = align(options, sink, positions, categories, series, options.mode === "stacked");
+    const state = align(options, sink, positions, categories, series);
     if (!state) return { ok: false };
     const n = positions.length;
     // The aligned readings use the regular descriptor. Rendering can use category ordinals directly.
@@ -110,6 +134,9 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
       }),
     );
   },
+  visibility(s, hidden) {
+    if (s.positive && (hidden.size || s.hidden?.size)) restack(s, hidden, s.options.yDomain && s.yDomain);
+  },
   measureAndRender(s, env, svg, dirty) {
     if (!(dirty & 3) && s.plot) return;
     const plot = (s.plot = plotFor(svg, env, s.sink));
@@ -121,7 +148,7 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
       svg,
       env,
       plot,
-      options,
+      stackAxes(s, options),
       s.sink,
       categoryDomain,
       yDomain,
@@ -299,9 +326,9 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
     marks.finish();
   },
   summary: (s) =>
-    `${s.options.label ?? "Bar chart"}: ${s.ys.length} series, ${s.x.length} categories, value axis from ${numberText(s.yDomain[0])} to ${numberText(s.yDomain[1])}.`,
+    `${s.options.label ?? "Bar chart"}: ${s.ys.length} series, ${s.x.length} categories, ${valueRange(s)}`,
   readPoint(s, index) {
-    const reading = alignedReading(s, index, s.options.mode !== "stacked");
+    const reading = alignedReading(s, index, !s.positive);
     const category = reading && s.categories?.[reading.point.pointIndex];
     return reading && category != null
       ? { ...reading, point: { ...reading.point, category } }
@@ -312,12 +339,24 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
   // Private structural extension: the tooltip reads every series in the hovered category.
   createLookup: (s) => ({
     hit: s.hit ?? noHit,
-    describe: (index: number) => alignedColumn(s, index, numberText),
+    describe(index: number) {
+      const column = alignedColumn(s, index);
+      if (!column || !s.positive) return column;
+      const i = sourceIndex(s, Math.floor(index / s.ys.length));
+      return { ...column, header: column.header + " · " + stackText(s, i) };
+    },
   }),
-  geometry: (s) =>
-    s.options.orientation === "horizontal"
-      ? alignedGeometry(s, s.yDomain, s.categoryDomain)
-      : alignedGeometry(s, s.categoryDomain, s.yDomain),
+  geometry(s) {
+    const p = s.plot;
+    if (!p || s.options.orientation !== "horizontal")
+      return alignedGeometry(s, s.categoryDomain, s.yDomain);
+    const [lo, hi] = s.categoryDomain;
+    return {
+      plot: p, horizontal: true, xDomain: s.yDomain, yDomain: s.categoryDomain,
+      projectY: (v) => project(v, s.categoryDomain, p.top, p.height),
+      invertY: (y) => lo + (y - p.top) / p.height * (hi - lo),
+    };
+  },
   focusCoords(s, index) {
     if (s.options.orientation !== "horizontal")
       return alignedFocusCoords(s, index, s.categoryDomain);
@@ -337,6 +376,7 @@ export const barDriver: TableDriver<BarOptions, BarState, BarPoint> = {
 export type BarHost = ShellHost<BarOptions, BarPoint>;
 type BarFeature = AnyFeature<BarHost>;
 
+/** Mounts a bar chart into `element`, with only the features you pass. */
 export function bar<const Features extends readonly BarFeature[]>(
   element: HTMLElement,
   options: BarOptions,
@@ -344,6 +384,7 @@ export function bar<const Features extends readonly BarFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<BarOptions, BarPoint, CapabilitiesOf<Features>>;
+/** Mounts a bar chart into `element`, with only the features you pass. */
 export function bar<const Features extends readonly BarFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: BarOptions,

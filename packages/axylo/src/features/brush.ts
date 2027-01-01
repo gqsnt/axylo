@@ -13,11 +13,15 @@ import { project, type Domain } from "../charts/cartesian-core.js";
 import { announceView, capturePointer, listen, watchPosition } from "./pointer-frame.js";
 const FOCUS = "var(--axylo-focus, var(--axylo-default-focus, #1f5fcc))";
 
+/** A selected range in data coordinates, per brushed axis. */
 export interface BrushRange {
+  /** The selected x range, as `[min, max]`. */
   readonly x?: readonly [number, number];
+  /** The selected value range, as `[min, max]`. */
   readonly y?: readonly [number, number];
 }
 
+/** Options of `brush()`. */
 export interface BrushOptions {
   /** Which axis(es) to brush: 'x' (default), 'y', or 'xy'. */
   readonly axis?: "x" | "y" | "xy";
@@ -27,10 +31,15 @@ export interface BrushOptions {
   readonly onChange?: (range: BrushRange | null) => void;
 }
 
+/** `chart.brush`, on a chart with `brush()`. */
 export interface BrushCapability {
+  /** The selected range, or null. */
   range(): BrushRange | null;
+  /** Selects a range, or clears the selection with null. */
   setRange(range: BrushRange | null): void;
+  /** Removes the selection. */
   clear(): void;
+  /** Listens to changes and returns the function that stops listening. */
   onRange(listener: (range: BrushRange | null) => void): () => void;
 }
 
@@ -70,6 +79,7 @@ function invert(value: number, domain: Domain | undefined, start: number, span: 
   return domain ? domain[0] + ((value - start) / span) * (domain[1] - domain[0]) : value;
 }
 
+/** Selects a range by dragging, and with `mode: "zoom"` zooms into it on release. Adds `chart.brush`. */
 export function brush(opts: BrushOptions = {}): FeaturePlugin<BrushHost, BrushCapability, "brush"> {
   return {
     id: "brush",
@@ -292,8 +302,8 @@ export function brush(opts: BrushOptions = {}): FeaturePlugin<BrushHost, BrushCa
           (host.chart.update as (u: unknown) => void)({
             ...options,
             ...(data && { data }),
-            ...(x && { xDomain: x }),
-            ...(y && { yDomain: y }),
+            ...(x && (geom?.horizontal ? { yDomain: x } : { xDomain: x })),
+            ...(y && (geom?.horizontal ? { xDomain: y } : { yDomain: y })),
           });
           host.emit?.("view", x ?? null);
         } else {

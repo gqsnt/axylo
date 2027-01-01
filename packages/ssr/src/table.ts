@@ -7,7 +7,9 @@ const HARD_MAX_ROWS = 100_000;
 const PAGE_SIZE = 100;
 
 export interface TableHtmlOptions {
+  /** The most rows to write, 1,000 by default and 100,000 at most. When rows are left out, the caption says so. */
   readonly maxRows?: number;
+  /** The table's caption, `<label> data` by default. */
   readonly caption?: string;
   readonly className?: string;
   readonly sink?: DiagnosticSink;
@@ -29,13 +31,12 @@ export function serializeTable<O, S, P, D>(
     ? Math.max(0, Math.min(Math.floor(maxRows), HARD_MAX_ROWS))
     : DEFAULT_MAX_ROWS;
   const pageSize = Math.max(1, Math.min(PAGE_SIZE, limit));
-  let html = className ? `<table class="${escapeAttr(className)}">` : '<table>';
-  if (caption) html += `<caption>${escapeText(caption)}</caption>`;
   let page = driver.table(state, 0, pageSize);
-  html += '<thead><tr>';
+  let html = '<thead><tr>';
   for (const column of page.columns) html += `<th scope="col">${escapeText(column)}</th>`;
   html += '</tr></thead><tbody>';
-  const total = Math.min(page.total, limit);
+  const available = page.total;
+  const total = Math.min(available, limit);
   let emitted = 0;
   for (let index = 0; ; ) {
     // Keep the result from retaining every cell's intermediate strings across pages.
@@ -51,7 +52,12 @@ export function serializeTable<O, S, P, D>(
     if (emitted >= total || (index && !page.rows.length)) break;
     page = driver.table(state, ++index, pageSize);
   }
-  return html + '</tbody></table>';
+  // A reader of a shortened table must not take it for all the data.
+  const note =
+    emitted < available && `Showing ${emitted.toLocaleString('en')} of ${available.toLocaleString('en')} rows`;
+  const heading = [caption, note].filter(Boolean).join('. ');
+  const attribute = className && ` class="${escapeAttr(className)}"`;
+  return `<table${attribute}>${heading && `<caption>${escapeText(heading)}</caption>`}${html}</tbody></table>`;
 }
 
 /**

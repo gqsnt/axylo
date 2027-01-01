@@ -12,14 +12,17 @@ import {
   prepareHierarchy, prepareSvg, renderEmpty, type HierarchyOptions, type HierarchyPoint, type HierarchyState,
 } from "./hierarchy-core.js";
 import { adoptRootCursor, beginCursor, type SvgCursor } from "./cursor.js";
-import { boxPath, color, explainPreset, inRange, pageOf, report } from "./basic-core.js";
+import { boxPath, color, preservePreset, inRange, pageOf, report } from "./basic-core.js";
 import { MUTED_INK, TURN, dotFocus, finite, numberFormat, polarPoint, rectFocus } from "./polar-core.js";
 
 export type TreeLayout = "tree" | "dendrogram" | "icicle";
 export type TreeOrientation = "horizontal" | "vertical" | "radial";
+export type { HierarchyData, HierarchyNode, HierarchyRow } from "../hierarchy/types.js";
+/** Options of `tree()`, `dendrogram()` and `icicle()`. */
 export interface TreeOptions extends HierarchyOptions {
+  /** Defaults to `tree`. */
   readonly layout?: TreeLayout;
-  /** Defaults to horizontal; icicle accepts horizontal or vertical (radial falls back to vertical). */
+  /** Defaults to `horizontal`, or `vertical` for an icicle, which draws `radial` as `vertical`. */
   readonly orientation?: TreeOrientation;
 }
 export type TreePoint = HierarchyPoint;
@@ -206,7 +209,9 @@ function drawTree(state: TreeState, env: { readonly width: number; readonly heig
     });
     const leaf = !childCount(m, i);
     if (layout === "dendrogram" && !leaf) continue;
-    let x = a[i]! + (hz ? (leaf ? 7 : -7) : 0), y = b[i]! + (hz ? 4 : leaf ? 16 : -8),
+    // A branch of a horizontal tree is named on the side its incoming link does not arrive from, so the link never crosses it.
+    const p = m.parent[i]!, off = hz && !leaf && i > 0;
+    let x = a[i]! + (off ? RADIUS : hz ? (leaf ? 7 : -7) : 0), y = b[i]! + (off ? (b[i]! > b[p]! ? 16 : -8) : hz ? 4 : leaf ? 16 : -8),
       anchor = hz ? (leaf ? "start" : "end") : "middle", turn: string | null = null;
     if (radial && leaf && c[i]! > 0) {
       // Flat labels centred under ring leaves stack on their neighbours; along the spoke each one owns its angle.
@@ -288,6 +293,7 @@ function treeLookup(state: TreeState): LookupIndex {
   };
 }
 
+/** The tree chart type, for `mount()`, the framework packages and server rendering. */
 export const treeDriver: TableDriver<TreeOptions, TreeState, TreePoint> = {
   cssTheme: true,
   adoptSvg: adoptRootCursor,
@@ -323,6 +329,7 @@ type TreeExtra<F extends readonly unknown[] | undefined> = Omit<MountOptions<Tre
 export function tree<const Features extends readonly TreeFeature[]>(
   element: HTMLElement, options: TreeOptions, extra: TreeExtra<Features & FeatureIdCheck<Features>> & { readonly features: Features & FeatureIdCheck<Features> },
 ): ShellChart<TreeOptions, TreePoint, CapabilitiesOf<Features>>;
+/** Mounts a tree chart into `element`, with only the features you pass. */
 export function tree<const Features extends readonly TreeFeature[] | undefined = undefined>(
   element: HTMLElement, options: TreeOptions, extra?: TreeExtra<Features & FeatureIdCheck<NonNullable<Features>>>,
 ): ShellChart<TreeOptions, TreePoint>;
@@ -334,12 +341,13 @@ export function tree(element: HTMLElement, options: TreeOptions, extra?: TreeExt
 export function dendrogram<const Features extends readonly TreeFeature[]>(
   element: HTMLElement, options: TreeOptions, extra: TreeExtra<Features & FeatureIdCheck<Features>> & { readonly features: Features & FeatureIdCheck<Features> },
 ): ShellChart<TreeOptions, TreePoint, CapabilitiesOf<Features>>;
+/** Mounts a dendrogram into `element`, with only the features you pass. */
 export function dendrogram<const Features extends readonly TreeFeature[] | undefined = undefined>(
   element: HTMLElement, options: TreeOptions, extra?: TreeExtra<Features & FeatureIdCheck<NonNullable<Features>>>,
 ): ShellChart<TreeOptions, TreePoint>;
 export function dendrogram(element: HTMLElement, options: TreeOptions, extra?: TreeExtra<readonly TreeFeature[] | undefined>): ShellChart<TreeOptions, TreePoint> {
   const chart = mount(element, treeDriver, { ...extra, options: { ...options, layout: "dendrogram" } });
-  if (__DEV__) explainPreset(chart, "dendrogram", { layout: "dendrogram" });
+  preservePreset(chart, "dendrogram", { layout: "dendrogram" });
   return chart;
 }
 
@@ -347,11 +355,12 @@ export function dendrogram(element: HTMLElement, options: TreeOptions, extra?: T
 export function icicle<const Features extends readonly TreeFeature[]>(
   element: HTMLElement, options: TreeOptions, extra: TreeExtra<Features & FeatureIdCheck<Features>> & { readonly features: Features & FeatureIdCheck<Features> },
 ): ShellChart<TreeOptions, TreePoint, CapabilitiesOf<Features>>;
+/** Mounts an icicle chart into `element`, with only the features you pass. */
 export function icicle<const Features extends readonly TreeFeature[] | undefined = undefined>(
   element: HTMLElement, options: TreeOptions, extra?: TreeExtra<Features & FeatureIdCheck<NonNullable<Features>>>,
 ): ShellChart<TreeOptions, TreePoint>;
 export function icicle(element: HTMLElement, options: TreeOptions, extra?: TreeExtra<readonly TreeFeature[] | undefined>): ShellChart<TreeOptions, TreePoint> {
   const chart = mount(element, treeDriver, { ...extra, options: { ...options, layout: "icicle" } });
-  if (__DEV__) explainPreset(chart, "icicle", { layout: "icicle" });
+  preservePreset(chart, "icicle", { layout: "icicle" });
   return chart;
 }

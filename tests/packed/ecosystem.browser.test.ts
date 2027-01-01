@@ -1,7 +1,7 @@
 /**
  * packed ecosystem browser suite (real Chrome under strict CSP + axe-core WCAG 2.2 AA):
  * 2. UX/Chrome & keyed sync v2 (tooltip, crosshair, zoom, brush, legend, title, annotations, compact, sync)
- * 3. @axylo/ssr (pure-Node HTML) -> @axylo/ssr/client hydrate() atomic zero-flash swap
+ * 3. @axylo/ssr (pure-Node HTML) -> axylo/hydrate hydrate() atomic zero-flash swap
  * 4. @axylo/web-components (<axylo-chart> Light DOM + Shadow DOM Constructable Stylesheets)
  */
 import { execFileSync } from 'node:child_process';
@@ -64,7 +64,7 @@ beforeAll(async () => {
       import { brush } from 'axylo/features/brush';
       import { legend, title, annotations } from 'axylo/features/chrome';
       import { createSyncGroup } from 'axylo/sync';
-      import { hydrate } from '@axylo/ssr/client';
+      import { hydrate } from 'axylo/hydrate';
       import { registerAxyloChart } from '@axylo/web-components';
 
       const el = (id: string) => document.getElementById(id)!;
@@ -101,7 +101,7 @@ beforeAll(async () => {
       let brushCount = 0;
       const uxArea = area(
         el('ux-area'),
-        { label: 'Cumulative Volume', data: sharedData, stacked: true },
+        { label: 'Cumulative Volume', data: sharedData, mode: 'stacked' },
         {
           features: [
             tooltip(),
@@ -120,7 +120,7 @@ beforeAll(async () => {
         height: 32,
       });
 
-      // 3. @axylo/ssr/client hydrate() — inspect pre-hydration SSR state before calling hydrate()
+      // 3. axylo/hydrate hydrate() — inspect pre-hydration SSR state before calling hydrate()
       const ssrHost = el('ssr-line-host');
       const ssrBeforeCount = ssrHost.querySelectorAll('[data-axylo-ssr]').length;
       const ssrHadSvgBefore = ssrHost.querySelectorAll('svg').length;
@@ -366,7 +366,7 @@ describe('packed ecosystem in real Chrome under strict CSP + axe-core', () => {
     expect(afterPan.r2).toBe(beforePan.r1);
     expect(afterPan.dom?.[0]).toBeGreaterThan(1);
 
-    // 3. @axylo/ssr -> @axylo/ssr/client hydrate() zero-flash atomic swap
+    // 3. @axylo/ssr -> axylo/hydrate hydrate() zero-flash atomic swap
     await w.page.locator('#ssr-line-host [tabindex="0"]').first().focus();
     await w.page.keyboard.press('Home');
     await w.page.keyboard.press('ArrowRight');

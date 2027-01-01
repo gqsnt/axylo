@@ -358,6 +358,8 @@ describe("structured column readout", () => {
       .filter((n) => n.className === "axylo-tip-row")
       .map((r) => r.children[1]!.textContent);
     expect(names).not.toContain("S3");
+    svgOf(e).dispatch("pointermove", { clientX: 338, clientY: 38 });
+    expect(tip.children[8]!.children[1]!.textContent).toBe("S9");
     c.destroy();
 
     const f = doc.createElement("div");
@@ -458,7 +460,7 @@ describe("mark geometry", () => {
     const f = doc.createElement("div");
     const s = area(asEl(f), {
       data: { x: [0, 1, 2], series: [{ values: [1, 3, 2] }, { values: [1, 1, 1] }] },
-      stacked: true,
+      mode: "stacked",
     });
     await s.ready;
     expect(svgOf(f).querySelectorAll(".axylo-area-fade")).toHaveLength(0);

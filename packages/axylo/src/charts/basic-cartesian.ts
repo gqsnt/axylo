@@ -35,15 +35,25 @@ import {
   resolveNumericX,
 } from "./cartesian-core.js";
 
+/** One axis of a cartesian chart. */
 export interface AxisOptions {
+  /** Axis title. */
   readonly label?: string;
+  /** Returns the tick values for a domain and a suggested count. Defaults to round linear steps. */
+  readonly ticks?: (min: number, max: number, count: number) => readonly number[];
+  /** Formats a value on this axis, in tick labels and readings. */
   readonly format?: (value: number) => string;
 }
 
+/** Options shared by the charts with an x and a y axis. */
 export interface CartesianOptions extends BasicOptions {
+  /** The visible x range, as `[min, max]`. Defaults to the data range. */
   readonly xDomain?: Domain;
+  /** The visible y range, as `[min, max]`. Defaults to a range that fits the data. */
   readonly yDomain?: Domain;
+  /** Settings of the x axis: its title, its ticks and their format. */
   readonly xAxis?: AxisOptions;
+  /** Settings of the y axis: its title, its ticks and their format. */
   readonly yAxis?: AxisOptions;
 }
 
@@ -125,6 +135,18 @@ export function categoryTicks(length: number, count: number): number[] {
   return ticks;
 }
 
+export function axisTicks(domain: Domain, count: number, opt: AxisOptions | undefined, sink: DiagnosticSink, field: string) {
+  if (opt?.ticks) {
+    try {
+      return opt.ticks(...domain, count).filter(Number.isFinite);
+    } catch {
+      report(sink, { code: "AX199", severity: "warning", field: field + ".ticks" },
+        __DEV__ ? "Tick callback failed. Using linear ticks." : "");
+    }
+  }
+  return linearTicks(...domain, count);
+}
+
 export function axes(
   svg: SVGSVGElement,
   env: RenderEnv,
@@ -140,6 +162,7 @@ export function axes(
   retainMarks = false,
   renderFrame = renderLineFrame,
 ): Element {
+  if (options.xAxis?.label) plot.height = Math.max(1, plot.height - 18);
   const axis = (
     domain: Domain,
     span: number,
@@ -151,7 +174,7 @@ export function axes(
     const count = Math.max(2, Math.floor(span / space));
     const ticks = categories
       ? categoryTicks(categories.length, count)
-      : linearTicks(domain[0], domain[1], count);
+      : axisTicks(domain, count, opt, sink, field);
     if ((field === "xAxis" ? zero === "x" : zero === "y") && !ticks.includes(0)) {
       ticks.push(0);
       ticks.sort((a, b) => a - b);
@@ -162,13 +185,14 @@ export function axes(
       format: categories
         ? // A year or an id given as a number is measured and drawn as its text, as the DOM would print it.
           (v) => "" + (categories[v] ?? "")
-        : safeFormat(opt?.format, sink, field, (v) => tickText(v, env.locale, formatSig6)),
+        : safeFormat(opt?.format, sink, field, (v) => domain[1] - domain[0] < Math.abs(v) / 1e4 ? String(v) : tickText(v, env.locale, formatSig6)),
     };
   };
   const y = fitYAxis(
     plot,
     env.width,
-    axis(yDomain, plot.height, 36, options.yAxis, "yAxis", yCategories),
+    // Names in a column need a line each; numbers read better with air between them.
+    axis(yDomain, plot.height, yCategories ? 20 : 36, options.yAxis, "yAxis", yCategories),
   );
   const group = renderFrame(svg, {
     plot,

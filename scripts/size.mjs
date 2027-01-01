@@ -23,7 +23,7 @@ const gzip = bytes => gzipSync(bytes, { level: 9 }).length;
 const CHARTS = ['line', 'line-base', 'area', 'bar', 'histogram', 'scatter', 'donut', 'pie', 'treemap', 'sunburst', 'cartesian', 'candlestick', 'heatmap', 'bubble', 'waterfall', 'lollipop', 'dumbbell', 'slope', 'calendar', 'radar', 'polar-bar', 'gauge', 'bullet', 'funnel', 'sankey', 'chord', 'tree', 'graph', 'parallel', 'boxplot', 'violin', 'ridgeline', 'horizon', 'compact'];
 const FEATURES = ['tooltip', 'crosshair', 'animate', 'interactive', 'zoom', 'brush', 'chrome', 'stream'];
 const CORE = ['axylo', 'axylo/*'];
-const FRAMEWORKS = ['react', 'vue', 'svelte', 'solid-js', 'preact', 'preact/hooks'];
+const FRAMEWORKS = ['react', 'react-dom', 'vue', 'svelte', 'solid-js', 'preact', 'preact/hooks'];
 
 const everything = (specifier, external) => ({ key: specifier, contents: `export * from '${specifier}';`, external });
 const bare = (specifier, external) => ({ key: `bare:${specifier}`, contents: `import '${specifier}';`, external });
@@ -41,12 +41,13 @@ const ENTRIES = [
   everything('axylo'),
   ...CHARTS.map(name => everything(`axylo/charts/${name}`)),
   ...FEATURES.map(name => everything(`axylo/features/${name}`)),
-  ...['polar', 'funnel', 'flow', 'network', 'parallel', 'shell', 'stats', 'sync', 'export'].map(name => everything(`axylo/${name}`)),
+  ...['polar', 'funnel', 'flow', 'network', 'parallel', 'shell', 'hydrate', 'stats', 'sync', 'export'].map(name => everything(`axylo/${name}`)),
   ...['@axylo/ssr', '@axylo/ssr/client', '@axylo/web-components'].map(name => everything(name, CORE)),
   everything('@axylo/framework-core', CORE),
   ...['react', 'vue', 'solid', 'preact'].map(name => ({ key: `@axylo/${name}:line`, contents: `export { AxyloLine } from '@axylo/${name}';`, external: FRAMEWORKS })),
   { key: '@axylo/svelte:line', contents: "export { axyloLine } from '@axylo/svelte';", external: FRAMEWORKS },
   bare('axylo'),
+  bare('axylo/hydrate'),
   bare('axylo/features/animate'),
   ...['line-base', 'boxplot', 'violin', 'ridgeline', 'horizon'].map(name => bare(`axylo/charts/${name}`)),
   ...['ssr', 'web-components', 'framework-core', 'react', 'vue', 'svelte', 'solid', 'preact'].map(name => bare(`@axylo/${name}`, [...CORE, ...FRAMEWORKS])),

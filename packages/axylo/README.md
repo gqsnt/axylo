@@ -50,6 +50,7 @@ With a script tag:
 | `axylo` | Every chart, with its usual features on: `line` includes a tooltip, a guide, a legend and end labels. |
 | `axylo/charts/*` | One chart each, starting without features. |
 | `axylo/features/*` | `interactive`, `chrome` (legend, title, annotations), `zoom`, `brush`, `stream`, `animate` and more. |
+| `axylo/hydrate` | Adopt a server-rendered chart with `hydrate` or check for markup with `hasSsrFrame`. |
 | `axylo/export` | Save a chart as SVG, PNG or CSV. |
 | `axylo/sync` | Link the pointer and the range of several charts. |
 | `axylo/style.css` | The stylesheet. Import or link it once. |
@@ -62,6 +63,10 @@ import { zoom } from "axylo/features/zoom";
 const chart = line(element, options, { features: [...interactive(), zoom()] });
 chart.zoom.setDomain([10, 20]);
 ```
+
+## Stacking
+
+Bars default to `mode: "grouped"` and areas to `mode: "overlay"`. Both accept `mode: "stacked"` for totals and `mode: "normalized"` for shares. Normalized values are percentage points, with positive and negative values scaled separately. For bars, pass `categories` or `x` alongside `series`, either at the top level or inside `data`.
 
 ## Frameworks
 

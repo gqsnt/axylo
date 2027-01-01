@@ -14,7 +14,7 @@ Axylo is a TypeScript charting library that draws SVG. Its charts look right wit
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/preview-light.png">
-  <img src="docs/preview-light.png" alt="Axylo default line chart showing Team and Solo revenue with direct labels, legend, and a View data button" width="680">
+  <img src="docs/preview-light.png" alt="Axylo: good charts, room to grow. A line chart of revenue by plan with direct labels and a tooltip that names the day and both values" width="800">
 </picture>
 
 ```sh
@@ -48,14 +48,16 @@ const data = {
   ],
 };
 
-line(document.getElementById("chart")!, {
+const chart = line(document.getElementById("chart")!, {
   label: "Response time by service",
   data,
   yFormat: (value) => value + " ms",
 });
 ```
 
-That chart has a tooltip, a guide, a legend and direct labels. It reads with the arrow keys, describes itself, opens as a data table with `chart.openTable()`, and follows your page's font and colour scheme.
+That chart has a tooltip, a guide, a legend and direct labels. It reads with the arrow keys, describes itself, and follows your page's font and colour scheme. The page downloads 28.0 KiB of JavaScript, minified and gzipped, and a 2.9 KiB stylesheet.
+
+`chart` is the handle: `chart.update(options)` draws new data, `chart.openTable()` shows the numbers as a table, and `chart.destroy()` cleans up.
 
 ### Choose what you ship
 
@@ -93,7 +95,7 @@ line(
 );
 ```
 
-A line chart this way starts at 14 KiB of JavaScript, minified and gzipped. With a tooltip, zoom and streaming it is 24 KiB. [All sizes](https://gqsnt.github.io/axylo/docs/stability.html#size)
+With these features, the page downloads 31.0 KiB of JavaScript. Without any, it is 15.0 KiB, and with a tooltip, zoom and streaming 26.4 KiB. [All sizes](https://gqsnt.github.io/axylo/docs/stability.html#size)
 
 ## With your framework
 

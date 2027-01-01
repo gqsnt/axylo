@@ -74,10 +74,19 @@ export const checks: Record<string, Check> = {
   "area-incomplete": one("Weekly orders by platform"),
   "area-uneven": one("Orders by channel"),
   "area-mixed": one("Cash movements per week"),
+  "area-normalized": one("Share of weekly orders by platform", async t => {
+    expect(await t.value(0, FIRST)).toContain("Mobile: 30%");
+    expect(await t.hover(0)).toContain("%");
+  }),
+  "bar-normalized": one("Share of support requests by channel", async t => {
+    expect(await t.value(0, FIRST)).toContain("Chat: 50%");
+    expect(await t.desc(0)).toContain("0% to 100%");
+  }),
   "area-stacked": one("Monthly sessions by channel"),
   "bar-horizontal": one("Support tickets by product area"),
   "bar-stacked": one("Revenue gains and losses by quarter"),
   "bar-target": one("Customer satisfaction by team"),
+  "compact-basic": { charts: 0, compact: 1, names: ["Sign-ups over 14 days, up from 31 to 72"] },
   "compact-dirty": { charts: 0, compact: 1, names: ["Error rate over 14 days, day six missing"] },
   "compact-tiles": {
     charts: 0,
@@ -102,8 +111,8 @@ export const checks: Record<string, Check> = {
   lifecycle: one("Daily sessions", async (t) => {
     // Mounted and refreshed on one element: one chart, showing the three rows of the refresh.
     expect(await t.page.evaluate(() => document.querySelectorAll("#chart figure").length)).toBe(1);
-    await reads(t, 0, LAST, "Sessions", 3290);
-    await reads(t, 0, FIRST, "Sessions", 3120);
+    expect(await reads(t, 0, LAST, "Sessions")).toMatch(/: 3\.29K$/);
+    expect(await reads(t, 0, FIRST, "Sessions")).toMatch(/: 3\.12K$/);
   }),
   "line-base": one("Queue depth by hour"),
   "line-defaults": one("Response time by service", async (t) => {
@@ -251,6 +260,14 @@ export const checks: Record<string, Check> = {
     const reading = await reads(t, 0, [...FIRST, "Enter"], "Direct");
     expect(reading).toMatch(/: 3\.12K$/);
     expect(await t.text("#picked")).toBe(reading);
+    // A real click selects the point under it: the last one of the second series.
+    const [x, y] = await t.page.locator("svg.axylo-svg .axylo-line").nth(1).evaluate((line) => {
+      const { right, bottom } = line.getBoundingClientRect();
+      return [right - 2, bottom - 2] as const;
+    });
+    await t.page.mouse.click(x, y);
+    await t.until(`document.querySelector("#picked").textContent.startsWith("Referral")`);
+    expect(await t.text("#picked")).toMatch(/: 390$/);
     expect(await t.stroke(0, 0)).toBe("rgb(31, 111, 178)");
     expect(await t.stroke(0, 1)).toBe("rgb(180, 83, 15)");
   }),

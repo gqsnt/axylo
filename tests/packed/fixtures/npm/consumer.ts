@@ -12,7 +12,7 @@ import type {
 } from 'axylo';
 
 import { renderToString } from '@axylo/ssr';
-import { hydrate } from '@axylo/ssr/client';
+import { hydrate } from 'axylo/hydrate';
 import { registerAxyloChart } from '@axylo/web-components';
 import { line as leanLine, lineDriver } from 'axylo/charts/line';
 import { annotations, caption, interactive, legend, sync, title } from 'axylo/features/external-css';
@@ -48,7 +48,20 @@ const base: ShellChartBase<LineOptions, LinePoint> = line(host, options);
 const full: ShellChart<LineOptions, LinePoint> = base;
 full.resize();
 
-area(host, { label: 'Area', data: lineData });
+area(host, { label: 'Area', data: lineData, mode: 'normalized' });
+const columns = { categories: ['A', 'B', 'C'], series: lineData.series };
+bar(host, { ...columns, mode: 'normalized' });
+const ambiguous = { ...columns, data: columns };
+// @ts-expect-error a bar has exactly one source of columns, even through a variable
+bar(host, ambiguous);
+// @ts-expect-error numeric positions also belong to a single input shape
+bar(host, { data: lineData, x: lineData.x });
+// @ts-expect-error the old boolean area option has been removed
+const oldAreaOption: keyof import('axylo').AreaOptions = 'stacked';
+// @ts-expect-error only bars can be grouped
+area(host, { data: lineData, mode: 'grouped' });
+// @ts-expect-error only areas can be overlaid
+bar(host, { ...columns, mode: 'overlay' });
 bar(host, { label: 'Bar', data: { categories: ['A', 'B'], series: [{ name: 'S', values: [10, 20] }] }, orientation: 'horizontal' });
 histogram(host, { label: 'Hist', values: [1, 2, 2, 3, 4] });
 scatter(host, { label: 'Scatter', series: [{ name: 'S', x: [1, 2], y: [3, 4] }] });
@@ -82,8 +95,8 @@ styled.destroy();
 line('#sessions', options);
 // @ts-expect-error missing required data property
 line(host, { label: 'No data' });
-// @ts-expect-error stacked does not exist on LineOptions
-line(host, { label: 'Bad option', data: lineData, stacked: true });
+// @ts-expect-error mode does not exist on LineOptions
+line(host, { label: 'Bad option', data: lineData, mode: 'stacked' });
 // @ts-expect-error horizontal does not exist on DonutOptions
 donut(host, { label: 'Bad donut', data: [{ label: 'A', value: 1 }], horizontal: true });
 // @ts-expect-error update takes full options, not a partial patch

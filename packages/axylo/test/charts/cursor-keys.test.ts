@@ -315,7 +315,6 @@ describe("lazy first-match key maps", () => {
       x,
       list,
       [{ values: new Float64Array(n) }, { values: new Float64Array(n) }],
-      false,
     )!;
     expect(s).not.toBeNull();
     expect(reads()).toBe(0);
@@ -354,7 +353,6 @@ describe("lazy first-match key maps", () => {
             Float64Array.from(x),
             categories,
             [{ values: new Float64Array(x.length) }],
-            false,
           );
           if (!s) return;
           expect(alignedResolveKey(s, key)).toBe(firstRank(x, categories, key));
@@ -370,7 +368,6 @@ describe("lazy first-match key maps", () => {
       Float64Array.of(10, 20),
       ["20", "10"],
       [{ values: Float64Array.of(1, 2) }],
-      false,
     )!;
     expect(alignedResolveKey(s, 20)).toBe(1);
     expect(alignedResolveKey(s, "20")).toBe(0);
@@ -381,16 +378,15 @@ describe("lazy first-match key maps", () => {
       Float64Array.of(1, 2),
       undefined,
       [{ values: Float64Array.of(1, 2) }],
-      false,
     )!;
     expect(alignedResolveKey(plain, "1")).toBe(-1);
   });
 
   it("is invalidated by new data because each prepared state owns its index", () => {
     const series = [{ values: Float64Array.of(1, 2) }];
-    const first = align({}, sink, Float64Array.of(1, 2), ["a", "b"], series, false)!;
+    const first = align({}, sink, Float64Array.of(1, 2), ["a", "b"], series)!;
     expect(alignedResolveKey(first, "b")).toBe(1);
-    const next = align({}, sink, Float64Array.of(1, 2), ["b", "a"], series, false)!;
+    const next = align({}, sink, Float64Array.of(1, 2), ["b", "a"], series)!;
     expect(alignedResolveKey(next, "b")).toBe(0);
     expect(alignedResolveKey(first, "b")).toBe(1);
   });

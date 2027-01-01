@@ -20,33 +20,51 @@ import { color, inRange, navigateIndex, noHit, pageOf, report, type BasicOptions
 import { BG_INK, TURN, arcTo, circleGeom, dotFocus, edgeKeyOf, edgeResolveKey, finite, flowError as bad, indexNodes, isFullTurn, numberFormat, percentFormat, polarFocus, polarPoint, polarXY, readOf, sectorPath, toPolar, wrapPrepared, cursorPass, open, put, type Centre } from "./polar-core.js";
 import { selectRank } from "./select.js";
 
+/** A directed flow. Repeated links between the same two groups are added up. */
 export interface ChordLink {
   /** A string is a node id; a number is a node index. With `nodes` omitted, every reference is an id (numbers as `String(n)`). */
   readonly source: string | number;
+  /** Where the flow ends: a node id, or a position in `nodes`. */
   readonly target: string | number;
+  /** Zero or more. */
   readonly value: number;
 }
 interface ChordBaseOptions extends BasicOptions {
   /** Gap after each group, radians; default 0.04. */
   readonly padAngle?: number;
+  /** Inner radius of the group arcs, as a fraction of the outer. Defaults to 0.9. */
   readonly innerRadiusRatio?: number;
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
 }
+/** Flows as a square matrix. */
 export interface ChordMatrixOptions extends ChordBaseOptions {
+  /** One name per row. */
   readonly labels: readonly string[];
   /** Row i, column j is the directed flow from group i to group j; the diagonal is self-flow. */
   readonly matrix: readonly (readonly number[])[];
+  /** One paint per group. A missing one takes the next series colour. */
   readonly colors?: readonly string[];
   readonly nodes?: never;
   readonly links?: never;
 }
+/** Flows as a list of links. */
 export interface ChordLinksOptions extends ChordBaseOptions {
-  readonly nodes?: readonly (string | { readonly id: string; readonly label?: string; readonly color?: string })[];
+  /** The groups, in display order. Defaults to those the links name. */
+  readonly nodes?: readonly (string | {
+        /** Unique. Links refer to it. */
+        readonly id: string;
+        /** Defaults to `id`. */
+        readonly label?: string;
+        /** Any CSS paint. Defaults to the next series colour of the theme. */
+        readonly color?: string })[];
+  /** Flows between groups, in place of a `matrix`. */
   readonly links: readonly ChordLink[];
   readonly labels?: never;
   readonly matrix?: never;
   readonly colors?: never;
 }
+/** Options of `chord()`. */
 export type ChordOptions = ChordMatrixOptions | ChordLinksOptions;
 export interface ChordPoint {
   readonly index: number;
@@ -336,7 +354,7 @@ function chordDraw(s: ChordState, { width, height }: RenderEnv, svg: SVGSVGEleme
     // Names of thin neighbouring groups slide along the ring rather than overprint each other.
     t = last[+right] = Math.max(t, last[+right]! + labelGap);
     const x = c.x + side * ((r * r - t * t) ** 0.5 || 0), y = c.y + side * t;
-    put("text", { x, y: Math.min(height - 8, Math.max(8, y)), "dominant-baseline": "middle", "text-anchor": right ? "start" : "end", class: "axylo-slice-label axylo-text-halo" }, fitTick(s.labels[i]!, (right ? width - x : x) - 4));
+    put("text", { x, y: Math.min(height - 8, Math.max(8, y)), "font-size": 12, "dominant-baseline": "middle", "text-anchor": right ? "start" : "end", class: "axylo-slice-label axylo-text-halo" }, fitTick(s.labels[i]!, (right ? width - x : x) - 4));
   }
   if (hidden) report(s.sink, { code: "AX143", severity: "hint", count: hidden }, __DEV__ ? "Some chord group labels were hidden to fit the ring." : "");
 }
@@ -405,6 +423,7 @@ export function chordLookup(s: ChordState): LookupIndex {
   };
 }
 
+/** The chord chart type, for `mount()`, the framework packages and server rendering. */
 export const chordDriver: TableDriver<ChordOptions, ChordState, ChordPoint> = {
   cssTheme: true,
   adoptSvg: adoptRootCursor,
@@ -443,6 +462,7 @@ export const chordDriver: TableDriver<ChordOptions, ChordState, ChordPoint> = {
 export type ChordHost = ShellHost<ChordOptions, ChordPoint>;
 type ChordFeature = AnyFeature<ChordHost>;
 
+/** Mounts a chord chart into `element`, with only the features you pass. */
 export function chord<const Features extends readonly ChordFeature[]>(
   element: HTMLElement,
   options: ChordOptions,
@@ -450,6 +470,7 @@ export function chord<const Features extends readonly ChordFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<ChordOptions, ChordPoint, CapabilitiesOf<Features>>;
+/** Mounts a chord chart into `element`, with only the features you pass. */
 export function chord<const Features extends readonly ChordFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: ChordOptions,

@@ -1,6 +1,7 @@
 // Experimental feature-free line mount. It deliberately has no plugin or shell registry dependency.
 import type { LineOptions, LinePoint } from "./line.js";
 import type {
+  ChartEvents,
   Diagnostic,
   DiagnosticSink,
   KeyboardReading,
@@ -20,9 +21,10 @@ import {
   updateSvg,
 } from "../shell/dom.js";
 
+import { DEFS_LAYER, GRID_LAYER, SERIES_LAYER, X_AXIS_LAYER, Y_AXIS_LAYER } from "../shell/layers.js";
 import { clampPage, openTable, TABLE_PAGE_SIZE, type OpenTable } from "../shell/table.js";
 import { report } from "./basic-core.js";
-import { linearTicks, lowerBound, fitTick, niceDomain, type Domain } from "./cartesian-core.js";
+import { autoDash, linearTicks, lowerBound, fitTick, niceDomain, type Domain } from "./cartesian-core.js";
 import type { RegularX } from "../features/regular-x.js";
 
 const finite = (value: number) => Number.isFinite(value);
@@ -284,7 +286,8 @@ function prepare(options: LineOptions, sink: DiagnosticSink, locale: string) {
           }
         }
       }
-      return formatNumber(v);
+      const [a, b] = axis === "x" ? xDomain : yDomain;
+      return b - a < Math.abs(v) / 1e4 ? String(v) : formatNumber(v);
     };
   };
   const formatX = formatter("x"),
@@ -441,7 +444,7 @@ function renderer(
 ) {
   return (svg: SVGSVGElement, width: number, height: number, dpr: number) => {
     const top = 12,
-      plotHeight = height - 40,
+      plotHeight = height - (options.xAxis?.label ? 58 : 40),
       initialWidth = width - 60;
     if (!(initialWidth > 1 && plotHeight > 1 && finite(width + height))) {
       svg.replaceChildren();
@@ -473,15 +476,15 @@ function renderer(
     const bottom = top + plotHeight;
     const toX = projector(xDomain, left, plotWidth),
       toY = projector(yDomain, bottom, -plotHeight);
-    const defs = child(svg, "defs", 0),
+    const defs = child(svg, "defs", DEFS_LAYER),
       clip = child(defs, "clipPath", 0);
     const id = (clip.id ||= `axylo-base-clip-${++nextId}`);
     child(clip, "rect", 0, { x: left, y: top, width: plotWidth, height: plotHeight });
-    const grid = child(svg, "g", 1, { class: "axylo-grid" });
+    const grid = child(svg, "g", GRID_LAYER, { class: "axylo-grid" });
     let gridPath = "",
       zero = 0;
     for (const vertical of [false, true]) {
-      const group = child(svg, "g", vertical ? 3 : 2, {
+      const group = child(svg, "g", vertical ? Y_AXIS_LAYER : X_AXIS_LAYER, {
         class: vertical ? "axylo-axis axylo-y" : "axylo-axis axylo-x",
       });
       const ticks = vertical ? yTicks : xTicks;
@@ -498,7 +501,7 @@ function renderer(
           if (!title) break;
           label = title;
           x = vertical ? 12 : left + plotWidth / 2;
-          y = vertical ? top + plotHeight / 2 : bottom + 25;
+          y = vertical ? top + plotHeight / 2 : bottom + 39;
         } else {
           const t = ticks[i]!;
           // Callback ticks may be BigInt or NaN; only finite numbers can be projected.
@@ -516,7 +519,7 @@ function renderer(
             right = pos + half + 6;
           }
           x = vertical ? left - 6 : pos;
-          y = vertical ? pos + 4 : bottom + 16;
+          y = vertical ? pos + 4 : bottom + 21;
         }
         child(
           group,
@@ -548,7 +551,7 @@ function renderer(
         stroke: ink("axis", "5f6470"),
       });
     trimChildren(grid, zero ? 2 : 1);
-    const marks = child(svg, "g", 4, {
+    const marks = child(svg, "g", SERIES_LAYER, {
       class: "axylo-series",
       "clip-path": `url(#${id})`,
       "stroke-linecap": "round",
@@ -560,6 +563,7 @@ function renderer(
     const bucketScale = end - start > 2 * plotWidth * dpr ? dpr : 0;
     const dense = bucketScale > 0 && hi - lo >= 2000;
     const coordX = (rank: number) => toX(xValue(rank));
+    const forced = svg.ownerDocument.defaultView?.matchMedia?.("(forced-colors: active)")?.matches;
     options.data.series.forEach((s, i) => {
       child(marks, "path", i, {
         class: "axylo-line",
@@ -568,7 +572,7 @@ function renderer(
         d: pathFor(coordX, toY, (rank) => s.values[index(rank)]!, bucketScale, start, end),
         stroke: s.color ?? paintOf(i),
         "stroke-width": dense && !s.dash ? (dpr < 2 ? Math.floor(100 / dpr) / 100 : 1) : 2,
-        "stroke-dasharray": s.dash || null,
+        "stroke-dasharray": s.dash ?? autoDash(i, forced) ?? null,
         "stroke-linejoin": dense ? "bevel" : "round",
         "data-axylo-dense": dense ? "" : null,
       });
@@ -581,9 +585,9 @@ function renderer(
 export function line(element: HTMLElement, options: LineOptions, extra?: BaseOptions): BaseChart {
   let doc = element.ownerDocument;
   let upstream = extra?.sink;
-  const listeners: Partial<Record<ShellEvent, Set<(value: unknown) => void>>> = Object.create(null);
-  const emit = (event: ShellEvent, value: unknown) => {
-    for (const fn of [...(listeners[event] ?? [])]) fn(value);
+  const listeners: Partial<Record<ShellEvent, Set<(value: never) => void>>> = Object.create(null);
+  const emit = <Event extends ShellEvent>(event: Event, value: ChartEvents<LinePoint>[Event]) => {
+    for (const fn of [...(listeners[event] ?? [])]) fn(value as never);
   };
   const diagnostics: Diagnostic[] = [];
   const sink: DiagnosticSink = {
@@ -670,7 +674,7 @@ export function line(element: HTMLElement, options: LineOptions, extra?: BaseOpt
     const m = model;
     const data = m.page(page);
     if (model === m)
-      table = openTable(stage, "line data", data, showTable, chart.closeTable, table);
+      table = openTable(stage, m.name() === "line" ? "line data" : m.name(), data, showTable, chart.closeTable, table);
   }
   function paint() {
     cancelPaint = undefined;
@@ -708,6 +712,7 @@ export function line(element: HTMLElement, options: LineOptions, extra?: BaseOpt
       const name = model.name();
       for (const node of [figure, svg]) setAttr(node, "aria-label", name);
       summary.textContent = m.summary();
+      if (focusIndex >= 0 || live.textContent) live.textContent = m.read(focusIndex)?.text ?? "";
       if (table) showTable(table.page);
     }
     if (!painted) {
@@ -719,6 +724,7 @@ export function line(element: HTMLElement, options: LineOptions, extra?: BaseOpt
     if (model && !painted) {
       painted = true;
       resolve();
+      emit("ready", null);
     }
   }
   const schedule = () => {
@@ -815,7 +821,9 @@ export function line(element: HTMLElement, options: LineOptions, extra?: BaseOpt
     diagnostics: () => diagnostics.slice(),
     on(event, listener) {
       if (!model) return noop;
-      const set = (listeners[event] ??= new Set());
+      // Only a chart someone selects from listens for presses.
+      if (event === "select" && !listeners.select) listen(true, presses);
+      const set = (listeners[event] ??= new Set<(value: never) => void>());
       set.add(listener);
       return () => {
         set.delete(listener);
@@ -849,7 +857,8 @@ export function line(element: HTMLElement, options: LineOptions, extra?: BaseOpt
       cancelPaint?.();
       observer?.disconnect();
       stopDetach?.();
-      listen(false);
+      if (focusable) listen(false);
+      if (listeners.select) listen(false, presses);
       table?.close();
       figure.remove();
       for (const set of Object.values(listeners)) set.clear();
@@ -860,15 +869,51 @@ export function line(element: HTMLElement, options: LineOptions, extra?: BaseOpt
       svg = figure = live = stage = summary = doc = element = undefined as never;
     },
   };
+  let press: PointerEvent | undefined, dragged = false;
   const pointer = () => svg.focus();
-  function listen(attach: boolean) {
-    if (!focusable) return;
-    const method = attach ? "addEventListener" : "removeEventListener";
-    svg[method]("keydown", key);
-    svg[method]("pointerdown", pointer);
+  const down = (event: Event) => {
+    press = event as PointerEvent;
+    dragged = false;
+  };
+  // A press that travels is a drag, so the click that ends it chooses nothing.
+  const travel = (event: Event) => {
+    const { pointerId, clientX, clientY } = event as PointerEvent;
+    if (press?.pointerId === pointerId && Math.hypot(clientX - press.clientX, clientY - press.clientY) >= 2) dragged = true;
+  };
+  const click = (event: Event) => {
+    const m = model;
+    const { clientX, clientY, detail, pointerType } = event as PointerEvent;
+    const pointed = detail || (press && pointerType !== "");
+    if (!m?.seriesCount || !plot || (pointed && dragged)) return;
+    let at = focusIndex;
+    // A click without a pointer behind it comes from assistive technology: it chooses the focused point.
+    if (pointed) {
+      const box = svg.getBoundingClientRect();
+      // The drawn box: `width` is unset between a resize and its paint.
+      const [, , w, h] = svg.getAttribute("viewBox")!.split(" ").map(Number) as [number, number, number, number];
+      const nearest = (count: number, step: number, from: number, distance: (p: LinePoint) => number) => {
+        let best = -1, least = Infinity;
+        for (let k = 0; k < count; k++) {
+          const d = distance(m.point(from + k * step)!);
+          if (d < least) (least = d), (best = from + k * step);
+        }
+        return best;
+      };
+      const { x, y } = plot;
+      const rank = nearest(m.n, 1, 0, (p) => Math.abs(x(p.x) - ((clientX - box.left) * w) / box.width));
+      at = rank < 0 ? -1 : nearest(m.seriesCount, m.n, rank, (p) => Math.abs(y(p.y) - ((clientY - box.top) * h) / box.height));
+    }
+    press = undefined;
+    const reading = m.read(at);
+    if (reading) emit("select", reading);
+  };
+  const inputs = { keydown: key, pointerdown: pointer };
+  const presses = { pointerdown: down, pointermove: travel, click };
+  function listen(attach: boolean, handlers: Record<string, (event: Event) => void> = inputs) {
+    for (const type in handlers) svg[attach ? "addEventListener" : "removeEventListener"](type, handlers[type]!);
   }
   try {
-    listen(true);
+    if (focusable) listen(true);
     observe();
     stopDetach = attachDetachSentinel(doc, figure, chart.destroy);
     const Observer = doc.defaultView?.MutationObserver;

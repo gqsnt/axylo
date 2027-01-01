@@ -244,6 +244,11 @@ describe('<axylo-chart> framework interoperability', () => {
     const hoverReading: KeyboardReading<Point> = { index: 2, point: { value: 33 }, text: 'Point 2: 33' };
     const hover: HoverDetail & KeyboardReading<Point> = {
       ...hoverReading,
+      sourceIndex: 2,
+      seriesIndex: -1,
+      header: '',
+      rows: [],
+      anchor: { x: 120, y: 80 },
       px: 120,
       py: 80,
       label: hoverReading.text,

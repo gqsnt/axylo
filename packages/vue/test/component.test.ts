@@ -15,9 +15,12 @@ const AxyloChart = component as unknown as {
   setup(props: Props, context: object): () => { type: string; props: Record<string, unknown> | null };
 };
 
+let instance: { vnode: { props: Record<string, unknown> } } | null = null;
 let lifecycle: { mount?: Callback; update?: Callback; unmount?: Callback };
 
 vi.mock("vue", () => ({
+  getCurrentInstance: () => instance,
+  onActivated: () => {},
   defineComponent: (options: object) => options,
   h: (type: string, props: object) => ({ type, props }),
   shallowRef: (value: unknown) => ({ value }),
@@ -81,7 +84,7 @@ test("mounts after the host ref is set and updates options and size on the same 
   const figure = host.firstElementChild!;
   expect(figure.getAttribute("aria-label")).toBe("Initial");
 
-  props.options = { ...props.options, label: "Updated" };
+  props.options = { ...props.options!, label: "Updated" };
   props.size = { width: 480, height: 280 };
   callbacks.update!();
   doc.flush();
@@ -132,4 +135,26 @@ test("emits chart events, exposes chart actions and disposes on unmount", async 
   expect(dispose).toHaveBeenCalledTimes(1);
   expect(handle.getChart()).toBeNull();
   expect(host.children).toHaveLength(0);
+});
+
+test.each([["onDiagnostic", "onError"], ["onDiagnosticOnce", "onErrorOnce"]])("emits refusals to %s and %s", (diagnostic, error) => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const emitted = (listeners: Record<string, unknown>) => {
+    instance = { vnode: { props: listeners } };
+    const host = new DocumentFixture().createElement("div");
+    const emit = vi.fn();
+    const props = { driver: lineDriver, options: { data: 7 } as unknown as LineOptions, size: { width: 640, height: 360 } };
+    const render = AxyloChart.setup(props as Props, { emit, expose: vi.fn() });
+    (render().props as { ref: ShallowRef<unknown> }).ref.value = host;
+    lifecycle.mount!();
+    lifecycle.unmount!();
+    instance = null;
+    return new Set(emit.mock.calls.map(([event]) => event));
+  };
+  expect(emitted({ [diagnostic]: () => {} })).toEqual(new Set(["diagnostic"]));
+  expect(emitted({ [error]: () => {} })).toEqual(new Set(["error"]));
+  expect(log).not.toHaveBeenCalled();
+  expect(emitted({})).toEqual(new Set());
+  expect(log).toHaveBeenCalledTimes(1);
+  log.mockRestore();
 });

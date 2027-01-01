@@ -25,6 +25,7 @@ const EXPECTED_ROOT_EXPORTS = [
   'candlestick', 'candlestickDriver',
   'cartesian', 'cartesianDriver',
   'compact',
+  'defineFeatures',
   'donut', 'donutDriver',
   'fromRows',
   'heatmap', 'heatmapDriver',
@@ -74,6 +75,20 @@ describe.each([[[]], [['--conditions=development']]] as const)('axylo in plain N
   it('exports the chart functions, drivers, shell and features, and adds no globals on import', () => {
     expect(probe.exports).toEqual(EXPECTED_ROOT_EXPORTS);
     expect(probe.addedGlobals).toEqual([]);
+  });
+
+  it('keeps implementation details private and shares hydration with the compatibility entry', () => {
+    const result = nodeJson<{ leaked: string[]; hydration: string[]; compatible: boolean }>(fixture('npm'), [
+      ...conditions, '--input-type=module', '--eval',
+      `import * as hydration from 'axylo/hydrate';
+       import { hydrate } from '@axylo/ssr/client';
+       const entries = ['shell', 'charts/line', 'charts/sankey', 'features/zoom'];
+       const names = (await Promise.all(entries.map(path => import('axylo/' + path)))).flatMap(Object.keys);
+       const internal = ['adoptServerFrame', 'SHELL_VERSION', 'acceptedData', 'onZoomDomain', 'ribbonTop', 'ribbonPath'];
+       console.log(JSON.stringify({ leaked: internal.filter(name => names.includes(name)),
+         hydration: Object.keys(hydration), compatible: hydrate === hydration.hydrate }));`,
+    ]);
+    expect(result).toEqual({ leaked: [], hydration: ['hasSsrFrame', 'hydrate'], compatible: true });
   });
 
   it('exports line from the packed line-base subpath', () => {

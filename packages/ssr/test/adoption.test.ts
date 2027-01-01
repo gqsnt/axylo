@@ -54,6 +54,7 @@ function fixture<O, S, P>(
         "aria-label": options.label,
         "aria-describedby": "test-summary",
         "data-axylo-ssr": "1",
+        "data-axylo-v": "1",
         "data-axylo-driver": `${driver.kind} 1 en`,
       },
       [
@@ -180,32 +181,74 @@ describe("SSR node adoption", () => {
     chart.destroy();
   });
 
-  it.each(["version", "driver", "dpr", "locale", "geometry", "summary", "focusable"] as const)(
+  it.each(["version", "protocol", "driver", "dpr", "locale", "geometry", "summary"] as const)(
     "atomically replaces a %s mismatch",
     async (reason) => {
       const { doc, element, figure, svg, host } = fixture(lineDriver, options);
       if (reason === "version") figure.setAttribute("data-axylo-ssr", "2");
+      if (reason === "protocol") figure.setAttribute("data-axylo-v", "2");
       if (reason === "dpr") Object.assign(doc.defaultView, { devicePixelRatio: 2 });
       if (reason === "locale") doc.documentElement.lang = "fr";
       if (reason === "driver") figure.setAttribute("data-axylo-driver", "other");
       if (reason === "geometry") svg.setAttribute("viewBox", "0 0 200 100");
       if (reason === "summary") figure.children[0]!.textContent = "Older revision";
       svg.focus();
-      const chart = hydrate(element, lineDriver, {
-        options,
-        size,
-        focusable: reason !== "focusable",
-      });
+      const chart = hydrate(element, lineDriver, { options, size });
       expect(host.firstElementChild).toBe(figure);
       await chart.ready;
       expect(host.firstElementChild).not.toBe(figure);
       expect(host.children.length).toBe(1);
-      expect(doc.activeElement).toBe(
-        reason === "focusable" ? doc.body : host.children[0]!.children[1]!.firstElementChild,
-      );
+      expect(doc.activeElement).toBe(host.children[0]!.children[1]!.firstElementChild);
       chart.destroy();
     },
   );
+
+  const semantics = (svg: { getAttribute(name: string): string | null }) =>
+    ["role", "tabindex", "aria-roledescription", "aria-label"].map((name) => svg.getAttribute(name));
+  const image = ["img", null, null, "Trace"];
+
+  it("the server's image becomes a control on adoption, and an image again when the first frame fails", async () => {
+    const good = fixture(lineDriver, options);
+    expect(semantics(good.svg)).toEqual(image);
+    const chart = hydrate(good.element, lineDriver, { options, size });
+    await chart.ready;
+    expect(good.host.firstElementChild).toBe(good.figure);
+    expect(semantics(good.svg)).toEqual(["application", "0", "chart", "Trace"]);
+    expect(good.figure.getAttribute("data-axylo-v")).toBeNull();
+    chart.destroy();
+
+    const bad = fixture(lineDriver, options);
+    const failing = hydrate(
+      bad.element,
+      { ...lineDriver, measureAndRender: () => { throw Error("draw"); } },
+      { options, size },
+    );
+    expect(semantics(bad.svg)[0]).toBe("application");
+    await expect(failing.ready).rejects.toThrow("draw");
+    expect(bad.host.firstElementChild).toBe(bad.figure);
+    expect(semantics(bad.svg)).toEqual(image);
+    expect(bad.figure.getAttribute("data-axylo-v")).toBe("1");
+  });
+
+  it("adopts the figure for a chart that takes no focus, which stays an image", async () => {
+    const { element, figure, svg, host } = fixture(lineDriver, options);
+    const chart = hydrate(element, lineDriver, { options, size, focusable: false });
+    await chart.ready;
+    expect(host.children).toEqual([figure]);
+    expect(semantics(svg)).toEqual(image);
+    chart.destroy();
+  });
+
+  it("does not move focus to a replacement that takes none", async () => {
+    const { doc, element, figure, svg, host } = fixture(lineDriver, options);
+    figure.setAttribute("data-axylo-v", "2");
+    svg.focus();
+    const chart = hydrate(element, lineDriver, { options, size, focusable: false });
+    await chart.ready;
+    expect(host.firstElementChild).not.toBe(figure);
+    expect(doc.activeElement).toBe(doc.body);
+    chart.destroy();
+  });
 
   it("releases the original figure and focus listener on cancellation or a throwing setup", async () => {
     const { element, doc, figure, svg, host } = fixture(lineDriver, options);

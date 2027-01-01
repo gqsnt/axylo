@@ -1,26 +1,42 @@
 /**
- * Hierarchical keyboard movement: ArrowLeft / ArrowRight siblings, Home / End first and last
- * sibling, ArrowDown first child, ArrowUp / Escape parent, Enter / Space drill into a branch or select a leaf.
+ * Hierarchical keyboard movement of the treemap and sunburst drivers: ArrowLeft / ArrowRight siblings, Home / End
+ * first and last sibling, ArrowDown first child, ArrowUp parent, Enter / Space open a branch or select a leaf,
+ * Escape leaves the branch in view.
  */
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { DiagnosticCollector } from '../support/collector';
-import { buildHierarchy, childAt, childCount, within, type HierarchyModel } from '../../src/hierarchy/tree';
-import { activate, navigate, type HierarchyKey } from '../../src/hierarchy/nav';
+import { childAt, childCount, within } from '../../src/hierarchy/tree';
+import { sunburstDriver } from '../../src/charts/sunburst';
+import { treemapDriver, type HierarchyData } from '../../src/charts/treemap';
+import type { NavigationKey } from '../../src/shell/contracts';
 import { arbTree } from '../support/hierarchies';
 
-const model = (data: unknown): HierarchyModel => buildHierarchy(data, 'All', new DiagnosticCollector());
+type Kind = 'treemap' | 'sunburst';
+const prepare = (data: HierarchyData, kind: Kind) => {
+  const r = (kind === 'treemap' ? treemapDriver : sunburstDriver).prepare({ data }, { report() {} });
+  if (!r.ok) throw new Error('Valid hierarchy was rejected');
+  return r.state;
+};
+type State = ReturnType<typeof prepare>;
+/** The view after `key` on `focus` with `root` in view: a driver answers a bare index when only the focus moves. */
+const press = (s: State, root: number, focus: number, key: NavigationKey, kind: Kind) => {
+  s.rootIndex = root;
+  const r = (kind === 'treemap' ? treemapDriver : sunburstDriver).navigate(s, focus, key);
+  const next = typeof r === 'number' ? { focus: r, select: false } : { focus: r.focus, select: r.select };
+  return { root: s.rootIndex, ...next };
+};
+
 const FIXTURE = { label: 'R', children: [
   { label: 'A', children: [{ label: 'a1', value: 1 }, { label: 'a2', value: 2 }, { label: 'a3', value: 3 }] },
   { label: 'B', value: 4 },
   { label: 'C', children: [{ label: 'c1', value: 5 }] },
 ] };
 // Pre-order: R0 A1 a1 2 a2 3 a3 4 B5 C6 c1 7
-const KEYS: readonly HierarchyKey[] = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter', ' ', 'Escape'];
+const KINDS = ['treemap', 'sunburst'] as const;
+const KEYS: readonly NavigationKey[] = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' ', 'Escape'];
 
-describe('hierarchical keyboard movement', () => {
-  const m = model(FIXTURE);
-  const at = (focus: number, key: HierarchyKey, root = 0) => navigate(m, { root, focus }, key);
+describe.each(KINDS)('%s keyboard movement', kind => {
+  const at = (focus: number, key: NavigationKey, root = 0) => press(prepare(FIXTURE, kind), root, focus, key, kind);
 
   it('siblings, ends, child and parent on the fixture', () => {
     expect(at(1, 'ArrowRight').focus).toBe(5);
@@ -32,82 +48,77 @@ describe('hierarchical keyboard movement', () => {
     expect(at(1, 'ArrowDown').focus).toBe(2);
     expect(at(5, 'ArrowDown').focus).toBe(5);
     expect(at(3, 'ArrowUp').focus).toBe(1);
-    expect(at(3, 'Escape').focus).toBe(1);
     expect(at(0, 'ArrowUp')).toEqual({ root: 0, focus: 0, select: false });
   });
 
-  it('Enter and Space drill into a branch and focus its first child; on a leaf they select', () => {
-    expect(at(1, 'Enter')).toEqual({ root: 1, focus: 2, select: false });
-    expect(at(6, ' ')).toEqual({ root: 6, focus: 7, select: false });
-    expect(at(5, 'Enter')).toEqual({ root: 0, focus: 5, select: true });
+  it('Enter and Space open a branch and focus its first child', () => {
+    expect(at(1, 'Enter')).toMatchObject({ root: 1, focus: 2 });
+    expect(at(6, ' ')).toMatchObject({ root: 6, focus: 7 });
+    // On the branch in view (the whole plot, or the center) they go into it.
+    expect(at(1, 'Enter', 1)).toEqual({ root: 1, focus: 2, select: false });
   });
 
-  it('up from the drilled root drills up and keeps focus on the node we came from', () => {
+  it('up from the branch in view shows its parent; its siblings are out of reach', () => {
     expect(at(1, 'ArrowUp', 1)).toEqual({ root: 0, focus: 0, select: false });
     expect(at(2, 'ArrowUp', 1)).toEqual({ root: 1, focus: 1, select: false });
-    // Siblings of the drilled root are outside the view: Left and Right stay.
     expect(at(1, 'ArrowRight', 1).focus).toBe(1);
   });
 
-  it('treemap activation: a branch drills in, a leaf is selected where it is (never opening its parent)', () => {
-    expect(activate(m, 'treemap', 0, 1)).toEqual({ root: 1, focus: 2, select: false });
-    expect(activate(m, 'treemap', 0, 3)).toEqual({ root: 0, focus: 3, select: true });
-    expect(activate(m, 'treemap', 0, 5)).toEqual({ root: 0, focus: 5, select: true });
-    expect(activate(m, 'treemap', 1, 3)).toEqual({ root: 1, focus: 3, select: true });
-    // The drilled root: one level up, focus on the node we came from; the top root does nothing.
-    expect(activate(m, 'treemap', 1, 1)).toEqual({ root: 0, focus: 1, select: false });
-    expect(activate(m, 'treemap', 0, 0)).toEqual({ root: 0, focus: 0, select: false });
-  });
-
-  it('sunburst activation: any arc, a leaf included, becomes the center; the center goes up', () => {
-    expect(activate(m, 'sunburst', 0, 1)).toEqual({ root: 1, focus: 2, select: false });
-    expect(activate(m, 'sunburst', 0, 3)).toEqual({ root: 3, focus: 3, select: false });
-    expect(activate(m, 'sunburst', 0, 5)).toEqual({ root: 5, focus: 5, select: false });
-    expect(activate(m, 'sunburst', 3, 3)).toEqual({ root: 1, focus: 3, select: false });
-    expect(activate(m, 'sunburst', 0, 0)).toEqual({ root: 0, focus: 0, select: false });
-    // The keyboard uses the same rule.
-    expect(navigate(m, { root: 0, focus: 5 }, 'Enter', 'sunburst')).toEqual({ root: 5, focus: 5, select: false });
-    expect(navigate(m, { root: 5, focus: 5 }, ' ', 'sunburst')).toEqual({ root: 0, focus: 5, select: false });
-    expect(navigate(m, { root: 0, focus: 5 }, 'Enter', 'treemap')).toEqual({ root: 0, focus: 5, select: true });
-    // A treemap's drilled root is the whole plot: Enter goes into it.
-    expect(navigate(m, { root: 1, focus: 1 }, 'Enter', 'treemap')).toEqual({ root: 1, focus: 2, select: false });
-  });
-
-  it('for any tree and node, sunburst activation then activation of the new center returns to the same root', () => {
+  it('for any tree and node, Escape after Enter returns to the view it came from, on the same node', () => {
     fc.assert(fc.property(arbTree(4), fc.nat(), (tree, pick) => {
-      const mm = model(tree);
-      const n = 1 + (pick % Math.max(1, mm.count - 1));
-      if (n >= mm.count) return;
-      const p = mm.parent[n]!;
-      const r = activate(mm, 'sunburst', p, n);
-      expect(r.root).toBe(n);
-      expect(within(mm, r.root, r.focus)).toBe(true);
-      const back = activate(mm, 'sunburst', n, n);
-      expect(back).toEqual({ root: p, focus: n, select: false });
-      const t = activate(mm, 'treemap', p, n);
-      if (childCount(mm, n) === 0) expect(t).toEqual({ root: p, focus: n, select: true });
-      else expect(t.root).toBe(n);
+      const s = prepare(tree, kind), m = s.model;
+      const n = 1 + (pick % (m.count - 1));
+      const p = m.parent[n]!;
+      const leaf = childCount(m, n) === 0;
+      const r = press(s, p, n, 'Enter', kind);
+      // A treemap leaf is selected where it is, never opening its parent. A sunburst centers any arc.
+      if (kind === 'treemap' && leaf) {
+        expect(r).toEqual({ root: p, focus: n, select: true });
+        return;
+      }
+      expect(r).toMatchObject({ root: n, focus: leaf ? n : childAt(m, n, 0) });
+      expect(press(s, n, r.focus, 'Escape', kind)).toEqual({ root: p, focus: n, select: false });
+      // A centered leaf has nothing to go into: activating it again goes back too.
+      if (leaf) expect(press(s, n, n, 'Enter', kind)).toEqual({ root: p, focus: n, select: false });
     }), { numRuns: 200 });
   });
 
-  it('for any tree, node and key: focus stays in the drilled subtree and the moves are consistent', () => {
+  it('for any tree, node and key: focus stays in the view and the moves are consistent', () => {
     fc.assert(fc.property(arbTree(4), fc.nat(), fc.constantFrom(...KEYS), (tree, pick, key) => {
-      const mm = model(tree);
-      const focus = pick % mm.count;
-      const root = mm.parent[focus]! >= 0 && pick % 2 ? mm.parent[focus]! : 0;
-      if (!within(mm, root, focus)) return;
-      const r = navigate(mm, { root, focus }, key);
-      expect(within(mm, r.root, r.focus)).toBe(true);
-      const p = mm.parent[focus]!;
-      if (key === 'ArrowDown' && childCount(mm, focus) > 0) expect(mm.parent[r.focus]).toBe(focus);
-      if ((key === 'ArrowUp' || key === 'Escape') && p >= 0) expect(r.focus).toBe(p);
-      if ((key === 'ArrowLeft' || key === 'ArrowRight' || key === 'Home' || key === 'End') && focus !== root) expect(mm.parent[r.focus]).toBe(p);
-      if (key === 'Home' && focus !== root) expect(r.focus).toBe(childAt(mm, p, 0));
-      if (key === 'End' && focus !== root) expect(r.focus).toBe(childAt(mm, p, childCount(mm, p) - 1));
-      if (key === 'ArrowRight' && r.focus !== focus) expect(navigate(mm, r, 'ArrowLeft').focus).toBe(focus);
-      if (key === 'ArrowDown' && r.focus !== focus) expect(navigate(mm, r, 'ArrowUp').focus).toBe(focus);
-      if ((key === 'Enter' || key === ' ') && childCount(mm, focus) > 0) { expect(r.root).toBe(focus); expect(mm.parent[r.focus]).toBe(focus); }
-      if ((key === 'Enter' || key === ' ') && childCount(mm, focus) === 0) expect(r.select).toBe(true);
+      const s = prepare(tree, kind), m = s.model;
+      const focus = pick % m.count;
+      const p = m.parent[focus]!;
+      const root = p >= 0 && pick % 2 ? p : 0;
+      const r = press(s, root, focus, key, kind);
+      expect(within(m, r.root, r.focus)).toBe(true);
+      const again = (next: NavigationKey) => press(s, r.root, r.focus, next, kind).focus;
+      if (key === 'PageUp' || key === 'PageDown') expect(r).toEqual({ root, focus, select: false });
+      if (key === 'ArrowDown' && childCount(m, focus) > 0) expect(m.parent[r.focus]).toBe(focus);
+      if (key === 'ArrowUp' && p >= 0) expect(r.focus).toBe(p);
+      if ((key === 'ArrowLeft' || key === 'ArrowRight' || key === 'Home' || key === 'End') && focus !== root) expect(m.parent[r.focus]).toBe(p);
+      if (key === 'Home' && focus !== root) expect(r.focus).toBe(childAt(m, p, 0));
+      if (key === 'End' && focus !== root) expect(r.focus).toBe(childAt(m, p, childCount(m, p) - 1));
+      if (key === 'ArrowRight' && r.focus !== focus) expect(again('ArrowLeft')).toBe(focus);
+      if (key === 'ArrowDown' && r.focus !== focus) expect(again('ArrowUp')).toBe(focus);
+      if ((key === 'Enter' || key === ' ') && childCount(m, focus) > 0) { expect(r.root).toBe(focus); expect(m.parent[r.focus]).toBe(focus); }
+      if ((key === 'Enter' || key === ' ') && childCount(m, focus) === 0) expect(r.select).toBe(true);
     }), { numRuns: 400 });
+  });
+});
+
+describe('activating a leaf', () => {
+  it('a treemap selects it where it is', () => {
+    const at = (focus: number, root: number) => press(prepare(FIXTURE, 'treemap'), root, focus, 'Enter', 'treemap');
+    expect(at(3, 0)).toEqual({ root: 0, focus: 3, select: true });
+    expect(at(5, 0)).toEqual({ root: 0, focus: 5, select: true });
+    expect(at(3, 1)).toEqual({ root: 1, focus: 3, select: true });
+  });
+
+  it('a sunburst centers it, then goes up one level with focus kept on it', () => {
+    const at = (focus: number, key: NavigationKey, root: number) => press(prepare(FIXTURE, 'sunburst'), root, focus, key, 'sunburst');
+    expect(at(3, 'Enter', 0)).toMatchObject({ root: 3, focus: 3 });
+    expect(at(5, 'Enter', 0)).toMatchObject({ root: 5, focus: 5 });
+    expect(at(3, 'Enter', 3)).toEqual({ root: 1, focus: 3, select: false });
+    expect(at(5, ' ', 5)).toEqual({ root: 0, focus: 5, select: false });
   });
 });

@@ -17,23 +17,32 @@ import type {
 } from "../shell/contracts.js";
 import { mountCssChart as mount } from "./basic-core.js";
 import type { NumberText, TableDriver } from "../shell/runtime.js";
-import { color, explainPreset, inRange, nameOf, navigateIndex, noHit, pageOf, report, resolveLabel, type BasicOptions } from "./basic-core.js";
+import { color, preservePreset, inRange, nameOf, navigateIndex, noHit, pageOf, report, resolveLabel, type BasicOptions } from "./basic-core.js";
 import { GRID_INK, TURN, angleWithin, circleGeom, clampSeries, finite, numberFormat, polarFocus, polarPoint, readOf, sectorPath, toPolar, wrapPrepared, type Centre, cursorPass, open, put } from "./polar-core.js";
 
 export interface PolarBarSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** One value per category, zero or more. */
   readonly values: ArrayLike<number>;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
 }
+/** Options of `polarBar()` and `rose()`. */
 export interface PolarBarOptions extends BasicOptions {
+  /** One name per sector, clockwise from the top. */
   readonly categories: readonly string[];
+  /** A single series, when `series` is not given. */
   readonly values?: ArrayLike<number>;
+  /** Several values per category. For a single one, use `values`. */
   readonly series?: readonly PolarBarSeries[];
+  /** `radial` (default) bends bars around rings. `rose` and `stacked` draw wedges. */
   readonly mode?: "rose" | "radial" | "stacked";
   /** Rose and stacked radius: `area` (default) keeps wedge area proportional to value, `radius` is linear. */
   readonly scale?: "area" | "radius";
   /** Clockwise offset from 12 o'clock, radians. */
   readonly startAngle?: number;
+  /** BCP 47 locale of the numbers. Defaults to `en`. */
   readonly locale?: string;
 }
 export interface PolarBarPoint {
@@ -200,10 +209,12 @@ export function polarBarLookup(s: PolarBarState): LookupIndex {
   };
 }
 
+/** The polar bar chart type, for `mount()`, the framework packages and server rendering. */
 export const polarBarDriver: TableDriver<PolarBarOptions, PolarBarState, PolarBarPoint> = {
   cssTheme: true,
   adoptSvg: adoptRootCursor,
   seriesIndex: (s, index) => index % s.series.length,
+  sourceIndex: (s, index) => Math.floor(index / s.series.length),
   kind: "polarBar",
   defaultLookupMode: "nearest",
   prepare: (options, sink) => wrapPrepared(preparePolarBar(options, sink)),
@@ -233,6 +244,7 @@ export const polarBarDriver: TableDriver<PolarBarOptions, PolarBarState, PolarBa
 export type PolarBarHost = ShellHost<PolarBarOptions, PolarBarPoint>;
 type PolarBarFeature = AnyFeature<PolarBarHost>;
 
+/** Mounts a polar bar chart into `element`, with only the features you pass. */
 export function polarBar<const Features extends readonly PolarBarFeature[]>(
   element: HTMLElement,
   options: PolarBarOptions,
@@ -240,6 +252,7 @@ export function polarBar<const Features extends readonly PolarBarFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<PolarBarOptions, PolarBarPoint, CapabilitiesOf<Features>>;
+/** Mounts a polar bar chart into `element`, with only the features you pass. */
 export function polarBar<const Features extends readonly PolarBarFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: PolarBarOptions,
@@ -261,6 +274,7 @@ export function rose<const Features extends readonly PolarBarFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<PolarBarOptions, PolarBarPoint, CapabilitiesOf<Features>>;
+/** Mounts a rose chart into `element`, with only the features you pass. */
 export function rose<const Features extends readonly PolarBarFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: PolarBarOptions,
@@ -272,6 +286,6 @@ export function rose(
   extra?: Omit<MountOptions<PolarBarOptions, readonly PolarBarFeature[] | undefined>, "options">,
 ): ShellChart<PolarBarOptions, PolarBarPoint> {
   const chart = mount(element, polarBarDriver, { ...extra, options: { mode: "rose", ...options } });
-  if (__DEV__) explainPreset(chart, "rose", { mode: "rose" });
+  preservePreset(chart, "rose", { mode: "rose" });
   return chart;
 }

@@ -3,15 +3,27 @@ import {
   createAxyloController,
   type AxyloController,
   type AxyloControllerConfig,
+  type AxyloFeatures,
 } from "@axylo/framework-core";
 
-export function useAxyloChart<Options, State, Point, Delta = never>(
+/**
+ * Mounts a chart in an element you render yourself, and updates it when `config` changes. `null` removes the chart.
+ * The returned object is the same on every render.
+ */
+export function useAxyloChart<
+  Options,
+  State,
+  Point,
+  Delta = never,
+  const Features extends AxyloFeatures<NoInfer<Options>, NoInfer<Point>, NoInfer<Delta>> =
+    AxyloFeatures<Options, Point, Delta>,
+>(
   containerRef: { readonly current: HTMLElement | null },
-  config: AxyloControllerConfig<Options, State, Point, Delta> | null,
+  config: AxyloControllerConfig<Options, State, Point, Delta, Features> | null,
 ) {
   const mounted = useRef<{
     container: HTMLElement;
-    controller: AxyloController<Options, Point>;
+    controller: AxyloController<Options, Point, Features>;
   } | null>(null);
 
   const helper = useRef({

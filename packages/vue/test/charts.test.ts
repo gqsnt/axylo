@@ -34,6 +34,8 @@ const { mountChart, update, onMounted, watch } = vi.hoisted(() => ({
 }));
 
 vi.mock("vue", () => ({
+  getCurrentInstance: () => null,
+  onActivated: () => {},
   defineComponent: (options: object) => options,
   h: (type: string, props: object) => ({ type, props }),
   onMounted,
@@ -95,7 +97,7 @@ test.each([
   [barDriver, () => definition(AxyloBar).setup({ options: { categories: ["A", "B"], series } }, context)],
   [scatterDriver, () => definition(AxyloScatter).setup({ options: { series: [{ x: [1, 2], y: [4, 7] }] } }, context)],
   [donutDriver, () => definition(AxyloDonut).setup({ options: { data: [{ label: "A", value: 4 }] } }, context)],
-  [areaDriver, () => definition(AxyloArea).setup({ options: { ...lineOptions, stacked: true } }, context)],
+  [areaDriver, () => definition(AxyloArea).setup({ options: { ...lineOptions, mode: "stacked" } }, context)],
   [histogramDriver, () => definition(AxyloHistogram).setup({ options: { values: [1, 2, 2, 3], bins: 3 } }, context)],
   [pieDriver, () => definition(AxyloPie).setup({ options: { data: [{ label: "A", value: 4 }] } }, context)],
   [

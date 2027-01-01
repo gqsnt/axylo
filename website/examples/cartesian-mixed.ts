@@ -1,10 +1,11 @@
 import { cartesian } from "axylo";
 
-const months = [1, 2, 3, 4, 5, 6];
+const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+const months = names.map((_, i) => i + 1);
 
 cartesian(document.getElementById("chart")!, {
   label: "Orders and conversion rate, first half of 2026",
-  xAxis: { label: "Month" },
+  xAxis: { ticks: () => months, format: (month) => names[month - 1]! },
   yAxis: { label: "Orders" },
   yRightAxis: { label: "Conversion", format: (value) => value + "%" },
   layers: [

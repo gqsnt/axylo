@@ -13,7 +13,8 @@ import {
   type Extent,
   type Plot,
 } from "../../src/charts/cartesian-core";
-import { acceptedData, line, lineDriver } from "../../src/charts/line";
+import { acceptedData } from "../../src/charts/line-bridge";
+import { line, lineDriver } from "../../src/charts/line";
 import { area } from "../../src/charts/area";
 import { bar } from "../../src/charts/bar";
 import { mount } from "../../src/shell/index";

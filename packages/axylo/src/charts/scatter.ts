@@ -37,14 +37,22 @@ import { retainCircles } from "./cloud-retain.js";
 import { beginMarks } from "./extension-core.js";
 
 export interface ScatterSeries {
+  /** Shown in readings, the legend and the table. Defaults to `Series 1`, `Series 2`, … */
   readonly name?: string;
+  /** One position per point. A point with a coordinate that is not finite is left out. */
   readonly x: ArrayLike<number>;
+  /** As long as `x`. */
   readonly y: ArrayLike<number>;
+  /** Any CSS paint. Defaults to the next series colour of the theme. */
   readonly color?: string;
+  /** Radius in CSS pixels. Defaults to 3. */
   readonly radius?: number;
+  /** From 0 to 1. Defaults to 1. */
   readonly opacity?: number;
 }
+/** Options of `scatter()`. */
 export interface ScatterOptions extends CartesianOptions {
+  /** One group of points each. */
   readonly series: readonly ScatterSeries[];
   /**
    * Coalesce filled interiors of dense radius-three clouds at device pixel ratio 1.
@@ -77,8 +85,9 @@ interface ScatterState {
   order: Uint32Array | null;
   orderDirty: boolean;
   bits?: Uint8Array;
-  readonly xDomain: Domain;
-  readonly yDomain: Domain;
+  xDomain: Domain;
+  yDomain: Domain;
+  extent?: readonly [Domain, Domain];
   plot: Plot | null;
 }
 
@@ -209,6 +218,7 @@ function culledPath(
   return d;
 }
 
+/** The scatter chart type, for `mount()`, the framework packages and server rendering. */
 export const scatterDriver: TableDriver<ScatterOptions, ScatterState, ScatterPoint> = {
   cssTheme: true,
   adoptSvg: true,
@@ -238,6 +248,16 @@ export const scatterDriver: TableDriver<ScatterOptions, ScatterState, ScatterPoi
     if (!(dirty & 3) && s.plot) return;
     const plot = (s.plot = plotFor(svg, env, s.sink));
     if (!plot) return;
+    const [xd, yd] = s.extent ??= [s.xDomain, s.yDomain];
+    let radius = 0;
+    for (const series of s.series) radius = Math.max(radius, series.radius);
+    const padded = (domain: Domain, span: number): Domain => {
+      const [a, b] = domain;
+      const pad = (b - a) * radius / Math.max(1, span - 2 * radius);
+      return Number.isFinite(a - pad) && Number.isFinite(b + pad) ? [a - pad, b + pad] : domain;
+    };
+    if (!s.options.xDomain) s.xDomain = padded(xd, Math.min(plot.width, env.width * 0.65 - 12));
+    if (!s.options.yDomain) s.yDomain = padded(yd, plot.height - (s.options.xAxis?.label ? 18 : 0));
     const dense = s.count > circleLimit,
       group = cloudAxes(s, env, svg, plot),
       projectX = cloudProjection(s.xDomain, plot.left, plot.width),
@@ -435,6 +455,7 @@ export const scatterDriver: TableDriver<ScatterOptions, ScatterState, ScatterPoi
 export type ScatterHost = ShellHost<ScatterOptions, ScatterPoint>;
 type ScatterFeature = AnyFeature<ScatterHost>;
 
+/** Mounts a scatter chart into `element`, with only the features you pass. */
 export function scatter<const Features extends readonly ScatterFeature[]>(
   element: HTMLElement,
   options: ScatterOptions,
@@ -442,6 +463,7 @@ export function scatter<const Features extends readonly ScatterFeature[]>(
     readonly features: Features & FeatureIdCheck<Features>;
   },
 ): ShellChart<ScatterOptions, ScatterPoint, CapabilitiesOf<Features>>;
+/** Mounts a scatter chart into `element`, with only the features you pass. */
 export function scatter<const Features extends readonly ScatterFeature[] | undefined = undefined>(
   element: HTMLElement,
   options: ScatterOptions,

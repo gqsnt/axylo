@@ -1,10 +1,9 @@
 /** The home page. Its code samples are the files that run on it, and its sizes are measured from them. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { gzipSync } from 'node:zlib';
-import { build } from 'esbuild';
-import { block, kib } from './docs.mjs';
+import { block, installTabs } from './code.mjs';
 import { layout } from './layout.mjs';
+import { downloadSize, kib } from './measure.mjs';
 import { websiteRoot } from './repo.mjs';
 import { comparison } from './results.mjs';
 
@@ -14,7 +13,7 @@ const read = file => fs.readFileSync(path.join(home, file), 'utf8').trimEnd();
 const STEPS = [
   { id: 'draw', label: 'Draw', text: 'A responsive chart with axes, keyboard reading, a written summary and a data table.' },
   { id: 'read', label: 'Read', text: 'A tooltip and a guide that snap to the data.' },
-  { id: 'explore', label: 'Explore', text: 'Zoom with the wheel, a pinch or the keyboard, and drag to pan.' },
+  { id: 'explore', label: 'Explore', text: 'Zoom with Ctrl or ⌘ and the wheel, a pinch, or + and −. Drag to pan, and press 0 to reset.' },
   { id: 'follow', label: 'Follow', text: 'A live window that slides as samples arrive.' },
 ];
 
@@ -25,29 +24,19 @@ const FRAMEWORKS = [
   ['No framework', 'getting-started', 'axylo'],
 ];
 
-/** What a page downloads for a step: minified and gzipped, its CSS-in-JS included, the stylesheet not. */
-async function stepSize(id) {
-  const { outputFiles } = await build({
-    entryPoints: [path.join(home, `steps/${id}.ts`)], absWorkingDir: websiteRoot, bundle: true, minify: true, format: 'esm',
-    target: 'es2022', conditions: ['production'], tsconfigRaw: {}, write: false, logLevel: 'error',
-  });
-  return gzipSync(outputFiles[0].contents, { level: 9 }).length;
-}
-
 export async function homePage() {
-  const steps = await Promise.all(STEPS.map(async step => ({ ...step, bytes: await stepSize(step.id) })));
+  const steps = await Promise.all(STEPS.map(async step => ({ ...step, bytes: await downloadSize(`home/steps/${step.id}.ts`) })));
   const largest = Math.max(...steps.map(step => step.bytes));
-  const command = text => `<div class="command"><pre tabindex="0" aria-label="Command"><code>${text}</code></pre><button class="copy" type="button">Copy</button></div>`;
+  const hint = '<kbd>Ctrl</kbd> or <kbd>⌘</kbd> and scroll, or pinch, to zoom. Drag to pan.';
   return layout({
-    title: 'Axylo: charts for TypeScript', base: '', strict: true, styles: ['home.css'], scripts: ['assets/home/home.js'],
+    title: 'Axylo: charts for TypeScript', base: '', path: 'index.html', strict: true, styles: ['home.css'], scripts: ['assets/home/home.js'],
     description: 'Axylo draws fast, accessible SVG charts from one small TypeScript library, with integrations for React, Vue, Svelte, Solid and Preact.',
     body: `<main id="main" class="home">
 <section class="hero">
 <div>
 <h1>Good charts.<br><em>Room to grow.</em></h1>
 <p class="lead">A TypeScript charting library that looks right on the first line of code, can be read without a mouse, and only ships what you import.</p>
-${command('npm install axylo')}
-${command('bun add axylo')}
+${installTabs('axylo', new Set())}
 <p class="actions"><a class="button primary" href="docs/getting-started.html">Get started</a><a class="button" href="gallery/index.html">See every chart</a></p>
 </div>
 <div class="panel">
@@ -89,15 +78,15 @@ ${steps.map((step, i) => `<div data-step="${step.id}"${i ? ' hidden' : ''}><p>${
 <div class="intro"><h2>Live and large.</h2><p>Follow a stream, link charts together, or zoom into a million samples without losing the one that matters.</p></div>
 <div class="columns">
 <div class="panel">
-<div class="panel-head"><h3>One sample a second</h3><button id="pause" type="button" disabled>Pause</button></div>
+<div class="panel-head"><h3>One sample a second</h3><div class="toggles"><button id="pause" type="button" disabled>Pause</button><button id="reset-live" type="button" aria-label="Reset the zoom of both charts" disabled>Reset</button></div></div>
 <div id="requests" class="chart short"></div>
 <div id="latency" class="chart short"></div>
-<p class="small">Pause, then zoom either chart with the wheel. The other follows.</p>
+<p class="small">Pause, then zoom either chart: the other follows. ${hint}</p>
 </div>
 <div class="panel">
-<div class="panel-head"><h3>One spike among many</h3><div class="toggles" id="samples" role="group" aria-label="Samples"><button class="toggle" type="button" value="1000" aria-pressed="true" disabled>1K</button><button class="toggle" type="button" value="100000" aria-pressed="false" disabled>100K</button><button class="toggle" type="button" value="1000000" aria-pressed="false" disabled>1M</button></div></div>
+<div class="panel-head"><h3>One spike among many</h3><div class="toggles" id="samples" role="group" aria-label="Samples"><button class="toggle" type="button" value="1000" aria-pressed="true" disabled>1K</button><button class="toggle" type="button" value="100000" aria-pressed="false" disabled>100K</button><button class="toggle" type="button" value="1000000" aria-pressed="false" disabled>1M</button></div><button id="reset-dense" type="button" aria-label="Reset the zoom" disabled>Reset</button></div>
 <div id="dense" class="chart tall"></div>
-<p class="small">Generated data, drawn as SVG on this page.</p>
+<p class="small">${hint} Generated data, drawn as SVG.</p>
 </div>
 </div>
 </section>

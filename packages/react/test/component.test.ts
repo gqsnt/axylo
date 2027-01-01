@@ -26,7 +26,12 @@ vi.mock("react", () => ({
   forwardRef: (render: (props: object, ref: unknown) => unknown) =>
     ({ ref, ...props }: { ref?: unknown }) => render(props, ref),
   createElement: (type: string, props: object) => ({ type, props, key: null }),
+  Fragment: "fragment",
   useRef: (initial: unknown) => hooks.useRef(initial),
+  useState: (initial: unknown) => {
+    const state = hooks.useRef(initial);
+    return [state.current, (value: unknown) => { state.current = value; }];
+  },
   useEffect: (setup: Effect, deps?: readonly unknown[]) => hooks.effect(hooks.passive, setup, deps),
   useImperativeHandle: (
     ref: RefObject<unknown> | null | undefined,
@@ -38,6 +43,8 @@ vi.mock("react", () => ({
     return () => { ref.current = null; };
   }, deps && [...deps, ref]),
 }));
+
+vi.mock("react-dom", () => ({ createPortal: (children: unknown, container: unknown) => ({ children, container }) }));
 
 function createHooks() {
   const refs: RefObject<unknown>[] = [];

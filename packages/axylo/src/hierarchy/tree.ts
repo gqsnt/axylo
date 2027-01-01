@@ -485,24 +485,6 @@ function finish(cols: Columns, syntheticRoot: boolean, issues: HierarchyIssues):
   };
 }
 
-/** Share of the parent (0–1), or null for the root and for a node whose parent has nothing to share. */
-export function shareOfParent(m: HierarchyModel, i: number): number | null {
-  const p = m.parent[i]!;
-  return p < 0 ? null : ratio(m, i, p);
-}
-
-/** Share of the whole tree (0–1), always of the original root whatever is drilled, or null when the tree has nothing to share. */
-export function shareOfRoot(m: HierarchyModel, i: number): number | null {
-  return m.count ? ratio(m, i, 0) : null;
-}
-
-/** Labels from the root (included) down to node i. */
-export function pathOf(m: HierarchyModel, i: number): string[] {
-  const out: string[] = [];
-  for (let k = i; k >= 0; k = m.parent[k]!) out.push(m.labels[k]!);
-  return out.reverse();
-}
-
 /** Whether `node` lies in the subtree of `root` (itself included). */
 export function within(m: HierarchyModel, root: number, node: number): boolean {
   for (let k = node; k >= 0; k = m.parent[k]!) if (k === root) return true;

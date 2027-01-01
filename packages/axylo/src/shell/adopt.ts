@@ -1,5 +1,6 @@
 import type { ChartDriver } from "./contracts.js";
-import type { Skeleton } from "./dom.js";
+import { setAttrs, type Skeleton } from "./dom.js";
+import { DEFS_LAYER, frameLayer, SERIES_LAYER } from "./layers.js";
 import type { TableDriver } from "./runtime.js";
 
 function polarNodes(svg: SVGSVGElement, count: number) {
@@ -63,7 +64,7 @@ function seedSeries(
   svg: SVGSVGElement,
   seed: (parent: Element, offset: number, nodes: Map<number, SVGElement>) => void,
 ) {
-  const group = svg.children[4];
+  const group = frameLayer(svg, SERIES_LAYER);
   if (!group) return;
   const nodes = new Map<number, SVGElement>();
   const gradients = new Map<string, number>();
@@ -74,7 +75,7 @@ function seedSeries(
     if (fill?.startsWith("url(#")) gradients.set(fill.slice(5, -1), Number(series));
   }
   seed(group, 0, nodes);
-  const defs = svg.children[0];
+  const defs = frameLayer(svg, DEFS_LAYER);
   if (defs && gradients.size) {
     const stops = new Map<number, SVGElement>();
     for (const child of defs.children) {
@@ -98,7 +99,7 @@ export interface KeyedMarks {
 function seedKeyed(
   svg: SVGSVGElement,
   retain: (parent: Element, offset: number, nodes: Map<number, SVGElement>) => KeyedMarks,
-  parent: Element | undefined = svg.children[4],
+  parent: Element | undefined = frameLayer(svg, SERIES_LAYER),
 ) {
   if (!parent) return;
   const parsed = Array.from(parent.children).values();
@@ -137,7 +138,13 @@ export interface SsrSeeds {
   polar: typeof polarNodes;
 }
 
-/** @internal Used by @axylo/ssr/client. Client-only chart entries can shake out the adoption lifecycle. */
+/** The revision of the server markup. A figure with another one, or none, is replaced rather than adopted. */
+const PROTOCOL = "1";
+/** What makes the plot an interactive control. The server leaves these off: without a script nothing answers. */
+const INTERACTIVE = { role: "application", tabindex: "0", "aria-roledescription": "chart" };
+const STATIC = { role: "img", tabindex: null, "aria-roledescription": null };
+
+/** @internal Used by axylo/hydrate. Client-only chart entries can shake out the adoption lifecycle. */
 export function adoptServerFrame<O, S, P, D>(
   chart: ChartDriver<O, S, P, D>,
   state: S,
@@ -152,9 +159,9 @@ export function adoptServerFrame<O, S, P, D>(
   const table = figure.children[2]?.localName === "table" ? figure.children[2] : null;
   const doc = figure.ownerDocument;
   if (
-    focusable === false ||
     figure.localName !== "figure" ||
     figure.getAttribute("data-axylo-ssr") !== "1" ||
+    figure.getAttribute("data-axylo-v") !== PROTOCOL ||
     figure.getAttribute("data-axylo-driver") !==
       `${chart.kind} ${doc.defaultView?.devicePixelRatio || 1} ${doc.documentElement.lang || "en"}` ||
     figure.getAttribute("aria-label") !== label ||
@@ -170,8 +177,8 @@ export function adoptServerFrame<O, S, P, D>(
     svg?.localName !== "svg" ||
     svg.namespaceURI !== "http://www.w3.org/2000/svg" ||
     svg.getAttribute("class") !== "axylo-svg" ||
-    svg.getAttribute("role") !== "application" ||
-    svg.getAttribute("tabindex") !== "0" ||
+    svg.getAttribute("role") !== STATIC.role ||
+    svg.hasAttribute("tabindex") ||
     !svg.hasAttribute("aria-label")
   )
     return;
@@ -186,11 +193,12 @@ export function adoptServerFrame<O, S, P, D>(
       graphTexts,
     });
   } else if (adopt !== true) {
-    const parent = adopt.layer ? svg.firstElementChild : adopt.series ? svg.children[4] : svg;
+    const parent = adopt.layer ? svg.firstElementChild : adopt.series ? frameLayer(svg, SERIES_LAYER) : svg;
     if (parent && (!adopt.layer || parent.getAttribute("class") === adopt.layer))
       seedCursor(parent, adopt.slots, 0, parent.children.length);
   }
   figure.removeAttribute("data-axylo-ssr");
+  if (focusable !== false) setAttrs(svg, INTERACTIVE);
   // Intrinsic sizing belongs to the standalone SSR graphic. A live driver sets dimensions when it needs them.
   svg.removeAttribute("width");
   svg.removeAttribute("height");
@@ -200,11 +208,13 @@ export function adoptServerFrame<O, S, P, D>(
       if (ready) {
         table?.remove();
         figure.removeAttribute("data-axylo-driver");
+        figure.removeAttribute("data-axylo-v");
         return;
       }
       for (const child of [...figure.children])
         if (child !== summary && child !== stage && child !== table && child !== live)
           child.remove();
+      setAttrs(svg, STATIC);
       svg.setAttribute("width", width);
       svg.setAttribute("height", height);
       figure.setAttribute("data-axylo-ssr", "1");

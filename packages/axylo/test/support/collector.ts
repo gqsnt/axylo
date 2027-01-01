@@ -1,4 +1,4 @@
-// A list sink for the kept hierarchy helpers (tree, nav, layout).
+// A list sink for the kept hierarchy helpers (tree, layout).
 import type { DiagnosticInput, DiagnosticSink } from '../../src/hierarchy/types';
 
 export class DiagnosticCollector implements DiagnosticSink {

@@ -5,6 +5,10 @@ import type { AlignedState } from "./aligned-core.js";
 import type { LineState } from "./line.js";
 import { foregrounds, setAttr, svgNode, updateSvg } from "../shell/runtime.js";
 import type { ColumnReading } from "../shell/runtime.js";
+import {
+  DEFS_LAYER, FRAME_LAYERS, GRID_LAYER,
+  SERIES_LAYER, X_AXIS_LAYER, Y_AXIS_LAYER,
+} from "../shell/layers.js";
 import { formatSig6 } from "../format/fast.js";
 import { interpolate } from "../stats/numeric.js";
 import { isRegularX, type RegularX } from "../features/regular-x.js";
@@ -234,9 +238,12 @@ export function xOrder(
 
 /** Step of roughly `count` intervals over [min, max], from the 1-2-2.5-5 family. */
 export function tickStep(min: number, max: number, count: number): number {
-  const raw = (max - min) / Math.max(1, count);
+  const n = Math.max(1, count);
+  const raw = (max - min) / n || (max > min ? Number.MIN_VALUE : 0);
+  if (raw === Infinity && n > 1) return tickStep(min / 2, max / 2, count) * 2;
   if (!(raw > 0 && raw < Infinity)) return 0;
-  const mag = 10 ** Math.floor(Math.log10(raw));
+  if (raw < 1 && max - min >= 2 && Number.isInteger(min) && Number.isInteger(max)) return 1;
+  const mag = 10 ** Math.floor(Math.log10(raw)) || Number.MIN_VALUE;
   return raw <= mag
     ? mag
     : raw <= 2 * mag
@@ -271,14 +278,19 @@ export function niceDomain(min: number, max: number, count: number): [number, nu
 
 export function linearTicks(min: number, max: number, count: number): number[] {
   const step = tickStep(min, max, count);
-  if (!step) return [];
-  // Include endpoints rounded just outside the lattice.
-  const first = Math.ceil(min / step - 1e-9),
+  if (!Number.isFinite(step) || !step) return [];
+  // Include endpoints rounded just outside the lattice. Adding 0 turns -0, which would be labelled "-0", into 0.
+  const first = Math.ceil(min / step - 1e-9) + 0,
     last = max / step + 1e-9;
   const values: number[] = [];
-  // Multiplying an integer index avoids the drift of repeated addition (0.1 + 0.2 ...).
-  for (let i = first; i <= last && values.length < 1000; i++)
-    values.push(+(i * step).toPrecision(12));
+  // Keep the decimal places of the step even when the offset is many orders larger.
+  if (!Number.isSafeInteger(first) || !Number.isSafeInteger(Math.floor(last))) return [min, max];
+  const places = Math.max(0, 1 - Math.floor(Math.log10(step)));
+  for (let i = first; i <= last && values.length < 1000; i++) {
+    const v = i * step;
+    const tick = places && places <= 100 ? +v.toFixed(places) : v;
+    if (Number.isFinite(tick) && tick !== values.at(-1)) values.push(tick);
+  }
   return values;
 }
 
@@ -310,11 +322,12 @@ export function xValueText(v: number, numberText: (v: number) => string): string
     : numberText(v);
 }
 
-export function fitTick(label: string, pixels: number): string {
+export function fitTick(label: string, pixels: number, end = false): string {
   const chars = Math.floor(pixels / 7);
   // A year or an id often arrives as a number from JSON; the DOM would print it, so the fit must not throw.
   label = String(label);
   if (label.length <= chars) return label;
+  if (end) return label.slice(0, Math.max(0, chars - 1)) + "…";
   const head = chars >> 1;
   return chars > 1
     ? label.slice(0, head) + "…" + label.slice(label.length - chars + head + 1)
@@ -738,7 +751,7 @@ function writeAxis(
   let lastRight = -Infinity;
   for (let i = 0; i < axis.ticks.length; i++) {
     const t = axis.ticks[i]!;
-    if (t < lo || t > hi) {
+    if (!Number.isFinite(t) || t < lo || t > hi) {
       complete = false;
       continue;
     }
@@ -755,7 +768,8 @@ function writeAxis(
       if (cached !== label) same = false;
       const right = left + width + 10;
       label = fitTick(label, right);
-      const half = label.length * 3.5;
+      // Uppercase category names and wide glyphs need more than a digit's advance.
+      const half = label.length * (/[A-Z]{2}|[MW]|[^\x00-\xff]/.test(label) ? 4.7 : 3.5);
       const projected = relative
         ? origin + subpixel(((t - first) / span) * width)
         : project(t, domain, left, width);
@@ -800,7 +814,7 @@ function writeAxis(
     text(
       i,
       grid ? left - 6 : relative ? p : coordinate(p),
-      grid ? coordinate(p + 4) : top + height + 16,
+      grid ? coordinate(p + 4) : top + height + 21,
       texts[i]!,
     ),
   );
@@ -817,9 +831,13 @@ function writeAxis(
   trimFrame(group, n, axis.label && cls);
   if (axis.label) {
     const pos = coordinate(grid ? top + height / 2 : left + width / 2);
-    const title = text(n, grid ? 12 : pos, grid ? pos : top + height + 25, axis.label, cls);
+    const title = text(n, grid ? 12 : pos, grid ? pos : top + height + 39, axis.label, cls);
     if (grid) setAttr(title, "transform", `rotate(-90 12 ${pos})`);
   }
+}
+
+export function autoDash(index: number, forced?: boolean): string | undefined {
+  if (index >= 8 || forced) return `${2 + 2 * (index % 8)} ${2 + (index >> 3)}`;
 }
 
 export function renderLinePaths(
@@ -848,7 +866,7 @@ export function renderLinePaths(
       for (let k = view.lo; k < view.hi && count <= plot.width; k++)
         if (Number.isFinite(y[order?.[k] ?? k])) count++;
     }
-    const dash = options.data.series[i]!.dash;
+    const dash = options.data.series[i]!.dash ?? autoDash(i, state.forced);
     const hairline = denseLine && !dash;
     // Every DPR snaps hairlines to column centers; fractional DPRs also round the stroke down.
     const d = encodePath(y, order, n, ...yDomain, plot, cache, i, noGaps, hairline, view, true);
@@ -907,7 +925,7 @@ export function renderLineFrame(
   const frame =
     (svg.isConnected && !svg.children.length && svg.ownerDocument.createDocumentFragment?.()) ||
     svg;
-  const clip = frameChild(frameChild(frame, "defs", 0), "clipPath", 0);
+  const clip = frameChild(frameChild(frame, "defs", DEFS_LAYER), "clipPath", 0);
   const id = clipId(clip);
   updateSvg(frameChild(clip, "rect", 0), {
     x: plot.left,
@@ -915,15 +933,15 @@ export function renderLineFrame(
     width: plot.width,
     height: plot.height,
   });
-  const grid = frameChild(frame, "g", 1, "axylo-grid");
-  const xg = frameChild(frame, "g", 2, "axylo-axis axylo-x");
-  const yg = frameChild(frame, "g", 3, "axylo-axis axylo-y");
-  const sg = frameChild(frame, "g", 4, "axylo-series");
+  const grid = frameChild(frame, "g", GRID_LAYER, "axylo-grid");
+  const xg = frameChild(frame, "g", X_AXIS_LAYER, "axylo-axis axylo-x");
+  const yg = frameChild(frame, "g", Y_AXIS_LAYER, "axylo-axis axylo-y");
+  const sg = frameChild(frame, "g", SERIES_LAYER, "axylo-series");
   setAttr(sg, "clip-path", `url(#${id})`);
   drawGrid(grid, plot, yRows(yg, spec), spec);
   renderXTicks(xg, spec);
   if (frame !== svg) svg.append(frame);
-  else if (!ownsTail) trimFrame(svg, 5, "axylo-overlay", "axylo-volume", foregrounds.get(svg));
+  else if (!ownsTail) trimFrame(svg, FRAME_LAYERS, "axylo-overlay", "axylo-volume", foregrounds.get(svg));
   return sg;
 }
 
@@ -968,6 +986,7 @@ export function createAlignedLookup(
       // value of an empty chart, which therefore ends at the same null as a row of gaps.
       ys.forEach((y, s) => {
         const bottom = plot.top + plot.height;
+        if (!Number.isFinite(y[i])) return;
         const dy = Math.abs((fastY ? bottom - (y[i]! - yDomain[0]) * ky : project(y[i]!, yDomain, bottom, -plot.height)) - py);
         if (dy < dist) {
           dist = dy;
@@ -1047,7 +1066,6 @@ export function lowerBound(
 export function alignedColumn(
   s: AlignedState,
   index: number,
-  numberText: (v: number) => string,
 ): ColumnReading | null {
   const c = s.ys.length;
   if (!c || !(index >= 0) || index >= s.x.length * c) return null;
@@ -1060,7 +1078,7 @@ export function alignedColumn(
       seriesIndex: k,
       color: s.colors[k]!,
       name: s.names[k]!,
-      value: numberText(col[i]!),
+      value: s.formatY(col[i]!),
     })),
   };
 }

@@ -6,4 +6,8 @@ Show how a whole splits into a few parts. A pie has no hole; use a [donut](donut
 
 Pass `data` as `{ label, value }` slices in the order they should be read. Values should be zero or positive. Slices that fit are labelled on the chart when no legend is mounted; set `labels: "none"` to hide them. Keep the slice count small: past six or seven slices, readers compare angles badly, and a horizontal [bar chart](bar.md) is easier to read.
 
-[example: pie-basic](../examples/pie-basic.ts)
+[frameworks: pie-basic](../examples/pie-basic.ts)
+
+## API
+
+[api: axylo/charts/pie](../../packages/axylo/src/charts/pie.ts)

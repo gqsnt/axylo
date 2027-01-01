@@ -11,11 +11,18 @@ import type { LineHost, LineOptions, LinePoint, LineState, LineStreamDelta } fro
 
 /** Options for the root line's editorial formatting and frame. */
 export interface EditorialLineOptions extends LineOptions {
+  /** Heading above the plot. */
   readonly title?: string;
+  /** Line under the title. */
   readonly subtitle?: string;
+  /** Credit under the plot. */
   readonly source?: string;
   /** Epoch milliseconds, shown in this zone on the axis and in every reading. */
-  readonly time?: boolean | { readonly timeZone?: string; readonly locale?: string };
+  readonly time?: boolean | {
+        /** An IANA time zone, such as `Europe/Paris`. Defaults to `UTC`. */
+        readonly timeZone?: string;
+        /** BCP 47 locale of the dates. Defaults to the reader's. */
+        readonly locale?: string };
   /** "$" prefixes, "%" suffixes, and other units follow after a space. */
   readonly unit?: string;
 }
@@ -33,12 +40,12 @@ export interface EditorialLine {
     extras: LineMount<Features & FeatureIdCheck<Features>> & {
       readonly features: Features & FeatureIdCheck<Features>;
     },
-  ): ShellChart<LineOptions, LinePoint, CapabilitiesOf<Features>>;
+  ): ShellChart<EditorialLineOptions, LinePoint, CapabilitiesOf<Features>>;
   <const Features extends readonly LineFeature[] | undefined = undefined>(
     element: HTMLElement,
     options: EditorialLineOptions,
     extras?: LineMount<Features & FeatureIdCheck<NonNullable<Features>>>,
-  ): ShellChart<LineOptions, LinePoint>;
+  ): ShellChart<EditorialLineOptions, LinePoint>;
 }
 
 export interface TrustedStreamDelta {
@@ -78,4 +85,23 @@ export function lineCallback<T>(sink: DiagnosticSink, call: () => T): T {
   } finally {
     stack.pop();
   }
+}
+
+// Last frame drawn on each stage, used to diff repaints.
+export const accepted = new WeakMap<Element, LineState>();
+/** Internal: the data the given stage currently shows, as views of the committed columns. */
+export function acceptedData(svg: Element | null): LineOptions["data"] | null {
+  const st = svg && accepted.get(svg);
+  if (!st) return null;
+  // Only a typed stream delta can declare fewer points than its supplied column length.
+  const cut = (c: ArrayLike<number>): ArrayLike<number> =>
+    c instanceof Float64Array && c.length !== st.n ? c.subarray(0, st.n) : c;
+  return {
+    x: cut(st.x),
+    series: st.ys.map((values, i) => ({
+      ...st.options.data.series[i],
+      name: st.names[i],
+      values: cut(values),
+    })),
+  };
 }

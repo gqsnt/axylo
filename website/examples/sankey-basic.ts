@@ -3,12 +3,12 @@ import { sankey } from "axylo";
 sankey(document.getElementById("chart")!, {
   label: "Visitor flow from source to outcome",
   links: [
-    { source: "Search", target: "Landing", value: 5200 },
-    { source: "Social", target: "Landing", value: 1800 },
-    { source: "Email", target: "Pricing", value: 900 },
-    { source: "Landing", target: "Pricing", value: 3100 },
-    { source: "Landing", target: "Left", value: 3900 },
-    { source: "Pricing", target: "Signed up", value: 1600 },
-    { source: "Pricing", target: "Left", value: 2400 },
+    { source: "Search", target: "Shop", value: 5200 },
+    { source: "Social", target: "Shop", value: 1800 },
+    { source: "Email", target: "Cart", value: 900 },
+    { source: "Shop", target: "Cart", value: 3100 },
+    { source: "Shop", target: "Left", value: 3900 },
+    { source: "Cart", target: "Paid", value: 1600 },
+    { source: "Cart", target: "Left", value: 2400 },
   ],
 });

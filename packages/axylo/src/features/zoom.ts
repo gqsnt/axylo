@@ -7,21 +7,29 @@ import type {
 } from "../shell/contracts.js";
 import type { LineState } from "../charts/line.js";
 import { mountOf, svgOf } from "../shell/runtime.js";
-import { validDomain } from "../charts/cartesian-core.js";
+import { validDomain, xAt } from "../charts/cartesian-core.js";
+import { domainListeners } from "./zoom-domain.js";
 import { committedLineData } from "./committed.js";
 import { announceView, capturePointer, listen, watchPosition } from "./pointer-frame.js";
 
 const SHORTCUTS = "aria-keyshortcuts";
 
+/** `chart.zoom`, on a chart with `zoom()`. */
 export interface ZoomCapability {
+  /** Returns to the domain the chart was mounted with. */
   reset(): void;
+  /** Shows this x range. A range that is not increasing is ignored. */
   setDomain(domain: readonly [number, number]): void;
+  /** The visible range set by zoom, brush or the options, or null. */
   domain(): readonly [number, number] | null;
 }
 
+/** Options of `zoom()`. */
 export interface ZoomOptions {
   /** Zoom multiplier per wheel/key step (default 1.2). */
   readonly factor?: number;
+  /** Allow wheel, pinch and keyboard zoom to expand beyond the data (default false). */
+  readonly allowZoomOut?: boolean;
   /** When true, wheel zoom activates only with Ctrl/Meta held or while the chart SVG has focus (default false). */
   readonly requireModifier?: boolean;
 }
@@ -29,6 +37,8 @@ export interface ZoomOptions {
 /** Minimum options contract for any chart that supports x-domain zooming. */
 export interface ZoomableOptions {
   readonly xDomain?: readonly [number, number];
+  readonly yDomain?: readonly [number, number];
+  readonly orientation?: string;
 }
 
 /** Structural host subset accepted by zoom(); compatible with line, area, bar, scatter, bubble, candlestick, cartesian. */
@@ -52,24 +62,6 @@ type Domain = readonly [number, number];
 type Rect = Pick<DOMRectReadOnly, "left" | "width" | "height">;
 type Contact = { x: number; y: number };
 const separation = (a: Contact, b: Contact) => Math.hypot(b.x - a.x, b.y - a.y);
-
-// Internal, for axylo/sync: listeners for domain changes this capability actually applied (wheel, pan,
-// pinch, keyboard, setDomain, reset). Lazily allocated so a bare import stays 0 B.
-let domainListeners: WeakMap<object, Set<(domain: Domain | null) => void>> | undefined;
-
-/** Internal: subscribe to applied domain changes of one zoom capability; returns the unsubscribe. */
-export function onZoomDomain(
-  cap: ZoomCapability,
-  listener: (domain: Domain | null) => void,
-): () => void {
-  const map = (domainListeners ??= new WeakMap());
-  let set = map.get(cap);
-  if (!set) map.set(cap, (set = new Set()));
-  set.add(listener);
-  return () => {
-    set.delete(listener);
-  };
-}
 
 function extent(x: ArrayLike<number>): [number, number] | null {
   let lo = Infinity,
@@ -102,11 +94,17 @@ function fallbackExtent(o: unknown): Domain | null {
   return extent(ends);
 }
 
+/**
+ * Zooms the x axis with the wheel, a pinch or `+` and `-`, and pans it with a drag or Shift and an arrow key. `0`
+ * resets. Adds `chart.zoom`.
+ */
 export function zoom(opts: ZoomOptions = {}): FeaturePlugin<ZoomHost, ZoomCapability, "zoom"> {
   return {
     id: "zoom",
     setup(host) {
-      const initial = host.options().xDomain;
+      const domainKey = () => host.options().orientation === "horizontal" ? "yDomain" : "xDomain";
+      const initial = host.options()[domainKey()];
+      let bounds: Domain | undefined;
       const factor = opts.factor ?? 1.2;
       let current: Domain | null = initial ?? null;
       let svg: SVGSVGElement | null = null,
@@ -147,13 +145,31 @@ export function zoom(opts: ZoomOptions = {}): FeaturePlugin<ZoomHost, ZoomCapabi
         return box;
       };
 
-      const scaleDomain = (d: Domain, f: number, k: number): void => {
+      const scaleDomain = (d: Domain, f: number, k: number): boolean => {
         const pivot = d[0] + (d[1] - d[0]) * Math.min(1, Math.max(0, f));
-        apply([pivot - (pivot - d[0]) * k, pivot + (d[1] - pivot) * k]);
+        let lo = pivot - (pivot - d[0]) * k, hi = pivot + (d[1] - pivot) * k;
+        if (!opts.allowZoomOut) {
+          bounds ??= host.geometry?.()?.xDomain ?? d;
+          if (k > 1) {
+            // Ordered endpoints follow both replacement data and a moving stream window.
+            const inner = mountOf(host.chart);
+            if (inner?.kind === "line") {
+              const { n, x, order } = inner.state() as LineState;
+              if (n > 1) bounds = [xAt(x, order?.[0] ?? 0), xAt(x, order?.[n - 1] ?? n - 1)];
+            }
+            const span = hi - lo;
+            lo = Math.max(bounds[0], Math.min(lo, bounds[1] - span));
+            hi = Math.min(bounds[1], lo + span);
+          }
+        }
+        if (!(hi > lo) || (lo === d[0] && hi === d[1])) return false;
+        apply([lo, hi]);
+        return true;
       };
 
       const apply = (d: Domain | undefined): void => {
         if (gone || (d && !validDomain(d))) return;
+        bounds ??= host.geometry?.()?.xDomain;
         current = d ?? null;
         // Fast path: viewFast updates the x view in-place without re-running prepare() and emits 'view' itself.
         const fast = d && host.viewFast?.(d);
@@ -165,7 +181,7 @@ export function zoom(opts: ZoomOptions = {}): FeaturePlugin<ZoomHost, ZoomCapabi
           (host.chart.update as (next: unknown) => void)({
             ...o,
             ...(data && { data }),
-            xDomain: d,
+            [domainKey()]: d,
           });
           host.emit?.("view", current);
         }
@@ -201,9 +217,9 @@ export function zoom(opts: ZoomOptions = {}): FeaturePlugin<ZoomHost, ZoomCapabi
           return;
         const d = base();
         if (!d) return;
-        e.preventDefault();
         const { left, width } = getBox();
-        scaleDomain(d, (e.clientX - left) / width, e.deltaY > 0 ? factor : 1 / factor);
+        if (scaleDomain(d, (e.clientX - left) / width, e.deltaY > 0 ? factor : 1 / factor))
+          e.preventDefault();
       };
 
       const down = (e: PointerEvent): void => {
@@ -280,8 +296,8 @@ export function zoom(opts: ZoomOptions = {}): FeaturePlugin<ZoomHost, ZoomCapabi
         if (!d) return;
         const zoomIn = key === "+" || key === "=";
         if (zoomIn || key === "-" || key === "_") {
+          if (!scaleDomain(d, 0.5, zoomIn ? 1 / factor : factor)) return;
           e.preventDefault?.();
-          scaleDomain(d, 0.5, zoomIn ? 1 / factor : factor);
           announceView(svg, zoomIn ? "Zoomed in" : "Zoomed out");
         } else if (e.shiftKey && (key === "ArrowLeft" || key === "ArrowRight")) {
           e.preventDefault?.();

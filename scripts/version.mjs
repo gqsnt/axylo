@@ -1,4 +1,4 @@
-// Sets the version the nine packages share, and the ranges they accept each other with.
+// Sets the version the nine packages share, and the ranges they and the examples accept them with.
 //
 //   node scripts/version.mjs 1.1.0 && npm install
 import fs from 'node:fs';
@@ -19,13 +19,21 @@ function edit(relative, change) {
   fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
+function accept(manifest) {
+  for (const field of ['dependencies', 'peerDependencies']) {
+    for (const name of Object.keys(manifest[field] ?? {})) if (name in PACKAGES) manifest[field][name] = `^${version}`;
+  }
+}
+
 for (const directory of Object.values(PACKAGES)) {
   edit(directory, manifest => {
     manifest.version = version;
-    for (const field of ['dependencies', 'peerDependencies']) {
-      for (const name of Object.keys(manifest[field] ?? {})) if (name in PACKAGES) manifest[field][name] = `^${version}`;
-    }
+    accept(manifest);
   });
+}
+for (const example of fs.readdirSync(path.join(root, 'examples'))) {
+  // The script-tag example is a page without a manifest.
+  if (fs.existsSync(path.join(root, 'examples', example, 'package.json'))) edit(`examples/${example}`, accept);
 }
 // The packed tests install the tarballs by file name.
 for (const fixture of fs.readdirSync(path.join(root, 'tests/packed/fixtures'))) {

@@ -6,11 +6,10 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { DiagnosticCollector } from '../support/collector';
-import { buildHierarchy, childAt, childCount, isPositive, shareOfParent, subtreeEnd, type HierarchyModel, type HierarchyNode } from '../../src/hierarchy/tree';
+import { buildHierarchy, childAt, childCount, isPositive, subtreeEnd, type HierarchyModel, type HierarchyNode } from '../../src/hierarchy/tree';
 import { layoutTreemap, pickTreemap } from '../../src/hierarchy/treemap/layout';
 import { inSector, layoutSunburst, pickSunburst, polar, sectorPath, TURN } from '../../src/hierarchy/sunburst/layout';
-import { fitLabel } from '../../src/hierarchy/draw';
-import { arbTree } from '../support/hierarchies';
+import { arbTree, shareOfParent } from '../support/hierarchies';
 
 const model = (data: unknown): HierarchyModel => buildHierarchy(data, 'All', new DiagnosticCollector());
 const flatTree = (values: readonly number[]): HierarchyNode => ({ label: 'R', children: values.map((value, i) => ({ label: `c${i}`, value })) });
@@ -185,22 +184,6 @@ describe('sunburst partition', () => {
     expect(inSector(0, 0, 10, 20, 0, Math.PI / 2, 10, -10)).toBe(true);
     expect(inSector(0, 0, 10, 20, 0, Math.PI / 2, -10, -10)).toBe(false);
     expect(inSector(0, 0, 10, 20, 0, TURN, -10, 10)).toBe(true);
-  });
-});
-
-describe('label fitting', () => {
-  const measure = (t: string) => t.length * 7;
-  it('keeps a label that fits, cuts one that does not with an ellipsis, and omits it when nothing fits', () => {
-    expect(fitLabel('Alpha', measure, w => w <= 40)).toBe('Alpha');
-    expect(fitLabel('Alphabetical', measure, w => w <= 40)).toBe('Alph…');
-    expect(fitLabel('Alphabetical', measure, w => w <= 10)).toBeNull();
-    expect(fitLabel('', measure, () => true)).toBeNull();
-  });
-  it('for any label and width the result fits, or is null', () => {
-    fc.assert(fc.property(fc.string({ maxLength: 40 }), fc.integer({ min: 0, max: 300 }), (text, width) => {
-      const out = fitLabel(text, measure, w => w <= width);
-      if (out !== null) expect(measure(out)).toBeLessThanOrEqual(width);
-    }));
   });
 });
 

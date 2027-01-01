@@ -61,9 +61,17 @@ These need a build and Chrome:
 
 The nine packages share a version.
 
-1. Run `node scripts/version.mjs 1.1.0 && npm install`, and date the entry in the changelog.
+1. Run `node scripts/version.mjs 1.1.0 && npm install`, which also moves the examples to that version, and date the entry in the changelog.
 2. Merge that once CI passes.
-3. Run the **Release** workflow on `main`. It only checks and packs unless you clear **dry run**. A run that stops halfway can be repeated.
-4. Tag the commit. After the first release, remove the note about npm from the README, the home page and Getting started.
+3. Run the **Release** workflow by hand on `main` and choose its **mode**. Every mode first runs all the checks and keeps the tested tarballs as an artifact.
 
-Before the first release, create an `npm` environment in the repository settings with a required reviewer and an `NPM_TOKEN` secret. Without the reviewer, publishing does not wait for approval.
+   | Mode | |
+   |---|---|
+   | `dry-run` (default) | Stops there. Nothing reaches npm |
+   | `stage` | Stages the tarballs on npm with provenance. Each package goes live once a maintainer approves it with two-factor authentication |
+   | `publish` | Publishes the tarballs with provenance straight away |
+
+   On a branch other than `main`, `stage` and `publish` also stop after the checks. A run that stops halfway can be repeated: versions already on npm are skipped.
+4. Tag the commit.
+
+The job that stages or publishes runs in the `npm` environment of the repository settings, which holds the `NPM_TOKEN` secret. Give that environment a required reviewer: without one, publishing does not wait for approval.
