@@ -54,10 +54,18 @@ export function openTable(
   const back = button("Previous", () => go(view.page - 1));
   const status = el("span", pager);
   const next = button("Next", () => go(view.page + 1));
+  const summary = el("small", pager);
   button("Close", close);
   const announcer = el("span", pager);
   announcer.className = hiddenClass;
   announcer.setAttribute("aria-live", "polite");
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+  };
+  root.addEventListener?.("keydown", onKey);
 
   const table = el("table", scroll);
   const caption = el("caption", table);
@@ -88,6 +96,9 @@ export function openTable(
     trimChildren(body, rows.length);
     const pages = Math.max(1, Math.ceil(total / pageSize));
     const number = page + 1;
+    const start = total ? page * pageSize + 1 : 0;
+    const end = Math.min(total, start + rows.length - 1);
+    setText(summary, pages === 1 ? `${total} ${total === 1 ? "row" : "rows"}` : `${start}–${end} of ${total} rows`);
     const text = `${number} / ${pages}`;
     if (status.textContent === text) return;
     back.hidden = next.hidden = status.hidden = pages === 1;
@@ -106,6 +117,7 @@ export function openTable(
     page: page.page,
     refresh,
     close(returnFocus?: SVGSVGElement) {
+      root.removeEventListener?.("keydown", onKey);
       classes?.remove("axylo-table-open");
       for (const node of obscured) node.removeAttribute?.("inert");
       root.remove();

@@ -9,8 +9,8 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "axylo": "^1.1.0",
-    "@axylo/vue": "^1.1.0",
+    "axylo": "^1.1.1",
+    "@axylo/vue": "^1.1.1",
     "vue": "^3.5.0"
   },
   "devDependencies": {

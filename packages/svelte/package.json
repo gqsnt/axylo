@@ -1,6 +1,6 @@
 {
   "name": "@axylo/svelte",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Svelte 5 actions for Axylo charts.",
   "keywords": [
     "axylo",
@@ -36,10 +36,10 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@axylo/framework-core": "^1.1.0"
+    "@axylo/framework-core": "^1.1.1"
   },
   "peerDependencies": {
-    "axylo": "^1.1.0",
+    "axylo": "^1.1.1",
     "svelte": "^5.0.0"
   },
   "devDependencies": {

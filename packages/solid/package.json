@@ -1,6 +1,6 @@
 {
   "name": "@axylo/solid",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Solid components and a primitive for Axylo charts.",
   "keywords": [
     "axylo",
@@ -36,10 +36,10 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@axylo/framework-core": "^1.1.0"
+    "@axylo/framework-core": "^1.1.1"
   },
   "peerDependencies": {
-    "axylo": "^1.1.0",
+    "axylo": "^1.1.1",
     "solid-js": "^1.8.0 || ^2.0.0"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 {
   "name": "@axylo/web-components",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "The <axylo-chart> custom element: Axylo charts in any page or framework.",
   "keywords": [
     "axylo",
@@ -52,7 +52,7 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "axylo": "^1.1.0",
+    "axylo": "^1.1.1",
     "preact": "^10.19.0 || ^11.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "solid-js": "^1.8.0 || ^2.0.0"

@@ -504,7 +504,8 @@ export const lineDriver: TableDriver<LineOptions, LineState, LinePoint, LineStre
   },
   table(state, page, pageSize, format): TablePage {
     const [x, y] = format ? [format, format] : formats(state);
-    return pageOf(["X", ...state.names], state.n, page, pageSize, (k) => {
+    const xHeader = state.options.xAxis?.label || ((state.options as { time?: unknown }).time ? "Date" : "X");
+    return pageOf([xHeader, ...state.names], state.n, page, pageSize, (k) => {
       const i = at(state, k);
       return [x(xAt(state.x, i)), ...state.ys.map((col) => y(col[i]!))];
     });

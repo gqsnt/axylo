@@ -20,7 +20,7 @@ A chart is a picture of data. Axylo also gives the data itself, by keyboard, as 
 | Page Up, Page Down | Ten steps from one end to the other |
 | Home, End | First or last point |
 | Enter, Space | Select the point; open a branch in a hierarchy |
-| Escape | Close the tooltip; leave a branch in a hierarchy |
+| Escape | Close the tooltip or data table; leave a branch in a hierarchy |
 | `+`, `-`, `0` | Zoom in, zoom out and reset, with `zoom()` |
 | Shift+Left, Shift+Right | Pan, with `zoom()` |
 
