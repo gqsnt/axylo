@@ -9,7 +9,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "axylo": "^1.1.0"
+    "axylo": "^1.1.1"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

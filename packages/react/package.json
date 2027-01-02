@@ -1,6 +1,6 @@
 {
   "name": "@axylo/react",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "React components and a hook for Axylo charts.",
   "keywords": [
     "axylo",
@@ -37,10 +37,10 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@axylo/framework-core": "^1.1.0"
+    "@axylo/framework-core": "^1.1.1"
   },
   "peerDependencies": {
-    "axylo": "^1.1.0",
+    "axylo": "^1.1.1",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },

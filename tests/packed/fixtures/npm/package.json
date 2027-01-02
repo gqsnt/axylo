@@ -4,8 +4,8 @@
   "type": "module",
   "description": "A bundler application that installed the packed axylo tarball (scripts/pack.mjs runs `npm install --offline` here).",
   "dependencies": {
-    "axylo": "file:../../.packed/axylo-1.1.0.tgz",
-    "@axylo/ssr": "file:../../.packed/axylo-ssr-1.1.0.tgz",
-    "@axylo/web-components": "file:../../.packed/axylo-web-components-1.1.0.tgz"
+    "axylo": "file:../../.packed/axylo-1.1.1.tgz",
+    "@axylo/ssr": "file:../../.packed/axylo-ssr-1.1.1.tgz",
+    "@axylo/web-components": "file:../../.packed/axylo-web-components-1.1.1.tgz"
   }
 }

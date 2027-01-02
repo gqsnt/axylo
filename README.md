@@ -55,7 +55,7 @@ const chart = line(document.getElementById("chart")!, {
 });
 ```
 
-That chart has a tooltip, a guide, a legend and direct labels. It reads with the arrow keys, describes itself, and follows your page's font and colour scheme. The page downloads 28.0 KiB of JavaScript, minified and gzipped, and a 2.9 KiB stylesheet.
+That chart has a tooltip, a guide, a legend and direct labels. It reads with the arrow keys, describes itself, and follows your page's font and colour scheme. The page downloads 28.2 KiB of JavaScript, minified and gzipped, and a 3.0 KiB stylesheet.
 
 `chart` is the handle: `chart.update(options)` draws new data, `chart.openTable()` shows the numbers as a table, and `chart.destroy()` cleans up.
 
@@ -95,7 +95,7 @@ line(
 );
 ```
 
-With these features, the page downloads 31.0 KiB of JavaScript. Without any, it is 15.0 KiB, and with a tooltip, zoom and streaming 26.4 KiB. [All sizes](https://gqsnt.github.io/axylo/docs/stability.html#size)
+With these features, the page downloads 31.2 KiB of JavaScript. Without any, it is 15.1 KiB, and with a tooltip, zoom and streaming 26.6 KiB. [All sizes](https://gqsnt.github.io/axylo/docs/stability.html#size)
 
 ## With your framework
 

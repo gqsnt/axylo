@@ -9,8 +9,8 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "axylo": "^1.1.0",
-    "@axylo/solid": "^1.1.0",
+    "axylo": "^1.1.1",
+    "@axylo/solid": "^1.1.1",
     "solid-js": "^1.9.0"
   },
   "devDependencies": {

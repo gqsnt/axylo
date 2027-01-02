@@ -9,8 +9,8 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "axylo": "^1.1.0",
-    "@axylo/ssr": "^1.1.0"
+    "axylo": "^1.1.1",
+    "@axylo/ssr": "^1.1.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.0",

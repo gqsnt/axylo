@@ -2,6 +2,15 @@
 
 Notable changes to the Axylo packages, which share one version. Axylo follows [semantic versioning](https://semver.org).
 
+## [1.1.1] - 2027-01-02
+
+### Improved
+
+- **Accessible data table (`chart.openTable()`).** Refined the default table presentation with a rounded scroll card, tinted caption bar, sticky muted column headers, `tabular-nums` alignment, subtle zebra striping and focus-tinted row hover, a compact row-count summary in the footer, and a right-aligned `Close` button.
+- Pressing `Escape` while the data table is open closes it and returns focus to the chart.
+- Time-series line charts label the first table column with `xAxis.label` or `"Date"` instead of `"X"`.
+- The accessibility documentation example (`a11y-card`) now uses 240 daily points so multi-page table pagination (`Previous` / `Next`) can be tried directly on the docs site, and scoped prose table styles in the website stylesheet no longer override `.axylo-table`.
+
 ## [1.1.0] - 2026-12-31
 
 ### Breaking changes
